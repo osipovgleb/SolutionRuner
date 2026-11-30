@@ -180,7 +180,7 @@ def linear_steps(a, variables, eliminate):
         + sp.latex(expressed)
         + r"\right)+("
         + number(rest.coeff(other))
-        + r")\cdot"
+        + r")\cdot "
         + sp.latex(other)
         + "+("
         + number(rest.subs({var: 0, other: 0}))
@@ -199,7 +199,9 @@ def linear_steps(a, variables, eliminate):
 def alloy_total(a):
     v = a.question.values
     c1, c2 = a.fractions
-    html = "<p>Пусть массы первого и второго сплавов равны m₁ и m₂ кг. Запишем общий вес и сохранение массы никеля:</p>"
+    solute = a.question.solute
+    material = "раствор" if solute == "соли" else "сплав"
+    html = f"<p>Пусть массы первого и второго {material}ов равны m₁ и m₂ кг. Запишем общий вес и сохранение массы {solute}:</p>"
     html += system(
         [
             "m_1+m_2=" + number(v["total"]),
@@ -213,7 +215,7 @@ def alloy_total(a):
         ]
     )
     html += linear_steps(a, (M1, M2), 1)
-    html += "<p>Первый сплав легче второго. Найдём разность масс:</p>"
+    html += f"<p>Первый {material} легче второго. Найдём разность масс:</p>"
     return html + line(
         "m_2-m_1="
         + number(a.amounts[1])
@@ -307,6 +309,10 @@ def unknown_concentrations(a):
         ]
     )
     html += linear_steps(a, (C1, C2), 1)
+    if a.question.ask_percent:
+        return html + line(
+            "C_1=" + number(a.fractions[0]) + r"\cdot100\%=" + number(a.result) + r"\%"
+        )
     html += "<p>Умножим концентрацию первого раствора на его массу:</p>"
     return html + line(
         "m_1="
@@ -380,8 +386,21 @@ def acid_difference(a):
         + "}="
         + number(v["total"])
     )
-    html += "<p>На допустимом промежутке знаменатели положительны. Умножим уравнение на их произведение и разложим полученный многочлен на множители:</p>"
+    html += "<p>На допустимом промежутке знаменатели положительны. Умножим уравнение на их произведение:</p>"
+    html += line(
+        number(v["acid1"]) + r"\left(x-" + number(d) + r"\right)+"
+        + number(v["acid2"]) + "x="
+        + number(v["total"]) + r"x\left(x-" + number(d) + r"\right)"
+    )
+    html += line(
+        number(v["acid1"]) + "x-" + number(v["acid1"] * d) + "+"
+        + number(v["acid2"]) + "x="
+        + number(v["total"]) + "x^2-" + number(v["total"] * d) + "x"
+    )
     p = primitive(a.equations[0], (X,))
+    raw = sp.expand(a.equations[0])
+    if sp.expand(raw - p) != 0:
+        html += line(sp.latex(raw) + "=0")
     html += line(sp.latex(p) + "=0")
     html += line(sp.latex(sp.factor(p)) + "=0")
     html += line(

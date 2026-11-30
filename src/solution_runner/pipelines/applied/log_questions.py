@@ -13,6 +13,7 @@ from .rational_formula import RationalFormulaParser, canonical_formula
 A, B, D, E, F, G, X = sp.symbols("a b d e f g x", real=True)
 DECAY_LAW = r"m_0\cdot2^{-\frac{t}{T}}"
 BROKEN_DECAY_LAW = r"m_0\cdot2^{-t}\divT"
+EQUIVALENT_DECAY_LAW = r"m_0\cdot2^{-t\divT}"
 _LAWS = {
     "capacitor": (
         A * B * D,
@@ -101,7 +102,7 @@ def make_question(kind, match):
             )
     if kind == "decay":
         formula = re.sub(r"\s+", "", match["formula"])
-        if formula not in [DECAY_LAW, BROKEN_DECAY_LAW]:
+        if formula not in [DECAY_LAW, EQUIVALENT_DECAY_LAW, BROKEN_DECAY_LAW]:
             raise UnsupportedCondition(
                 "the formula must be the half-life law or its audited malformed rendering"
             )

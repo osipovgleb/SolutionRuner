@@ -11,6 +11,12 @@ def direct_distance(a):
     v = a.question.values
     distance, slow, fast = (n(v[k]) for k in ("distance", "slow", "fast"))
     html = "<p>Пусть x км — искомое расстояние. Медленный путник проходит x км, а быстрый сначала доходит до опушки и затем возвращается на расстояние от неё до места встречи:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Путник', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Первый</td>' + cell('x') + cell(slow) + cell(frac('x', slow)) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Второй</td>' + cell(n(2 * v['distance']) + '-x') + cell(fast) + cell(frac(n(2 * v['distance']) + '-x', fast)) + '</tr></tbody></table>'
     html += line(
         "S_1=x,\\quad S_2="
         + distance
@@ -52,7 +58,7 @@ def common_time(a):
     html += line(distance + "-" + slow + "x=" + fast + "x-" + distance)
     html += line(n(v["fast"] + v["slow"]) + "x=" + n(2 * v["distance"]))
     html += line("x=" + n(total))
-    html += line("S=" + slow + r"\cdot(" + n(total) + ")=" + n(a.result))
+    html += line("S=" + slow + r"\cdot" + n(total) + "=" + n(a.result))
     html += "<p><i>Комментарий.</i> По каждому участку либо прошли оба пешехода, либо один пешеход дважды. Поэтому общий пройденный путь равен удвоенному расстоянию от дома до опушки. Уравнение можно записать так:</p>"
     return html + line(fast + "x+" + slow + "x=" + n(2 * v["distance"]))
 
@@ -69,14 +75,14 @@ def two_stages(a):
     html += line("t_1=" + frac(n(v["distance"]), n(v["fast"])) + "=" + n(first_time))
     html += "<p>За это время медленный путник пройдёт часть пути и окажется на следующем расстоянии от опушки:</p>"
     html += line(
-        "S_1=" + n(v["slow"]) + r"\cdot(" + n(first_time) + ")=" + n(first_distance)
+        "S_1=" + n(v["slow"]) + r"\cdot" + n(first_time) + "=" + n(first_distance)
     )
     html += line("d=" + n(v["distance"]) + "-" + n(first_distance) + "=" + n(gap))
     html += "<p>После поворота они пойдут навстречу друг другу. Разделим расстояние между ними на скорость сближения:</p>"
     html += line("u=" + n(v["slow"]) + "+" + n(v["fast"]) + "=" + n(approach))
     html += line("t_2=" + frac(n(gap), n(approach)) + "=" + n(second_time))
     html += line(
-        "S_2=" + n(v["slow"]) + r"\cdot(" + n(second_time) + ")=" + n(additional)
+        "S_2=" + n(v["slow"]) + r"\cdot" + n(second_time) + "=" + n(additional)
     )
     html += line("S=" + n(first_distance) + "+" + n(additional) + "=" + n(a.result))
     return html
@@ -93,7 +99,7 @@ def reflection(a):
     html += line(
         "t=" + frac(n(2 * v["distance"]), n(v["slow"] + v["fast"])) + "=" + n(total)
     )
-    return html + line("S=" + n(v["slow"]) + r"\cdot(" + n(total) + ")=" + n(a.result))
+    return html + line("S=" + n(v["slow"]) + r"\cdot" + n(total) + "=" + n(a.result))
 
 
 def proof(a):

@@ -29,6 +29,11 @@ def cargo_pass(a):
             + n(minutes)
             + r"\,\mathrm{мин}"
         )
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    html += '<p>Запишем относительное движение в таблицу:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('S, м', 'v, м/мин', 't, мин')) + '</tr><tr>'
+    for value in (n(metres), 'u', n(minutes)):
+        html += '<td data-align="center" data-valign="middle"><span data-inline-latex="' + value + '"></span></td>'
+    html += '</tr></tbody></table>'
     html += "<p>Разность скоростей равна относительному перемещению, делённому на время. Переведём метры в минуту в километры в час:</p>"
     html += line(
         "u="

@@ -15,11 +15,13 @@ def half_trip(q):
     known, gap = q.values["known"], q.values["gap"]
     if q.kind == "half_gain":
         return Balance(
-            1 / X,
-            1 / (2 * known) + 1 / (2 * (X + gap)),
+            2 / X,
+            1 / known + 1 / (X + gap),
             sp.Interval.open(0, sp.oo),
             (X, X + gap),
         )
+    if q.kind == "half_loss_upper":
+        return Balance(2 / X, 1 / known + 1 / (X - gap), sp.Interval.open(gap, q.values["maximum"]), (X, X - gap))
     lower = max(gap, q.values["minimum"])
     return Balance(
         2 / X, 1 / known + 1 / (X - gap), sp.Interval.open(lower, sp.oo), (X, X - gap)
@@ -188,6 +190,7 @@ def water(q):
 BUILDERS = {
     "half_gain": half_trip,
     "half_loss": half_trip,
+    "half_loss_upper": half_trip,
     "later": different_speeds,
     "return": different_speeds,
     "race": different_speeds,

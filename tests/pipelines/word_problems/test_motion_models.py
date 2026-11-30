@@ -20,7 +20,19 @@ from test_profile_percentages import (
 from solution_runner.pipelines.word_problems import math_common
 from solution_runner.pipelines.word_problems import motion_models as model
 from solution_runner.pipelines.word_problems.motion_proof import proof
-from solution_runner.pipelines.word_problems.motion_questions import duration
+from solution_runner.pipelines.word_problems.motion_questions import duration, parse
+
+
+def test_half_trip_upper_bound_selects_the_smaller_physical_root():
+    text = ("Из А в В одновременно выехали два автомобилиста. Первый проехал с постоянной скоростью весь путь. "
+            "Второй проехал первую половину пути со скоростью, меньшей скорости первого на 12 км/ч, "
+            "а вторую половину пути — со скоростью 80 км/ч, в результате чего прибыл в В одновременно "
+            "с первым автомобилистом. Найдите скорость первого автомобилиста, если известно, что она меньше 50 км/ч. "
+            "Ответ дайте в км/ч.")
+    question = parse(text)
+    _, roots, root, _ = model.solve(model.half_trip(question))
+    assert set(roots) == {32, 60}
+    assert root == 32
 
 DATA = json.loads(
     (Path(__file__).parent / "fixtures/category_11_motion.json").read_text()
@@ -157,15 +169,38 @@ def test_changed_physics_units_and_nonrational_answers_fail_closed(
         ("39097", 42, 56, 48),
     ],
 )
-def test_parent_harmonic_mean_note_is_adapted_to_both_half_speeds(
+def test_half_trip_solution_omits_harmonic_mean_note(
     task, first, second, average
 ):
     _, a = model.calculate(case_for(task)["context"])
     html = proof(a)
-    assert "Примечание" in html and "среднее арифметическое" in html
-    assert f"t_1=\\frac{{z}}{{{first}}}" in html
-    assert f"t_2=\\frac{{z}}{{{second}}}" in html
+    assert "Примечание" not in html
     assert sp.Rational(2 * first * second, first + second) == average == a.result
+
+
+def test_quadratic_solution_shows_evaluated_square_root_without_positive_brackets():
+    _, a = model.calculate(case_for("26580")["context"])
+    html = proof(a)
+    assert r"D=40^2-4\cdot1\cdot(-500)=3600" in html
+    assert r"\frac{-40-\sqrt{3600}}{2\cdot1}=\frac{-40-60}{2}=-50" in html
+    assert r"\frac{-40+\sqrt{3600}}{2\cdot1}=\frac{-40+60}{2}=10" in html
+
+
+def test_quadratic_solution_simplifies_double_negative_in_second_fraction():
+    _, a = model.calculate(case_for("26578")["context"])
+    html = proof(a)
+    assert r"\frac{-(-8)-\sqrt{3136}}{2\cdot1}=\frac{8-56}{2}=-24" in html
+    assert r"\frac{-(-8)+\sqrt{3136}}{2\cdot1}=\frac{8+56}{2}=32" in html
+
+
+def test_quadratic_solution_shows_factored_expanded_and_combined_equations():
+    _, a = model.calculate(case_for("26581")["context"])
+    html = proof(a)
+    factored = r"3 v \left(v - 3\right) + 70 \left(v - 3\right)=70 v"
+    expanded = r"3 v^{2} - 9 v + 70 v - 210=70 v"
+    combined = r"3 v^{2} - 9 v - 210=0"
+    reduced = r"v^{2} - 3 v - 70=0"
+    assert html.index(factored) < html.index(expanded) < html.index(combined) < html.index(reduced)
 
 
 @pytest.mark.parametrize("task", ["99592", "113101", "519512", "519538"])

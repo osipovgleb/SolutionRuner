@@ -21,13 +21,13 @@ def proof(a):
     html = "<p>Пусть x км/ч — собственная скорость катера, y км/ч — скорость течения весной. Летом течение медленнее. Для движения против течения обе скорости должны быть положительны:</p>"
     html += line("x>y>" + gap)
     html += (
-        "<table><tbody><tr><th></th><th>Скорость весной</th><th>Скорость летом</th></tr><tr><td>По течению</td><td>"
+        '<table><tbody><tr><th data-align="center" data-cell-tone="source-header" data-valign="middle"></th><th data-align="center" data-cell-tone="source-header" data-valign="middle">Скорость весной</th><th data-align="center" data-cell-tone="source-header" data-valign="middle">Скорость летом</th></tr><tr><td data-align="center" data-valign="middle">По течению</td><td data-align="center" data-valign="middle">'
         + inline("x+y")
-        + "</td><td>"
+        + '</td><td data-align="center" data-valign="middle">'
         + inline("x+y-" + gap)
-        + "</td></tr><tr><td>Против течения</td><td>"
+        + '</td></tr><tr><td data-align="center" data-valign="middle">Против течения</td><td data-align="center" data-valign="middle">'
         + inline("x-y")
-        + "</td><td>"
+        + '</td><td data-align="center" data-valign="middle">'
         + inline("x-y+" + gap)
         + "</td></tr></tbody></table>"
     )

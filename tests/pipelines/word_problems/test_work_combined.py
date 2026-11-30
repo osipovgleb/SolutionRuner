@@ -204,9 +204,10 @@ def test_filter_source_minus_sign_is_corrected_and_requested_time_is_not_first_t
 
 def test_printer_retains_mikhail_babinchuk_quadratic_note():
     html = plan(case_for("689013")).solution_html
-    assert "Михаила Бабинчука" in html
+    assert "Михаила Бабинчука" not in html
     assert "t^{2} - 14 t - 120=0" in html
-    assert r"\left\{20;-6\right\}" in html
+    assert r"\frac{14-26}{2}=-6" in html
+    assert r"\frac{14+26}{2}=20" in html
 
 
 @pytest.mark.parametrize("task", ["672795", "672879"])

@@ -27,6 +27,12 @@ def _condition_bytes(context):
     directory = (
         Path(__file__).parents[3] / "src/solution_runner/pipelines/probability/assets"
     )
+    if asset["asset_id"].startswith("preview-"):
+        from solution_runner.pipelines.probability.maze_walks import BY_HASH
+        digest = asset["asset_id"].removeprefix("preview-")
+        matches = [m for sha, m in BY_HASH.items() if sha.startswith(digest)]
+        assert len(matches) == 1
+        return (directory / matches[0]["condition_filename"]).read_bytes()
     files = [
         p
         for p in directory.glob(asset["asset_id"] + ".*")
@@ -47,7 +53,7 @@ def _plan(case, context):
             "source_asset_id": "preview-" + spec["sha256"][:16],
             "url": "/assets/preview-" + spec["sha256"][:16],
         }
-        for spec in handler.diagram_specs(context)
+        for spec in handler.diagram_specs(context, condition_asset_bytes=_condition_bytes(context) if handler.diagram_builder_uses_condition_bytes else None)
     )
     return handler.plan(
         PlanInput(
@@ -103,13 +109,16 @@ def test_source_answer_and_input_are_preserved_independently(case):
     added = set()
     for change in plan.transformations:
         if change["transformation_target_id"].startswith("asset:"):
-            assert change["operation"] == "add"
+            assert change["operation"] in ("add", "rewrite")
+            if change["operation"] == "rewrite":
+                assert case["group"] == "320212" and change["value"]["asset_key"] == "image_1"
             added.add(change["value"]["asset_key"])
             assert change["value"]["asset_id"].startswith("preview-")
             continue
         assert change["value"]["asset_keys"] == (
             keys
             if change["transformation_target_id"].startswith("section:solution")
+            else ["image_1"] if case["group"] == "320212" and change["transformation_target_id"].startswith("section:condition")
             else []
         )
     assert set(keys) <= added | {
@@ -143,12 +152,12 @@ def test_prepared_content_is_idempotent(case):
     sections = context["normalized_content"]["sections"]
     for change in first.transformations:
         if change["transformation_target_id"].startswith("asset:"):
-            context["normalized_content"]["assets"].append(
-                {
-                    **change["value"],
-                    "transformation_target_id": change["transformation_target_id"],
-                }
-            )
+            value = {**change["value"], "transformation_target_id": change["transformation_target_id"]}
+            existing = next((a for a in context["normalized_content"]["assets"] if a["asset_key"] == value["asset_key"]), None)
+            if existing:
+                existing.update(value)
+            else:
+                context["normalized_content"]["assets"].append(value)
             continue
         section = next(
             (

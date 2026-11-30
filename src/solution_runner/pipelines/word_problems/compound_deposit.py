@@ -86,27 +86,26 @@ def proof(a):
     b, c, d = poly.nth(2), poly.nth(1), poly.nth(0)
     discriminant = c * c - 4 * b * d
     html += line(sp.latex(poly.as_expr()) + "=0")
+    def factor(value):
+        return "(" + number(value) + ")" if value < 0 else number(value)
+
     html += line(
-        "D=("
-        + number(c)
-        + ")^2-4\\cdot("
-        + number(b)
-        + ")\\cdot("
-        + number(d)
-        + ")="
-        + number(discriminant)
+        "D=" + factor(c) + "^2-4\\cdot" + factor(b) + "\\cdot" + factor(d)
+        + "=" + number(discriminant)
     )
-    html += line(
-        r"x=\frac{-("
-        + number(c)
-        + r")\pm\sqrt{"
-        + number(discriminant)
-        + "}}{2\\cdot("
-        + number(b)
-        + r")}\in\left\{"
-        + ";".join(number(root) for root in a.roots)
-        + r"\right\}"
-    )
+    sqrt_d = sp.sqrt(discriminant)
+    def root_line(sign, root):
+        numerator = "-" + factor(c)
+        denominator = "2\\cdot" + factor(b)
+        raw = math_common.fraction(numerator + sign + r"\sqrt{" + number(discriminant) + "}", denominator)
+        evaluated = ""
+        if sqrt_d.is_Integer:
+            evaluated = "=" + math_common.fraction(number(-c) + sign + number(sqrt_d), number(2 * b))
+        return "x&=" + raw + evaluated + "=" + number(root)
+    minus = sp.simplify((-c - sqrt_d) / (2 * b))
+    plus = sp.simplify((-c + sqrt_d) / (2 * b))
+    html += line(r"\left[\begin{aligned}" + root_line("-", minus) + r"\\[6pt]"
+                 + root_line("+", plus) + r"\end{aligned}\right.")
     html += "<p>Годовой множитель положителен, поэтому отрицательный корень не подходит. Найдём процент годовых:</p>"
     html += line("x=" + number(a.factor))
     return html + line("p=100(" + number(a.factor) + "-1)=" + number(a.result))

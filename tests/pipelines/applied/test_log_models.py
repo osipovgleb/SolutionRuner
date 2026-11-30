@@ -85,6 +85,12 @@ def test_malformed_half_life_formula_is_repaired_without_using_saved_answers(
     assert "За каждый период полураспада" in html and r"\longrightarrow" in html
 
 
+def test_half_life_accepts_division_inside_the_exponent():
+    result = changed("27991", r"2^{-\frac{t}{T}}", r"2^{-t\div T}")
+    assert result.result == 30
+    assert not result.question.repair_decay
+
+
 def test_capacitor_unique_voltage_respects_the_requested_maximum_and_zero_time():
     _, parent = model.calculate(sample("27994")["context"])
     _, child = model.calculate(sample("28463")["context"])

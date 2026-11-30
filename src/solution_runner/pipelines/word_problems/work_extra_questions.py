@@ -12,11 +12,11 @@ from .motion_questions import DURATION, Question, duration
 _NAME = r"[А-Я][а-я]+"
 _COUNT = rf"(?:{VALUE}|одну|один|две|два|три|четыре)"
 _DAYS = r"д(?:ень|ня|ней)"
-_CREWS = rf"Две бригады, состоящие из рабочих одинаковой квалификации, одновременно начали (?P<task>выполнять два одинаковых заказа|строить два одинаковых дома)\. В первой бригаде было (?P<first>{VALUE}) рабочих, а во второй — (?P<second>{VALUE}) рабочих\. Через (?P<initial>{VALUE}) {_DAYS} после начала работы в первую бригаду перешли (?P<transfer>{VALUE}) рабочих из второй бригады"
+_CREWS = rf"Две бригады, состоящие из рабочих одинаковой квалификации, одновременно начали (?P<task>выполнять два одинаковых заказа|строить два одинаковых заказа|строить два одинаковых дома)\. В первой бригаде было (?P<first>{VALUE}) рабочих, а во второй — (?P<second>{VALUE}) рабоч(?:их|ий)\. Через (?P<initial>{VALUE}) {_DAYS} после начала работы в первую бригаду перешли (?P<transfer>{VALUE}) рабочих из второй бригады"
 PATTERNS = {
     "work_pairs_boys": rf"(?P<first>{_NAME}) и (?P<second>{_NAME}) красят забор за (?P<t12>{DURATION})\. (?P<second_again>{_NAME}) и (?P<third>{_NAME}) красят этот же забор за (?P<t23>{DURATION}), а (?P<third_again>{_NAME}) и (?P<first_again>{_NAME}) — за (?P<t13>{DURATION})\. За сколько часов мальчики покрасят забор, работая втроем\?",
     "work_pairs_pumps": rf"Первый и второй насосы наполняют бассейн за (?P<t12>{DURATION}), второй и третий — за (?P<t23>{DURATION}), а первый и третий — за (?P<t13>{DURATION})\. За сколько минут (?:эти три|три эти) насоса заполнят бассейн, работая вместе\?",
-    "work_test_count": rf"(?P<first>{_NAME}) и (?P<second>{_NAME}) выполняют одинаковый тест\. (?P<first_again>{_NAME}) отвечает за час на (?P<rate1>{VALUE}) вопросов (?:теста|текста), а (?P<second_again>{_NAME}) — на (?P<rate2>{VALUE})\. Они одновременно начали отвечать на вопросы теста, и (?P<first_finish>{_NAME}) закончил свой тест позже (?P<second_genitive>{_NAME}) на (?P<delay>{DURATION})\. Сколько вопросов содержит тест\?",
+    "work_test_count": rf"(?P<first>{_NAME}) и (?P<second>{_NAME}) выполняют одинаковый тест\. (?P<first_again>{_NAME}) отвечает за час на (?P<rate1>{VALUE}) вопрос(?:ов|а)? (?:теста|текста), а (?P<second_again>{_NAME}) — на (?P<rate2>{VALUE})\. Они одновременно начали отвечать на вопросы теста, и (?P<first_finish>{_NAME}) закончил свой тест позже (?P<second_genitive>{_NAME}) на (?P<delay>{DURATION})\. Сколько вопросов содержит тест\?",
     "work_tile": rf"Плиточник планирует уложить (?P<amount>{VALUE}) м\^\{{2\}} плитки\. Если он будет укладывать на (?P<gap>{VALUE}) м\^\{{2\}} в день больше, чем запланировал, то закончит работу на (?P<delay>{VALUE}) {_DAYS} раньше(?:, чем наметил)?\. Сколько квадратных метров плитки в день планирует укладывать плиточник\?",
     "crew_total": _CREWS
     + r"\. В итоге оба заказа были выполнены одновременно\. Найдите, сколько дней потребовалось на выполнение заказов\.",
@@ -27,6 +27,10 @@ PATTERNS = {
 
 
 def genitive(name):
+    if name == "Руслан":
+        return "Руслана"
+    if name.endswith(("ь", "й")):
+        return name[:-1] + "я"
     if name.endswith("я"):
         return name[:-1] + "и"
     if name.endswith("а"):
@@ -74,7 +78,7 @@ def prepare(kind, data):
             if total
             else "строить два одинаковых дома"
         )
-        if data["task"] != expected:
+        if data["task"] != expected and not (total and data["task"] == "строить два одинаковых заказа"):
             raise UnsupportedCondition(
                 "the crew task and requested period must be consistent"
             )

@@ -42,8 +42,8 @@ def build_context_repair_plan(context: dict[str, Any]):
         raise UnsupportedCondition("family income shares cannot be negative")
     main = (
         '<section data-content-kind="solution" data-solution-title="Решение">'
-        f'<p>Увеличение зарплаты мужа в {k} раз добавляет к доходу семьи <span data-inline-latex="{k - 1}"></span> его зарплаты. Поэтому зарплата мужа составляет <span data-inline-latex="\\frac{{{rise}}}{{{k - 1}}}={husband}\\%"></span> общего дохода.</p>'
-        f'<p>При уменьшении стипендии дочери в {q} раз доход семьи уменьшается на <span data-inline-latex="\\frac{{{q - 1}}}{{{q}}}"></span> её стипендии. Значит, стипендия дочери составляет <span data-inline-latex="\\frac{{{fall}\\cdot {q}}}{{{q - 1}}}={daughter}\\%"></span> общего дохода.</p>'
+        f'<p>Увеличение зарплаты мужа {m["husband"]} добавляет к доходу семьи величину, равную его зарплате, умноженной на <span data-inline-latex="{k - 1}"></span>. Поэтому зарплата мужа составляет <span data-inline-latex="\\frac{{{rise}}}{{{k - 1}}}={husband}\\%"></span> общего дохода.</p>'
+        f'<p>При уменьшении стипендии дочери {m["daughter"]} доход семьи уменьшается на <span data-inline-latex="\\frac{{{q - 1}}}{{{q}}}"></span> её стипендии. Значит, стипендия дочери составляет <span data-inline-latex="\\frac{{{fall}\\cdot {q}}}{{{q - 1}}}={daughter}\\%"></span> общего дохода.</p>'
         f'<p>Тогда зарплата жены составляет <span data-inline-latex="100\\%-{husband}\\%-{daughter}\\%={wife}\\%"></span>.</p></section>'
     )
     system = (

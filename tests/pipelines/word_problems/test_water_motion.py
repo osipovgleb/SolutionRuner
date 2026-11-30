@@ -40,6 +40,16 @@ def case_for(task):
     return next(c for c in CASES if c["task"] == task)
 
 
+def test_clock_trip_accepts_downstream_departure_and_reordered_stop():
+    from solution_runner.pipelines.word_problems.water_questions import parse_water
+
+    text = ("Катер в 10:00 вышел по течению реки из пункта А в пункт В, расположенный в 36 км от А. "
+            "Пробыв 2 часа в пункте В, катер отправился назад и вернулся в пункт А в 17:00 того же дня. "
+            "Определите собственную скорость катера (в км/час), если известно, что скорость течения реки равна 3 км/ч.")
+    q = parse_water(text)
+    assert model.solve(model.BUILDERS[q.kind](q))[3] == 15
+
+
 def changed(case, old, new):
     context = deepcopy(case["context"])
     text = math_common.read(context)[3]
@@ -161,24 +171,15 @@ def test_the_requested_entire_cruise_is_twice_the_solved_half_distance(case):
 @pytest.mark.parametrize(
     "task", ["26585", "5703", "39361", "505150", "99602", "115023", "115027", "562755"]
 )
-def test_half_discriminant_formula_and_parent_note_remain_mathematically_correct(task):
+def test_solution_uses_standard_discriminant_without_even_coefficient_method(task):
     case = case_for(task)
     _, a = model.calculate(case["context"])
     html = plan(case).solution_html
-    assert "Примечание" in html and "чётн" in html
-    assert r"(\frac{b}{2})^2-ac" in html
-    poly = sp.Poly(a.polynomial, model.X)
-    if poly.nth(1) % 2:
-        poly *= 2
-    half = poly.nth(1) / 2
-    reduced = half**2 - poly.nth(2) * poly.nth(0)
-    assert sp.sqrt(reduced).is_Integer
-    assert {(-half + sign * sp.sqrt(reduced)) / poly.nth(2) for sign in [-1, 1]} == set(
-        a.roots
-    )
-    if task in {"99602", "115023", "115027", "562755"}:
-        assert "квадрат суммы" in html
-        assert f"\\sqrt{{{reduced}}}" in html
+    assert "чётным коэффициентом" not in html
+    assert "чётного коэффициента" not in html
+    assert r"(\frac{b}{2})^2-ac" not in html
+    assert "D=" in html
+    assert a.root in a.roots
 
 
 @pytest.mark.parametrize(

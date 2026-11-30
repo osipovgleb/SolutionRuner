@@ -1,13 +1,13 @@
 """Relative displacement is relative speed multiplied by elapsed time."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import sympy as sp
 
 from ..calculus.common import answer
 from ..probability.common import finish, line
 from . import math_common, relative_motion_questions
-from .common import UnsupportedCondition
+from .common import UnsupportedCondition, rewrite
 from .math_common import fraction as frac
 from .math_common import number as n
 
@@ -49,6 +49,7 @@ DIRECT_ANALYSES = {
     "cargo_pass": cargo_analysis,
     "lap_speed": lap_speed_analysis,
     "lap_chase": lap_chase_analysis,
+    "lap_chase_source": lap_chase_analysis,
 }
 
 
@@ -135,6 +136,11 @@ def minute_proof(a):
             + n(minutes)
         )
     reference = "лесополосы" if q.kind == "forest" else "товарного поезда"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    html += '<p>Обозначим длину искомого поезда через L. При полном прохождении относительный путь равен сумме длин. Запишем данные:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('S, м', 'v, м/мин', 't, мин')) + '</tr><tr>'
+    for value in ('L+' + n(q.values['obstacle']), n(a.rate * 1000 / 60), n(minutes)):
+        html += '<td data-align="center" data-valign="middle"><span data-inline-latex="' + value + '"></span></td>'
+    html += '</tr></tbody></table>'
     html += (
         f"<p>За это время поезд сместится относительно {reference} на расстояние:</p>"
     )
@@ -182,7 +188,11 @@ def second_proof(a):
             + n(seconds)
         )
     if q.kind == "pole":
-        html += "<p>За это время поезд проходит мимо придорожного столба расстояние, равное своей длине:</p>"
+        header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+        html += '<p>Путь поезда мимо столба равен его длине L. Запишем данные:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('S, м', 'v, м/с', 't, с')) + '</tr><tr>'
+        for value in ('L', n(rate_ms), n(seconds)):
+            html += '<td data-align="center" data-valign="middle"><span data-inline-latex="' + value + '"></span></td>'
+        html += '</tr></tbody></table><p>Найдём длину по формуле S=vt:</p>'
         return html + line(
             "L="
             + n(rate_ms)
@@ -193,7 +203,12 @@ def second_proof(a):
             + r"\,\mathrm{м}"
         )
     obstacle = n(q.values["obstacle"])
-    html += "<p>Пусть длина искомого поезда равна x метрам. Чтобы один поезд полностью прошёл мимо другого, относительное смещение должно равняться сумме их длин:</p>"
+    html += "<p>Пусть длина искомого поезда равна x метрам. Для полного прохождения относительное смещение равно сумме длин поездов. Запишем данные:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('S, м', 'v, м/с', 't, с')) + '</tr><tr>'
+    for value in ('x+' + obstacle, n(rate_ms), n(seconds)):
+        html += '<td data-align="center" data-valign="middle"><span data-inline-latex="' + value + '"></span></td>'
+    html += '</tr></tbody></table><p>По формуле S=vt получаем:</p>'
     html += line("x+" + obstacle + "=" + n(rate_ms) + r"\cdot" + n(seconds))
     html += line("x+" + obstacle + "=" + n(1000 * a.displacement))
     return html + line(
@@ -208,6 +223,12 @@ def walking_proof(a):
         "<p>Пусть v км/ч — скорость второго пешехода, тогда скорость первого равна:</p>"
     )
     html += line("v+" + n(a.rate))
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>За t часов пешеходы пройдут следующие расстояния:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Пешеход', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Первый</td>' + cell('(v+' + n(a.rate) + ')t') + cell('v+' + n(a.rate)) + cell('t') + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Второй</td>' + cell('vt') + cell('v') + cell('t') + '</tr></tbody></table>'
     html += "<p>Переведём указанное расстояние в километры. Пусть через t часов расстояние между пешеходами станет равным этому значению:</p>"
     html += line(frac(n(q.values["distance"]), "1000") + "=" + distance)
     html += line(distance + "=(v+" + n(a.rate) + ")t-vt")
@@ -239,6 +260,11 @@ def car_proof(a):
     if q.time.seconds:
         conversion += "+" + frac(n(q.time.seconds), "3600")
     html += line("t=" + conversion + "=" + n(hours) + r"\,\mathrm{ч}")
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    html += '<p>Запишем данные для удаления автомобилей:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('S, км', 'v, км/ч', 't, ч')) + '</tr><tr>'
+    for value in ('S', n(a.rate), n(hours)):
+        html += '<td data-align="center" data-valign="middle"><span data-inline-latex="' + value + '"></span></td>'
+    html += '</tr></tbody></table>'
     return (
         html
         + "<p>Умножим скорость удаления на время:</p>"
@@ -281,4 +307,16 @@ def proof(a):
 def build_context_repair_plan(context):
     data, a = calculate(context)
     condition, ans, solution, _ = data
-    return finish(condition, ans, solution, answer(a.result), proof(a))
+    plan = finish(condition, ans, solution, answer(a.result), proof(a))
+    sentence = "До старта мотоциклиста велосипедист не завершил круг."
+    if a.question.kind == "lap_chase_source" and sentence not in plan.condition_html:
+        html = plan.condition_html
+        if not html.rstrip().endswith("</p>"):
+            raise UnsupportedCondition("one paragraph is required for the clarification")
+        end = html.find(".")
+        if end < 0 or end > html.rfind("</p>"):
+            raise UnsupportedCondition("the departure sentence must be present")
+        clarified = html[:end + 1] + " " + sentence + html[end + 1:]
+        change = rewrite(condition, "condition", "Условие", clarified)
+        return replace(plan, condition_html=clarified, transformations=(change,) + plan.transformations)
+    return plan

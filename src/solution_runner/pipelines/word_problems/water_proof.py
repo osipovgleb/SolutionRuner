@@ -6,8 +6,6 @@ from .math_common import number as n
 from .motion_proof import conversions, quadratic_steps
 from .water_algebra import (
     cleared_equation,
-    even_steps,
-    square_completion,
     square_steps,
     vieta,
 )
@@ -87,6 +85,12 @@ def stream(a):
     setup, up, down = stream_setup(a)
     html += setup + time_budget(q)
     term_up, term_down = frac(n(v["distance"]), up), frac(n(v["distance"]), down)
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>Запишем путь, скорость и время на каждом участке:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участок', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Против течения</td>' + cell(n(v['distance'])) + cell(up) + cell(term_up) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">По течению</td>' + cell(n(v['distance'])) + cell(down) + cell(term_down) + '</tr></tbody></table>'
     if q.kind.endswith("_difference"):
         html += "<p>На обратный путь по течению затрачено меньше времени, поэтому:</p>"
         html += line(term_up + "-" + term_down + "=" + n(q.durations["delay"].total))
@@ -104,16 +108,9 @@ def stream(a):
     else:
         html += "<p>Время движения складывается из времени прохождения одинакового расстояния по течению и против течения:</p>"
         html += line(term_up + "+" + term_down + "=" + n(q.durations["moving"].total))
-    if q.kind in {"water_boat_difference", "water_current_stay", "water_current_clock"}:
-        return html + square_steps(a)
-    if q.kind == "water_current_difference":
-        return html + cleared_equation(a) + even_steps(a, note=True)
     html += quadratic_steps(a)
     if q.kind == "water_boat_stay":
         html += vieta(a)
-    if q.kind == "water_raft":
-        html += "<p><b>Примечание.</b> Вычисления можно упростить формулой для чётного коэффициента при неизвестной:</p>"
-        html += even_steps(a) + square_completion(a)
     return html
 
 
@@ -138,6 +135,13 @@ def ordinary(a):
             "<p>Новый катер проходит то же расстояние быстрее на указанное время:</p>"
         )
     html += line("u>" + (gap if q.target_fast else "0"))
+    other = 'u-' + gap if q.target_fast else 'u+' + gap
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>Запишем данные движения:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участок', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Искомая скорость</td>' + cell(distance) + cell('u') + cell(frac(distance, 'u')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Другая скорость</td>' + cell(distance) + cell(other) + cell(frac(distance, other)) + '</tr></tbody></table>'
     delay = n(q.durations["delay"].total)
     if q.target_fast:
         equation = frac(distance, "u-" + gap) + "-" + frac(distance, "u") + "=" + delay
@@ -158,6 +162,12 @@ def distance(a):
         r"v_{\mathrm{по}}=" + n(v["boat"]) + "+" + n(v["current"]) + "=" + n(down)
     )
     html += time_budget(q)
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>Запишем данные каждого участка:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участок', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">По течению</td>' + cell('S') + cell(n(down)) + cell(frac('S', n(down))) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Против течения</td>' + cell('S') + cell(n(up)) + cell(frac('S', n(up))) + '</tr></tbody></table>'
     html += "<p>Сумма времён прохождения двух одинаковых участков равна времени движения:</p>"
     html += line(frac("S", n(up)) + "+" + frac("S", n(down)) + "=" + n(moving))
     coefficient = 1 / up + 1 / down

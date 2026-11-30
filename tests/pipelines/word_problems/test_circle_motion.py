@@ -51,6 +51,54 @@ def changed(case, old, new):
     return context
 
 
+def test_ring_road_variant_uses_the_same_lap_balance():
+    case = case_for("99598")
+    context = changed(case, "круговой трассы", "кольцевой дороги")
+    for section in context["normalized_content"]["sections"]:
+        if section["key"] == "condition":
+            section["html"] = section["html"].replace("стартовали два автомобиля", "выехали два автомобиля")
+    assert plan(case, context).answer == "59"
+
+
+def test_race_accepts_plural_circle_form():
+    from solution_runner.pipelines.word_problems.motion_questions import parse
+
+    case = case_for("323856")
+    context = changed(case, "60 кругов", "22 круга")
+    assert parse(math_common.read(context)[3]).values["laps"] == 22
+
+
+def test_source_chase_variant_computes_the_original_case():
+    from solution_runner.pipelines.word_problems.relative_motion_questions import parse
+
+    text = ("Из пункта А круговой трассы выехал велосипедист, а через 40 минут следом за ним "
+            "отправился мотоциклист. Через 8 минут после отправления он догнал велосипедиста в первый раз, "
+            "а еще через 36 минут после этого догнал его во второй раз. Найдите скорость мотоциклиста, "
+            "если длина трассы равна 30 км. Ответ дайте в км/ч.")
+    question = parse(text)
+    analysis = relative_motion.analyze(question)
+    assert analysis.result == 60
+    assert "одинаковый путь" in relative_motion.proof(analysis)
+    clarified = text.replace("мотоциклист. Через", "мотоциклист. До старта мотоциклиста велосипедист не завершил круг. Через")
+    assert relative_motion.analyze(parse(clarified)).result == 60
+
+
+def test_lap_chase_explains_both_overtakes_and_does_not_repeat_irreducible_fraction():
+    from solution_runner.pipelines.word_problems.relative_motion_questions import parse
+
+    text = ("Из пункта А круговой трассы выехал велосипедист, а через 40 минут следом за ним "
+            "отправился мотоциклист. Через 8 минут после отправления он догнал велосипедиста в первый раз, "
+            "а еще через 47 минут после этого догнал его во второй раз. Найдите скорость мотоциклиста, "
+            "если длина трассы равна 47 км. Ответ дайте в км/ч.")
+    html = relative_motion.proof(relative_motion.analyze(parse(text)))
+    assert r"t_{\mathrm{в}}=40+8=48" in html
+    assert r"\frac{48}{8}=6" in html
+    assert r"u=v_{\mathrm{м}}-v_{\mathrm{в}}=6x-x" in html
+    assert "ровно один круг" in html
+    assert r"t=\frac{47}{60}\,\text{ч}" in html
+    assert r"\frac{47}{60}=\frac{47}{60}" not in html
+
+
 @pytest.mark.parametrize("group", DATA["groups"], ids=lambda g: g["key"])
 def test_circle_groups_extend_the_existing_motion_families(group):
     verify_registration(group)
@@ -110,7 +158,7 @@ def test_all_five_clock_methods_general_theorem_and_example_are_retained(task):
     titles = [s["data-solution-title"] for s in sections]
     assert "арифметическое" in titles[1] and "короткое" in titles[2]
     assert "геометрической прогрессии" in titles[3] and "общем виде" in titles[4]
-    assert "Эмиль Бахшинян" in titles[3]
+    assert "Эмиль Бахшинян" not in titles[3]
     assert "8 часов 20 минут" in sections[3].get_text()
     assert r"60h-11m+720j+720(n-1)" in str(sections[4])
     assert result.answer in str(sections[0])

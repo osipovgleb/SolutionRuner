@@ -20,7 +20,14 @@ def catch_time_method(a):
         n(v["distance"]),
     )
     html = conversions(q)
-    html += "<p>Обозначим S км — расстояние от А до С, v км/ч — скорость автомобиля, t ч — время движения мотоциклиста от А до С. До встречи и до возвращения мотоциклиста в А получаем:</p>"
+    html += "<p>Обозначим S км — расстояние от А до С, v км/ч — скорость автомобиля, t ч — время движения мотоциклиста от А до С. Запишем путь, скорость и время:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участок', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    for label, path, velocity, time in (("Автомобиль до С", 'S', 'v', 't+' + delay), ("Мотоциклист до С", 'S', speed, 't'), ("Автомобиль до В", distance, 'v', '2t+' + delay)):
+        html += '<tr><td data-align="center" data-valign="middle">' + label + '</td>' + cell(path) + cell(velocity) + cell(time) + '</tr>'
+    html += '</tbody></table><p>До встречи и до возвращения мотоциклиста в А получаем:</p>'
     html += line(
         r"\begin{cases}(t+"
         + delay
@@ -38,11 +45,11 @@ def catch_time_method(a):
     car_speed = v["distance"] / (2 * a.root + q.durations["delay"].total)
     html += line(
         "v="
-        + frac(distance, "2\\cdot(" + n(a.root) + ")+" + delay)
+        + frac(distance, "2\\cdot" + n(a.root) + "+" + delay)
         + "="
         + n(car_speed)
     )
-    return html + line("S=" + speed + r"\cdot(" + n(a.root) + ")=" + n(a.result))
+    return html + line("S=" + speed + r"\cdot" + n(a.root) + "=" + n(a.result))
 
 
 def catch_speed_method(a):
@@ -73,7 +80,7 @@ def catch_speed_method(a):
         + "="
         + n(time)
     )
-    return html + line("S=" + speed + r"\cdot(" + n(time) + ")=" + n(a.result))
+    return html + line("S=" + speed + r"\cdot" + n(time) + "=" + n(a.result))
 
 
 def catch_return(a):
@@ -92,6 +99,13 @@ def third_time_method(a):
     first, second, delay = n(v["first"]), n(v["second"]), n(q.durations["delay"].total)
     html = conversions(q)
     html += "<p>Пусть v км/ч — скорость третьего велосипедиста, а t ч — время, которое понадобилось ему, чтобы догнать второго. Второй выехал на час раньше третьего:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('До встречи', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    for label, path, speed, time in (("Третий со вторым", 'vt', 'v', 't'), ("Второй с третьим", second + '(t+1)', second, 't+1'), ("Третий с первым", 'v(t+' + delay + ')', 'v', 't+' + delay), ("Первый с третьим", first + '(t+' + delay + '+2)', first, 't+' + delay + '+2')):
+        html += '<tr><td data-align="center" data-valign="middle">' + label + '</td>' + cell(path) + cell(speed) + cell(time) + '</tr>'
+    html += '</tbody></table>'
     html += line("vt=" + second + "(t+1)")
     html += line("v=" + frac(second + "(t+1)", "t"))
     html += "<p>Когда третий догнал первого, первый находился в пути на два часа дольше третьего:</p>"

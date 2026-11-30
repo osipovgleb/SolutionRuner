@@ -120,11 +120,11 @@ def build_context_repair_plan(context: dict[str, Any]):
         f'Это превышает стоимость куртки на <span data-inline-latex="{_latex(second_cost)}\\%-100\\%={answer_value}\\%"></span>.</p>'
         "</section>"
         '<section data-content-kind="solution" data-solution-title="Приведем другое решение.">'
-        f'<p>Примем стоимость куртки за <span data-inline-latex="100"></span> рублей. Тогда {first_word} рубашек стоят '
-        f'<span data-inline-latex="100-{discount}={first_cost}"></span> рублей, а одна рубашка стоит '
-        f'<span data-inline-latex="\\frac{{{first_cost}}}{{{first}}}={_latex(one_cost)}"></span> рубля.</p>'
-        f'<p>Стоимость {second_word} рубашек равна <span data-inline-latex="{second}\\cdot{_latex(one_cost)}={_latex(second_cost)}"></span> рублей. '
-        f'Она больше стоимости куртки на <span data-inline-latex="{_latex(second_cost)}-100={answer_value}"></span> рублей, то есть на <span data-inline-latex="{answer_value}\\%"></span>.</p>'
+        f'<p>Примем стоимость куртки за <span data-inline-latex="100"></span> условных единиц. Тогда стоимость {first_word} рубашек равна '
+        f'<span data-inline-latex="100-{discount}={first_cost}"></span>, а стоимость одной рубашки — '
+        f'<span data-inline-latex="\\frac{{{first_cost}}}{{{first}}}={_latex(one_cost)}"></span> условных единиц.</p>'
+        f'<p>Стоимость {second_word} рубашек равна <span data-inline-latex="{second}\\cdot{_latex(one_cost)}={_latex(second_cost)}"></span> условных единиц. '
+        f'Она больше стоимости куртки на <span data-inline-latex="{_latex(second_cost)}-100={answer_value}"></span> условных единиц, то есть на <span data-inline-latex="{answer_value}\\%"></span>.</p>'
         "</section>"
     )
     return finalize(

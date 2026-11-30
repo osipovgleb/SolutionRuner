@@ -115,9 +115,8 @@ def unknown_concentrations(q):
         raise UnsupportedCondition(
             "two distinct physical concentrations between zero and one are required"
         )
-    return Analysis(
-        q, v["a1"] * concentrations[0], (v["a1"], v["a2"]), concentrations, equations
-    )
+    result = concentrations[0] * (100 if q.ask_percent else v["a1"])
+    return Analysis(q, result, (v["a1"], v["a2"]), concentrations, equations)
 
 
 def ratio(q):

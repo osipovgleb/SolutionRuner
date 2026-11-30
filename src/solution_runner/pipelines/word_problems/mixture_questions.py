@@ -43,7 +43,13 @@ PATTERNS = (
     (
         "alloy_total",
         re.compile(
-            rf"Имеется два сплава\. Первый содержит (?P<p1>{VALUE})% никеля, второй — (?P<p2>{VALUE})% никеля\. Из этих двух сплавов получили третий сплав массой (?P<total>{VALUE}) кг, содержащий (?P<target>{VALUE})% никеля\. На сколько килограммов масса первого сплава была меньше массы второго\?"
+            rf"Имеется два сплава\. Первый содержит (?P<p1>{VALUE})% никеля, второй [—-] (?P<p2>{VALUE})% никеля\. Из этих двух сплавов получили третий сплав массой (?P<total>{VALUE}) кг, содержащий (?P<target>{VALUE})% никеля\. На сколько килограммов масса первого сплава была меньше массы второго\?"
+        ),
+    ),
+    (
+        "alloy_total",
+        re.compile(
+            rf"Имеется два раствора\. Первый содержит (?P<p1>{VALUE})% (?P<solute>соли), второй — (?P<p2>{VALUE})% соли\. Из этих двух растворов получили третий раствор массой (?P<total>{VALUE}) кг, содержащий (?P<target>{VALUE})% соли\. На сколько килограммов масса первого раствора была меньше массы второго\?"
         ),
     ),
     (
@@ -61,7 +67,7 @@ PATTERNS = (
     (
         "unknown_concentrations",
         re.compile(
-            rf"Име(?:ется|ются) два сосуда\. Первый содержит (?P<a1>{VALUE}) кг, а второй — (?P<a2>{VALUE}) кг раствора кислоты различной концентрации\. Если эти растворы смешать, то получится раствор, содержащий (?P<target>{VALUE})% кислоты\. Если же смешать равные массы этих растворов, то получится раствор, содержащий (?P<mean>{VALUE})% кислоты\. Сколько килограммов кислоты содержится в первом сосуде\?"
+            rf"Име(?:ется|ются) два сосуда\. Первый содержит (?P<a1>{VALUE}) кг, а второй — (?P<a2>{VALUE}) кг раствор(?:а|ов) кислоты различной концентрации\. Если эти растворы смешать, то получится раствор, содержащий (?P<target>{VALUE})% кислоты\. Если же смешать равные массы этих растворов, то получится раствор, содержащий (?P<mean>{VALUE})% кислоты\. Сколько (?P<asked_unit>килограммов|процентов) кислоты содержится в первом сосуде\?"
         ),
     ),
     (
@@ -94,18 +100,25 @@ class Question:
     kind: str
     values: dict[str, sp.Rational]
     unit: str = "кг"
+    solute: str = "никеля"
+    ask_percent: bool = False
 
 
 def parse(text):
-    text = text.replace(r"\%", "%").replace("\u2060", "").replace("‑", "-")
+    text = (
+        text.replace(r"\%", "%")
+        .replace("\u2060", "")
+        .translate(str.maketrans("‐‑", "--"))
+    )
     for kind, pattern in PATTERNS:
         match = pattern.fullmatch(text)
         if not match:
             continue
+        fields = match.groupdict()
         values = {
             key: scalar(value)
-            for key, value in match.groupdict().items()
-            if not key.startswith("unit")
+            for key, value in fields.items()
+            if key not in {"unit1", "unit2", "solute", "asked_unit"}
         }
         if any(
             not 0 <= value <= 100
@@ -136,7 +149,13 @@ def parse(text):
             raise UnsupportedCondition(
                 "the counterfactual and requested solution must match the original amounts and concentration"
             )
-        return Question(kind, values, unit)
+        return Question(
+            kind,
+            values,
+            unit,
+            solute=fields.get("solute", "никеля"),
+            ask_percent=fields.get("asked_unit") == "процентов",
+        )
     raise UnsupportedCondition(
         "the complete conservation-of-substance question must be recognized"
     )

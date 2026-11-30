@@ -25,7 +25,7 @@ def reciprocal(a):
     html += line("x>" + n(v["joint"]))
     html += "<p>Объём работы не задан, примем его за 1. Производительность равна отношению работы ко времени её выполнения:</p>"
     html += line(r"v=\frac{A}{t}")
-    html += (
+    table = (
         "<table><tbody><tr><th></th><th>Производительность (ед. раб./день)</th><th>Время работы (дней)</th><th>Работа (ед.)</th></tr><tr><td>Первый рабочий</td><td>"
         + inline(frac("1", "x"))
         + "</td><td>"
@@ -36,6 +36,7 @@ def reciprocal(a):
         + inline(t2)
         + "</td><td>1</td></tr></tbody></table>"
     )
+    html += table.replace('<th>', '<th data-align="center" data-cell-tone="source-header" data-valign="middle">').replace('<td>', '<td data-align="center" data-valign="middle">')
     html += "<p>Работая вместе, рабочие выполняют всю работу за указанное число дней. Производительности складываются:</p>"
     html += line(frac("1", "x") + "+" + r2 + "=" + frac("1", n(v["joint"])))
     html += line(frac(n(1 + ratio), "x") + "=" + frac("1", n(v["joint"])))

@@ -8,12 +8,12 @@ from .motion_questions import DURATION, Question, duration
 
 _DETAIL = r"детал(?:ь|и|ей)"
 _LITRE = r"литр(?:а|ов)?"
-_ORDER = rf"Заказ на (?P<amount>{VALUE}) {_DETAIL} первый рабочий выполняет на (?P<delay>{DURATION}) быстрее, чем второй\. "
+_ORDER = rf"Заказ на (?:изготовление )?(?P<amount>{VALUE}) {_DETAIL} первый рабочий (?:выполняет|выполнит) на (?P<delay>{DURATION}) быстрее, чем второй(?: рабочий)?\. "
 PATTERNS = {
     "same_worker": _ORDER
-    + rf"Сколько деталей за час изготавливает (?P<who>первый|второй) рабочий, если известно, что (?P<faster>первый|он) за час изготавливает на (?P<gap>{VALUE}) {_DETAIL} больше(?P<comparison> второго)?\?",
+    + rf"Сколько деталей за час изготавливает (?P<who>первый|второй) рабочий, если известно, что (?P<faster>первый|он) за час изготавливает на (?P<gap>{VALUE}) {_DETAIL} больше(?P<comparison> второго|, чем второй)?\?",
     "different_workers": rf"На изготовление (?P<fast_amount>{VALUE}) {_DETAIL} первый рабочий (?:тратит|затрачивает) на (?P<delay>{DURATION}) меньше, чем второй рабочий на изготовление (?P<slow_amount>{VALUE}) (?:таких же )?{_DETAIL}\. Известно, что первый рабочий за час делает на (?P<gap>{VALUE}) {_DETAIL} больше, чем второй\. Сколько деталей (?:в|за) час делает (?P<who>первый|второй) рабочий\?",
-    "pipes": rf"Первая труба пропускает на (?P<gap>{VALUE}) {_LITRE} воды в минуту меньше, чем вторая\. Сколько литров воды в минуту пропускает (?P<who>первая|вторая) труба, если резервуар объемом (?P<amount>{VALUE}) {_LITRE} она заполняет на (?P<delay>{VALUE}) минут(?:у|ы)? (?P<comparison>дольше|быстрее), чем (?P<other>первая|вторая) труба(?: заполняет резервуар объемом (?P<other_amount>{VALUE}) {_LITRE})?\?",
+    "pipes": rf"Первая труба пропускает на (?P<gap>{VALUE}) {_LITRE} воды в минуту меньше, чем вторая(?: труба)?\. Сколько литров воды в минуту пропускает (?P<who>первая|вторая) труба, если резервуар объемом (?P<amount>{VALUE}) {_LITRE} она заполняет на (?P<delay>{VALUE}) минут(?:у|ы)? (?P<comparison>дольше|быстрее), чем (?P<other>первая|вторая) труба(?: заполняет резервуар объемом (?P<other_amount>{VALUE}) {_LITRE})?\?",
 }
 
 
@@ -22,7 +22,7 @@ def prepare_workers(kind, data):
     target_fast = data["who"] == "первый"
     if kind == "same_worker":
         if data["faster"] == "он" and (
-            not target_fast or data["comparison"] != " второго"
+            not target_fast or data["comparison"] not in {" второго", ", чем второй"}
         ):
             raise UnsupportedCondition(
                 "the first worker must be consistently identified as faster"

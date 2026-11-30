@@ -16,6 +16,12 @@ def hour_divisions(a, markup):
         "d=" + n(arc) + r",\quad 12(n-1)=12\cdot" + str(q.count - 1) + "=" + str(turns)
     )
     html += "<p>Скорость минутной стрелки в 12 раз больше часовой. Приравняем времена их движения:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Стрелка', 'Путь, часовых делений', 'Скорость, делений/ч', 'Время, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Часовая</td>' + cell('L') + cell('1') + cell('L') + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Минутная</td>' + cell(n(total) + '+L') + cell('12') + cell(frac(n(total) + '+L', '12')) + '</tr></tbody></table>'
     html += line(frac("L", "1") + "=" + frac(n(arc) + "+" + str(turns) + "+L", "12"))
     html += line("12L=L+" + n(total))
     html += line("11L=" + n(total) + r"\quad\Rightarrow\quad L=" + n(hours))
@@ -170,7 +176,7 @@ def proof(a, markup=""):
         + section(short(a), "Приведем короткое решение.")
         + section(
             progression(a),
-            "Решение при помощи геометрической прогрессии (Эмиль Бахшинян)",
+            "Решение при помощи геометрической прогрессии",
         )
         + section(general(a), "Приведем решение в общем виде.")
     )

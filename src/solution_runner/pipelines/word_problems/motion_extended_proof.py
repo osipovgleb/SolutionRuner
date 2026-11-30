@@ -22,6 +22,13 @@ def freight(a):
     )
     html += line("v+" + n(v["gap"])) + line("v>0")
     html += conversions(q)
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    distance, faster = n(v['distance']), 'v+' + n(v['gap'])
+    html += '<p>Запишем путь, скорость и время каждого поезда:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Поезд', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Товарный</td>' + cell(distance) + cell('v') + cell(frac(distance, 'v')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Скорый</td>' + cell(distance) + cell(faster) + cell(frac(distance, faster)) + '</tr></tbody></table>'
     html += "<p>Товарный поезд тратит на тот же путь больше времени, поэтому:</p>"
     html += line(
         frac(n(v["distance"]), "v")
@@ -42,6 +49,12 @@ def midpoint(a):
         "<p>Пусть x км/ч — скорость первого поезда, тогда скорость второго равна:</p>"
     )
     html += line("x+" + n(v["gap"])) + line("x>0")
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>Запишем путь каждого поезда до встречи:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Поезд', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Первый</td>' + cell(n(half)) + cell('x') + cell(frac(n(half), 'x')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Второй</td>' + cell(n(half)) + cell('x+' + n(v['gap'])) + cell(frac(n(half), 'x+' + n(v['gap']))) + '</tr></tbody></table>'
     html += "<p>Второй поезд вышел позже первого, значит, время движения первого больше на указанную задержку:</p>"
     html += line(
         frac(n(half), "x")
@@ -66,6 +79,12 @@ def downhill(a):
     html += "<p>Пусть x км/ч — скорость туриста на спуске. На подъёме он движется медленнее:</p>"
     html += line("v_{\\mathrm{под}}=x-" + n(v["gap"]) + ">0")
     html += line("t_{\\mathrm{под}}=" + n(total) + "-" + n(down) + "=" + n(up))
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<p>Запишем данные по участкам:</p><table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участок', 'S, км', 'v, км/ч', 't, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Подъём</td>' + cell(n(up) + '(x-' + n(v['gap']) + ')') + cell('x-' + n(v['gap'])) + cell(n(up)) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">Спуск</td>' + cell(n(down) + 'x') + cell('x') + cell(n(down)) + '</tr></tbody></table>'
     html += "<p>Длина каждого участка равна произведению скорости на время. Сумма длин подъёма и спуска равна всей длине дороги:</p>"
     html += line(
         "S_{\\mathrm{сп}}="
@@ -120,6 +139,12 @@ def stopped(a):
     )
     html += conversions(q)
     html += f"<p>Обозначим искомую скорость через v км/ч. {rider} должен прибыть одновременно с ним; время остановки входит в общее время пути:</p>"
+    header = '<th data-align="center" data-cell-tone="source-header" data-valign="middle">'
+    def cell(expr):
+        return '<td data-align="center" data-valign="middle"><span data-inline-latex="' + expr + '"></span></td>'
+    html += '<table><tbody><tr>' + ''.join(header + label + '</th>' for label in ('Участник', 'S, км', 'v, км/ч', 't движения, ч')) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">' + known + '</td>' + cell(n(v['reference_distance'])) + cell(n(v['known'])) + cell(n(total)) + '</tr>'
+    html += '<tr><td data-align="center" data-valign="middle">' + rider + '</td>' + cell(n(v['distance'])) + cell('v') + cell(frac(n(v['distance']), 'v')) + '</tr></tbody></table>'
     html += line(frac(n(v["distance"]), "v") + "+" + n(delay) + "=" + n(total))
     html += "<p>Вычтем время остановки, чтобы найти время движения:</p>"
     html += line(

@@ -156,9 +156,14 @@ GROUPS = (
         ),
     ),
     (
-        "probability-forward-walks",
+        "probability-maze-walks",
         (
             ("320212", "7f049aa3-86f5-49f6-852c-5790739ce62d", 3, 0),
+        ),
+    ),
+    (
+        "probability-forward-walks",
+        (
             ("562239", "4fd5fc08-dc82-48f7-b15b-245ca0c30e42", 41, 0),
         ),
     ),
