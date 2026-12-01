@@ -43,7 +43,10 @@ RULES = {
     "solid-right-pyramid-edge-point-section": "right_triangle_pyramid_cut_area",
     "solid-square-pyramid-vertical-vertex-section": "square_vertical_vertex_area",
     "solid-square-pyramid-adjacent-midpoint-section": "square_adjacent_midpoint_area",
-    "solid-triangle-pyramid-vertical-midsection": "triangle_vertical_section_area",
+    "solid-triangle-pyramid-vertical-midsection": (
+        "triangle_vertical_section_area",
+        "triangle_vertical_section_perimeter",
+    ),
     "solid-pyramid-reflected-apex-section": (
         "reflected_triangle_section_midline",
         "reflected_square_section_midline",
@@ -87,6 +90,10 @@ RULES = {
 PARENTS = {
     rule: (primary, tuple(tuple(f) for f in figures), digest)
     for rule, (primary, figures, digest) in DATA["parents"].items()
+}
+PUBLISHED_PARENTS = {
+    rule: (primary, tuple(tuple(f) for f in figures), digest)
+    for rule, (primary, figures, digest) in DATA["published_parents"].items()
 }
 SOURCES = {
     source: (entry["canonical"], entry["sha256"])
@@ -160,6 +167,10 @@ ROLES = {
     ),
     "triangle_vertical_section_area": (
         ("solution", "image_1", "6ceb8276-18bf-4e14-bf44-a2386fc9d27d"),
+    ),
+    "triangle_vertical_section_perimeter": (
+        ("solution", "image_1", "61bfd4b0-ffdc-44b6-9a80-94e242b9ae24"),
+        ("solution", "image_2", "c6a69951-f685-445a-a71d-35391b649d8d"),
     ),
     "reflected_triangle_section_midline": (
         ("solution", "image_1", "2e526a67-1049-4f21-b7a6-8f593ed97c6d"),

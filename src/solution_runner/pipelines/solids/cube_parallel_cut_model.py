@@ -11,9 +11,9 @@ from .spatial_metric_model import model
 
 MODES = {"cube_parallel_cut_angle", "cube_parallel_cut_volume"}
 START = (
-    r"(?:[ВB] кубе ABCDA_1B_1C_1D_1 все ребра равны (.+?)\. На его ребре|Ребро куба ABCDA_1B_1C_1D_1 равно (.+?)\. На ребре) "
+    r"(?:[ВB] кубе ABCDA_1B_1C_1D_1 все ребра равны (.+?)\. На (?:его )?ребре|Ребро куба ABCDA_1B_1C_1D_1 равно (.+?)\. На ребре) "
     r"BB_1 отмечена точка K так[,.] что KB\s*=\s*(.+?)\. Через точки K и C_1 (?:построена|проведена) плоскость α, параллельная прямой BD_1\. "
-    r"Докажите, что A_1P\s*(?:\\colon|:)\s*PB_1\s*=\s*(.+?)\s*(?:\\colon|:)\s*(.+?), где P — точка пересечения плоскости α с ребром A_1B_1\. "
+    r"Докажите, что (?:A_1P\s*(?:\\colon|:)\s*PB_1\s*=\s*(.+?)\s*(?:\\colon|:)\s*(.+?), где P — точка пересечения плоскости α с ребром A_1B_1|плоскость α проходит через середину ребра A_1B_1)\. "
 )
 ANGLE = r"Найдите (?:угол наклона плоскости α к плоскости грани BB_1C_1C|угол между плоскостями α и BB_1C_1)\."
 VOLUME = (
@@ -29,7 +29,9 @@ def read(raw):
             continue
         first, second, edge_point, p, q = match.groups()
         try:
-            a, k, p, q = map(positive, (first or second, edge_point, p, q))
+            a, k, p, q = map(
+                positive, (first or second, edge_point, p or "1", q or "1")
+            )
         except UnsupportedCondition as exc:
             raise ContentPlanError(
                 "complete positive cube measurements are required"

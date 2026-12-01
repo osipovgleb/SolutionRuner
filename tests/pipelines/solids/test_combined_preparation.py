@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 import sympy as sp
+from bs4 import BeautifulSoup
 from combined_formula_oracle import verify
 from combined_source_cases import CASES, GROUPS, arguments, expected, plan, read
 from midpoint_source_cases import replay, section
@@ -14,6 +15,7 @@ from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
 from solution_runner.pipelines.solids.combined_proofs import render
 from solution_runner.pipelines.solids.combined_reader import read as read_question
+from solution_runner.pipelines.solids.combined_sources import DATA
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
@@ -28,8 +30,18 @@ def test_original_method_equalities_actual_answer_and_immutable_context(case):
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
     assert section(ctx, "source") == section(before, "source")
-    if section(before, "condition")["asset_keys"]:
-        assert section(ctx, "condition") == section(before, "condition")
+    condition = section(before, "condition")
+    if condition["asset_keys"]:
+        expected_condition = condition.copy()
+        soup = BeautifulSoup(condition["html"], "html.parser")
+        for image in soup.find_all("img"):
+            source = image.get("data-asset-id")
+            if source in DATA["corrections"]:
+                replacement = DATA["corrections"][source]
+                image["data-asset-id"] = replacement
+                image["src"] = "/assets/" + replacement
+                expected_condition["html"] = str(soup)
+        assert section(ctx, "condition") == expected_condition
 
 
 @pytest.mark.parametrize("group", GROUPS)

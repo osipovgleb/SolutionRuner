@@ -59,13 +59,14 @@ def distance_right(vertices, names, method, kind):
         corners = [
             n
             for n in ("A_1", "B_1", "C_1", "D_1")
-            if perpendicular(vertices, a, n, b)
+            if n in vertices
+            and perpendicular(vertices, a, n, b)
             and any(vertices[n][1:] == vertices[end][1:] for end in names)
         ]
         if len(corners) != 1:
             raise ContentPlanError("the ledge right triangle needs one base corner")
         return corners[0]
-    if kind == "elbow":
+    if kind == "elbow" and "C_1" not in vertices:
         return "C"
     candidates = [
         n for n in vertices if n not in names and perpendicular(vertices, a, n, b)
@@ -82,10 +83,14 @@ def distance_right(vertices, names, method, kind):
             for n in candidates
             if sorted((dimensions(vertices, a, n), dimensions(vertices, n, b)))
             == [1, 2]
-            and (
-                vertices[n][:2] == vertices[a][:2] or vertices[n][:2] == vertices[b][:2]
-            )
         ]
+        vertical = [
+            n
+            for n in candidates
+            if vertices[n][:2] == vertices[a][:2] or vertices[n][:2] == vertices[b][:2]
+        ]
+        if vertical or kind != "elbow":
+            candidates = vertical
     else:
         raise ContentPlanError("the distance parent method needs review")
     if not candidates:
@@ -114,6 +119,7 @@ def read(source, mode, requested, method):
         figure["kind"],
         figure["given"],
         unmarked_step=figure.get("unmarked_step", False),
+        ridge_origin=figure.get("ridge_origin"),
     )
     names = tuple(re.findall(VERTEX, requested))
     result = answer(vertices, mode, requested)

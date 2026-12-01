@@ -8,8 +8,12 @@ from . import source_assets
 
 DATA = json.loads(files(__package__).joinpath("assets/prism_sources.json").read_text())
 PARENTS = {
-    rule: (primary, tuple(tuple(a) for a in figures), digest)
-    for rule, (primary, figures, digest) in DATA["parents"].items()
+    rule: (
+        primary,
+        tuple(tuple(a) for a in figures),
+        tuple(digests) if isinstance(digests, list) else digests,
+    )
+    for rule, (primary, figures, digests) in DATA["parents"].items()
 }
 RULES = DATA["rules"]
 SOURCES = DATA["sources"]

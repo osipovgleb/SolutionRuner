@@ -34,10 +34,10 @@ REVERSE = (
     r"Найдите высоту призмы, если площадь сечения призмы ABCA_1B_1C_1 плоскостью α равна (.+?)\."
 )
 ENDPOINT = (
-    r"Дана правильная треугольная призма ABCA_1B_1C_1, все ребра которой равны (.+?)\. "
+    r"(?:Дана правильная треугольная призма ABCA_1B_1C_1, все ребра которой|[ВB] правильной треугольной призме ABCA_1B_1C_1 все ребра) равны (.+?)\. "
     r"Через точки A, C_1 и середину T ребра A_1B_1 проведена плоскость\. "
     r"Докажите, что сечение призмы указанной плоскостью является прямоугольным треугольником\. "
-    r"Найдите угол между плоскостью сечения и плоскостью ABC\."
+    r"Найдите (угол|тангенс угла) между плоскостью сечения и плоскостью ABC\."
 )
 
 
@@ -55,13 +55,18 @@ def section_dimensions(a, r):
     }
 
 
-def _endpoint(raw):
+def _endpoint(raw, requested):
     a = positive(raw)
     q = section_dimensions(a, sp.S.Zero)
     q.update(height=a, A1T=q["A1K"], AT=q["MK"], TC1=q["KC1"], AC1=a * sp.sqrt(2))
     q["tan"] = q["height"] / q["A1T"]
+    tangent = requested == "тангенс угла"
     return model(
-        "triangle_prism_endpoint_plane_angle", (("a", a),), q, (), sp.atan(q["tan"])
+        "triangle_prism_endpoint_plane_angle",
+        (("a", a),),
+        q,
+        ("tangent",) if tangent else (),
+        q["tan"] if tangent else sp.atan(q["tan"]),
     )
 
 
@@ -119,7 +124,7 @@ def read(raw):
     endpoint = re.fullmatch(ENDPOINT, raw)
     if endpoint:
         try:
-            return _endpoint(endpoint[1])
+            return _endpoint(*endpoint.groups())
         except UnsupportedCondition as exc:
             raise ContentPlanError(
                 "a complete positive prism edge is required"

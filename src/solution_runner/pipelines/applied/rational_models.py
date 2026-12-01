@@ -56,7 +56,7 @@ def analyze(q):
         raise UnsupportedCondition(
             "the rational constraint exceeds its reviewed degree"
         )
-    relation = {"eq": sp.Eq, "le": sp.Le, "ge": sp.Ge}[q.relation](
+    relation = {"eq": sp.Eq, "le": sp.Le, "ge": sp.Ge, "gt": sp.Gt}[q.relation](
         q.expression, q.target
     )
     feasible = sp.solve_univariate_inequality(relation, X, relational=False).intersect(

@@ -52,17 +52,19 @@ def prepare(context, m, condition, assets, generated):
     identifier, url = _identity(key, source, drawing, generated)
     current = assets.get("image_1", {})
     source = current.get("asset_id", DATA["region_conditions"][m.body])
-    changes = list(
-        condition_changes(
-            context,
-            condition,
-            current,
-            "image_1",
-            source,
-            "/assets/" + source,
-            preserve_assets=("image_2", KEY),
+    changes = []
+    if not current:
+        changes.extend(
+            condition_changes(
+                context,
+                condition,
+                current,
+                "image_1",
+                source,
+                "/assets/" + source,
+                preserve_assets=("image_2", KEY),
+            )
         )
-    )
     old = assets.get("image_2") or assets.get(KEY)
     picture, attached = _attach(old, key, identifier, url, "solution")
     changes.extend(attached)

@@ -1,5 +1,7 @@
 """Keep independently generated spatial illustrations in their native proof slots."""
 
+from bs4 import BeautifulSoup
+
 from ..core.errors import ContentPlanError
 
 SLOTS = {
@@ -38,3 +40,38 @@ def asset_keys(mode, slot):
 
 def picture(key):
     return PICTURES.get(key, key)
+
+
+def position_illustrations(context, html, changes):
+    """Keep later diagrams in their proof blocks during catalog materialization."""
+    ledger = context.get("transformations")
+    existing = {
+        item["transformation_target_id"]: item
+        for item in (ledger.get("items", ()) if isinstance(ledger, dict) else ())
+        if item.get("operation") == "add"
+        and isinstance(item.get("value"), dict)
+        and "position" in item["value"]
+    }
+    changes = list(changes)
+    pending = {
+        item["transformation_target_id"]: item
+        for item in changes
+        if item.get("operation") in {"add", "rewrite"}
+    }
+    images = BeautifulSoup(html, "html.parser").select(
+        "img[data-transformation-target-id]"
+    )
+    targets = dict.fromkeys(image["data-transformation-target-id"] for image in images)
+    for position, target in enumerate(targets):
+        if target in pending:
+            pending[target]["value"]["position"] = position
+        elif target in existing and existing[target]["value"]["position"] != position:
+            prior = existing[target]
+            changes.append(
+                {
+                    "transformation_target_id": target,
+                    "operation": prior["operation"],
+                    "value": {**prior["value"], "position": position},
+                }
+            )
+    return tuple(changes)

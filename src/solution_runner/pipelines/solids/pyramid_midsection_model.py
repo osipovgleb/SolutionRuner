@@ -13,6 +13,7 @@ from .spatial_metric_model import model
 
 MODES = {
     "triangle_vertical_section_area",
+    "triangle_vertical_section_perimeter",
     "reflected_triangle_section_midline",
     "reflected_square_section_midline",
     "square_median_section_area",
@@ -21,8 +22,8 @@ MODES = {
 VERTICAL = (
     r"[ВB] правильной треугольной пирамиде SABC сторона основания AB равна (.+?), а боковое ребро SA равно (.+?)\. "
     r"Точки M и N [—–-] середины ребер SA и SB соответственно\. Плоскость α содержит прямую MN и перпендикулярна плоскости основания пирамиды\. "
-    r"Докажите, что плоскость α делит медиану C([EL]) основания в отношении (.+?):\s*(.+?), считая от точки C\. "
-    r"Найдите площадь многоугольника, являющегося сечением пирамиды SABC плоскостью α\."
+    r"Докажите, что плоскость α делит медиану C([EL]) основания в отношении (.+?)\s*(?:\\colon|:)\s*(.+?), считая от точки C\. "
+    r"Найдите (площадь|периметр) многоугольника, являющегося сечением пирамиды SABC плоскостью α\."
 )
 REFLECTED_TRIANGLE = (
     r"Все ребра правильной треугольной пирамиды SBCD с вершиной S равны (.+?)\. Основание O высоты SO этой пирамиды является серединой отрезка SS_1, "
@@ -41,6 +42,10 @@ RATIO_REQUEST = (
     r"Докажите, что плоскость, проходящ(?:ая|ей) через точку B и середину ребра MD параллельно прямой AC, делит ребро MC в отношении (.+?):\s*(.+?), считая от вершины M\. "
     r"Найдите площадь сечения пирамиды этой плоскостью\."
 )
+ROTATED_RATIO_REQUEST = (
+    r"Докажите, что плоскость, проходящ(?:ая|ей) через точку C и середину ребра MA параллельно прямой BD, делит ребро MD в отношении (.+?):\s*(.+?), считая от вершины M\. "
+    r"Найдите площадь сечения пирамиды этой плоскостью\."
+)
 POINT_REQUEST = (
     r"Точка N принадлежит ребру MC причем MN:\s*NC\s*=\s*(.+?):\s*(.+?)\. "
     + PERPENDICULAR
@@ -49,11 +54,14 @@ POINT_REQUEST = (
 ADJACENT_HEADER = r"[ВB] правильной четырехугольной пирамиде SABCD с основанием ABCD "
 ADJACENT_FREE = r"проведено сечение через середины ребер AB и BC и вершину S\. "
 ADJACENT_NAMED = r"через точки K и M [—–-] середины ребер AB и BC соответственно и вершину S проведено сечение\. "
+ADJACENT_NAMED_MN = (
+    r"проведено сечение через M [—–-] середину AB, N [—–-] середину BC, и вершину S\.? "
+)
 ADJACENT_VOLUME = r"Докажите, что указанное сечение делит объем пирамиды в отношении (.+?):\s*(.+?)\. "
 ADJACENT_RATIO = r"Докажите, что плоскость сечения делит отрезок DB в отношении (.+?):\s*(.+?), считая от вершины D\.? "
 ADJACENT_PERP = r"Докажите, что прямые MK и SD перпендикулярны\. "
 ADJACENT_ALL = r"Найдите площадь этого сечения, если все ребра пирамиды равны (.+?)\."
-ADJACENT_GIVEN = r"Найдите площадь этого сечения, если боковое ребро пирамиды равно (.+?), а сторона основания равна (.+?)\."
+ADJACENT_GIVEN = r"Найдите площадь (?:этого )?сечения, если боковое ребро пирамиды равно (.+?), а сторона основания равна (.+?)\."
 
 
 def _adjacent(groups, kind, claim, equal):
@@ -80,7 +88,8 @@ def _adjacent(groups, kind, claim, equal):
         (kind, claim),
         dims["section_base"] * dims["section_height"] / 2,
     )
-    return replace(result, squares=(a * a, e * e))
+    symbols = {"scene_family": "adjacent_midpoints_mn"} if kind == "named_mn" else {}
+    return replace(result, squares=(a * a, e * e), symbols=symbols)
 
 
 def _read_adjacent(raw):
@@ -89,6 +98,12 @@ def _read_adjacent(raw):
         (ADJACENT_FREE, ADJACENT_VOLUME, "free", "volume"),
         (ADJACENT_FREE, ADJACENT_RATIO, "free", "diagonal_ratio"),
         (ADJACENT_NAMED, ADJACENT_PERP, "named", "perpendicular"),
+        (
+            ADJACENT_NAMED_MN,
+            r"Докажите, что прямые MN и SD перпендикулярны\. ",
+            "named_mn",
+            "perpendicular",
+        ),
     ):
         for measurements, equal in ((ADJACENT_ALL, True), (ADJACENT_GIVEN, False)):
             match = re.fullmatch(
@@ -106,7 +121,7 @@ def _read_adjacent(raw):
 
 def _vertical(groups):
     a, e = map(positive, groups[:2])
-    label, p, q = groups[2:]
+    label, p, q, quantity = groups[2:]
     if sp.simplify(positive(p) / positive(q) - 5) != 0:
         raise ContentPlanError(
             "the vertical midpoint plane divides the median in ratio 5:1"
@@ -118,12 +133,17 @@ def _vertical(groups):
         upper=a / 2,
         section_height=dims["H"] / 2,
     )
+    mode, answer = "area", a * dims["H"] / 3
+    if quantity == "периметр":
+        dims["offset"] = (dims["lower"] - dims["upper"]) / 2
+        dims["leg"] = sp.sqrt(dims["section_height"] ** 2 + dims["offset"] ** 2)
+        mode, answer = "perimeter", dims["lower"] + dims["upper"] + 2 * dims["leg"]
     return model(
-        "triangle_vertical_section_area",
+        "triangle_vertical_section_" + mode,
         (("a", a), ("e", e)),
         dims,
         (label,),
-        a * dims["H"] / 3,
+        answer,
     )
 
 
@@ -148,25 +168,33 @@ def _reflected(groups, square):
     )
 
 
-def _median(groups, kind, claim):
+def _median(groups, kind, claim, *, base_order="ABCD"):
     a, e = map(positive, groups[:2])
     if (
         len(groups) > 2
         and sp.simplify(positive(groups[2]) / positive(groups[3]) - 2) != 0
     ):
-        raise ContentPlanError("this section cuts MC in ratio 2:1 from M")
+        raise ContentPlanError(
+            f"this section cuts M{base_order[2]} in ratio 2:1 from M"
+        )
     dims = regular("square", {"a": a, "e": e})
     dims.update(
         diagonal=sp.sqrt(2) * a,
         BE=sp.sqrt(4 * a * a + e * e) / 2,
         FG=2 * sp.sqrt(2) * a / 3,
     )
-    return model(
+    result = model(
         "square_median_section_area",
         (("a", a), ("e", e)),
         dims,
         (kind, claim),
         dims["BE"] * dims["FG"] / 2,
+    )
+    if base_order == "ABCD":
+        return result
+    return replace(
+        result,
+        symbols={"base_order": base_order, "scene_family": "square_median_parallel_bd"},
     )
 
 
@@ -181,6 +209,10 @@ def read(raw):
             lambda g: _median(g, "midpoint", "perpendicular"),
         ),
         (MEDIAN_HEADER + RATIO_REQUEST, lambda g: _median(g, "midpoint", "ratio")),
+        (
+            MEDIAN_HEADER + ROTATED_RATIO_REQUEST,
+            lambda g: _median(g, "rotated_midpoint", "ratio", base_order="BCDA"),
+        ),
         (MEDIAN_HEADER + POINT_REQUEST, lambda g: _median(g, "point", "perpendicular")),
     ):
         match = re.fullmatch(pattern, raw)

@@ -20,6 +20,12 @@ def scale(m):
             + line(r"\frac{V_1}{V_0}=" + value(m.answer))
         )
     if m.kind == "scale_volume":
+        if m.names == ("decrease",):
+            rows = (
+                "<p>Обозначим через k отношение исходного ребра к уменьшенному. "
+                "Ребру уменьшенного тетраэдра дадим индекс 0, исходному ребру — индекс 1:</p>"
+                + line("k=" + value(k))
+            )
         return (
             rows
             + "<p>При изменении всех рёбер тетраэдры подобны. Это следует также из формулы объёма правильного тетраэдра:</p>"
@@ -57,6 +63,12 @@ def _quarter(m):
         if midpoint
         else "<p>Средняя линия отсекает треугольник, подобный основанию с коэффициентом 1/2. Исходная и отсечённая пирамиды имеют общую высоту:</p>"
     )
+    if m.names == ("KMP",):
+        intro = (
+            "<p>Стороны треугольника KMP — средние линии треугольника ABC. "
+            "Поэтому эти треугольники подобны с коэффициентом 1/2. "
+            "У пирамид SKMP и SABC общая высота:</p>"
+        )
     return (
         intro
         + line(r"k=\frac{1}{2}")
@@ -96,15 +108,25 @@ def _edge(m):
 
 
 def _hex(m):
+    part = m.names[0] if m.names else "SABC"
+    ratio = value(m.q["k"])
+    introduction = (
+        "<p>У пирамид SABD и SABCDEF общая высота. Диагональ AD правильного шестиугольника равна "
+        "удвоенной стороне, а расстояние от B до AD равно высоте равностороннего треугольника. "
+        "Обозначим сторону шестиугольника через a:</p>"
+        if part == "SABD"
+        else "<p>У пирамид SABC и SABCDEF общая высота. Найдём отношение площадей оснований, обозначив сторону шестиугольника через a:</p>"
+    )
+    part_area = r"\frac{\sqrt{3}}{2}a^2" if part == "SABD" else r"\frac{\sqrt{3}}{4}a^2"
     return (
-        "<p>У пирамид SABC и SABCDEF общая высота. Найдём отношение площадей оснований, обозначив сторону шестиугольника через a:</p>"
+        introduction
         + line(r"B=\frac{3\sqrt{3}}{2}a^2")
-        + line(r"B_p=\frac{\sqrt{3}}{4}a^2")
-        + line(r"\frac{B}{B_p}=6")
+        + line("B_p=" + part_area)
+        + line(r"\frac{B}{B_p}=" + ratio)
         + "<p>Объёмы пирамид с общей высотой относятся как площади оснований:</p>"
-        + line(r"\frac{V}{V_p}=\frac{B}{B_p}=6")
-        + line("V=6V_p")
-        + line(r"V=6\cdot" + bracket(m.given[0]) + "=" + value(m.answer))
+        + line(r"\frac{V}{V_p}=\frac{B}{B_p}=" + ratio)
+        + line("V=" + ratio + "V_p")
+        + line("V=" + ratio + r"\cdot" + bracket(m.given[0]) + "=" + value(m.answer))
     )
 
 
@@ -123,15 +145,43 @@ def _sixth(m):
             + "<p><b>Примечание.</b> Куб состоит из шести таких пирамид с общей вершиной в центре, поэтому их объёмы равны:</p>"
             + line("6V=V_0")
         )
-    return (
-        "<p>Основание ABC составляет половину параллелограмма ABCD. Высота пирамиды из вершины B₁ равна расстоянию между основаниями параллелепипеда:</p>"
+    base, apex = m.names
+    common = (
+        f"<p>Основание {base} составляет половину параллелограмма ABCD. Высота пирамиды из вершины {apex} равна расстоянию между основаниями параллелепипеда:</p>"
         + line("V_0=BH")
         + line(r"B_p=\frac{B}{2}")
         + line("H_p=H")
         + "<p>Используем формулу объёма пирамиды. Она применима и к наклонному параллелепипеду:</p>"
         + line(r"V=\frac{1}{3}B_pH_p")
         + line(r"V=\frac{V_0}{6}")
-        + line(r"V=\frac{" + value(m.given[0]) + "}{6}=" + value(m.answer))
+    )
+    if m.kind == "box_from_tetrahedron":
+        return (
+            common
+            + line("V_0=6V")
+            + line(r"V_0=6\cdot" + bracket(m.given[0]) + "=" + value(m.answer))
+        )
+    return common + line(r"V=\frac{" + value(m.given[0]) + "}{6}=" + value(m.answer))
+
+
+def _reduced_lateral_area(m):
+    area, divisor = m.given
+    return (
+        "<p>При уменьшении всех рёбер в одном отношении площади боковых граней меняются пропорционально квадрату коэффициента подобия:</p>"
+        + line("d=" + value(divisor))
+        + line(r"k=\frac{1}{d}")
+        + line(r"\frac{S_1}{S_0}=k^2")
+        + "<p>Подставим исходную площадь и коэффициент подобия:</p>"
+        + line("S_0=" + value(area))
+        + line(r"S_1=\frac{S_0}{d^2}")
+        + line(
+            r"S_1=\frac{"
+            + value(area)
+            + "}{"
+            + bracket(divisor)
+            + "^2}="
+            + value(m.answer)
+        )
     )
 
 
@@ -166,4 +216,6 @@ def render(m):
         "hex_whole": _hex,
         "cube_center": _sixth,
         "box_tetrahedron": _sixth,
+        "box_from_tetrahedron": _sixth,
+        "reduced_lateral_area": _reduced_lateral_area,
     }[m.kind](m)

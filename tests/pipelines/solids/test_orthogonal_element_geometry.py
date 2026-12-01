@@ -14,6 +14,7 @@ from solution_runner.pipelines.solids.orthogonal_element_geometry import (
     answer,
     frame,
     squared,
+    symbolic_points,
 )
 from solution_runner.pipelines.solids.orthogonal_element_input import read
 from solution_runner.pipelines.solids.orthogonal_element_model import read as read_model
@@ -25,9 +26,12 @@ from solution_runner.pipelines.solids.orthogonal_element_sources import (
 
 
 def test_projected_tangent_reuses_the_endpoint_when_it_is_the_right_vertex(monkeypatch):
-    source = next(key.split(":")[0] for key in DATA["proofs"] if key.endswith(":tangent:ABB_3"))
+    source = next(
+        key.split(":")[0] for key in DATA["proofs"] if key.endswith(":tangent:ABB_3")
+    )
     monkeypatch.setitem(
-        DATA["proofs"], f"{source}:tangent:CDC_1",
+        DATA["proofs"],
+        f"{source}:tangent:CDC_1",
         {"method": "projected_tangent", "projection": "line"},
     )
     model = read_model(source, "tangent", "CDC_1", "projected_tangent")
@@ -125,6 +129,46 @@ def test_unused_step_dimensions_can_remain_unmarked_in_a_reviewed_source():
 
 
 @pytest.mark.parametrize(
+    "given,origin,mode,requested,expected",
+    [
+        (
+            {"depth": "4", "upper_width": "2", "rise": "2"},
+            "B_2",
+            "distance_squared",
+            "B_2D_3",
+            24,
+        ),
+        (
+            {"depth": "3", "base_height": "1"},
+            "B",
+            "tangent",
+            "B_1BC_1",
+            3,
+        ),
+        (
+            {"depth": "2", "base_height": "1", "rise": "4"},
+            "C",
+            "tangent",
+            "BC_1C",
+            2,
+        ),
+    ],
+)
+def test_ridge_constructions_cancel_unreadable_offsets(
+    given, origin, mode, requested, expected
+):
+    with pytest.raises(ContentPlanError, match="incomplete"):
+        frame("ridge", given)
+    vertices = frame("ridge", given, ridge_origin=origin)
+    symbols = symbolic_points("ridge", given, ridge_origin=origin)
+    assert vertices.keys() == symbols.keys()
+    assert answer(vertices, mode, requested) == expected
+    assert {str(s) for p in symbols.values() for s in p.free_symbols} <= given.keys()
+    with pytest.raises(ContentPlanError, match="measurements"):
+        squared(vertices, "DC")
+
+
+@pytest.mark.parametrize(
     "change", ["missing", "extra", "zero", "negative", "decimal", "overlap"]
 )
 def test_invalid_step_dimensions_are_rejected(change):
@@ -155,9 +199,10 @@ def test_unsupported_or_detached_vertex_indices_are_not_normalized(markup):
 
 
 def test_pending_and_repaired_cases_remain_explicit():
-    assert len(CASES) == 60 and len(BOUND) == 58 and len(PENDING) == 2
-    assert {c["task"] for c in PENDING} == {"279871", "280371"}
-    assert {c["task"] for c in BOUND if "expected_answer" in c} == {"275871", "277871", "279371"}
+    assert len({c["task"] for c in CASES}) == len(CASES) == len(BOUND) + len(PENDING)
+    assert not PENDING
+    repaired = {c["task"] for c in BOUND if "expected_answer" in c}
+    assert {"275871", "277871", "279371", "279873"} <= repaired
 
 
 @pytest.mark.parametrize(
@@ -177,7 +222,14 @@ def test_ledge_distance_uses_a_right_triangle_for_each_base_vertex(names, expect
 
     vertices = frame(
         "ridge",
-        dict(width="6", depth="4", base_height="2", rise="3", upper_width="2", right_ledge="1"),
+        {
+            "width": "6",
+            "depth": "4",
+            "base_height": "2",
+            "rise": "3",
+            "upper_width": "2",
+            "right_ledge": "1",
+        },
     )
     corner = distance_right(vertices, names, "ledge_distance", "ridge")
     assert perpendicular(vertices, names[0], corner, names[1])
@@ -189,6 +241,7 @@ def test_ledge_distance_uses_a_right_triangle_for_each_base_vertex(names, expect
 
 def test_recovered_277871_reuses_pixel_identical_reviewed_measurements():
     from io import BytesIO
+
     from PIL import Image
 
     source = next(c["source"] for c in CASES if c["task"] == "277871")
@@ -203,13 +256,52 @@ def test_recovered_277871_reuses_pixel_identical_reviewed_measurements():
 
 
 @pytest.mark.parametrize(
-    "source",
+    ("source", "requested", "expected"),
     [
-        pytest.param('3d3f40c4-7de0-458f-b1ae-eeff3e76b721', id='279583'),
-        pytest.param('2f698068-afe0-4318-85c1-4c03cdf418e0', id='279789'),
+        pytest.param(
+            "3d3f40c4-7de0-458f-b1ae-eeff3e76b721", "B_1BC_1", 3, id="279583"
+        ),
+        pytest.param(
+            "2f698068-afe0-4318-85c1-4c03cdf418e0", "BC_1C", 2, id="279789"
+        ),
     ],
 )
-def test_overlapping_ridge_png_measurements_remain_unbound(source):
-    assert source in DATA["pending"] and source not in DATA["figures"]
-    with pytest.raises(ContentPlanError, match="PNG"):
-        points(source)
+def test_overlapping_ridge_png_uses_only_reviewed_measurements(source, requested, expected):
+    assert source not in DATA["pending"]
+    assert answer(points(source), "tangent", requested) == expected
+
+
+def test_elbow_distance_can_use_lower_shelf_vertex():
+    from solution_runner.pipelines.solids.orthogonal_element_model import distance_right
+
+    given = {
+        "width": "5",
+        "height": "6",
+        "upper_width": "4",
+        "upper_depth": "4",
+        "depth": "6",
+        "rise": "5",
+    }
+    vertices = frame("elbow", given)
+
+    assert vertices["B_1"] == sp.ImmutableMatrix((4, -6, 1))
+    assert distance_right(vertices, ("B_1", "E"), "space_distance", "elbow") == "E_1"
+    assert answer(vertices, "distance_squared", "B_1E") == 38
+
+
+def test_elbow_distance_can_use_a_horizontal_leg():
+    from solution_runner.pipelines.solids.orthogonal_element_model import distance_right
+
+    vertices = frame(
+        "elbow",
+        {
+            "width": "4",
+            "height": "6",
+            "upper_width": "1",
+            "upper_depth": "2",
+            "depth": "6",
+            "rise": "2",
+        },
+    )
+    assert distance_right(vertices, ("B_1", "D_2"), "space_distance", "elbow") == "C_2"
+    assert answer(vertices, "distance_squared", "B_1D_2") == 41

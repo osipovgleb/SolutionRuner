@@ -66,7 +66,9 @@ def clean_context(context):
 def repair_answer(plan, context):
     if clean_context(context) is context:
         return plan
-    answer = _targeted(_section(context["normalized_content"], "answer"))
+    content = context["normalized_content"]
+    answer = _targeted(_section(content, "answer"))
+    solution = _targeted(_section(content, "solution"))
     value = escape(plan.answer, quote=True)
     markup = (
         '<p><span data-inline-latex="' + value + '"></span></p>'
@@ -75,6 +77,29 @@ def repair_answer(plan, context):
     )
     change = rewrite(answer, "answer", "Ответ", markup)
     change["value"]["asset_keys"] = []
+    duplicates = {"asset:" + key: key for key in answer["asset_keys"]}
+    planned = {item["transformation_target_id"] for item in plan.transformations}
+    ledger = context.get("transformations")
+    moves = []
+    for item in ledger.get("items", ()) if isinstance(ledger, dict) else ():
+        target = item.get("transformation_target_id")
+        payload = item.get("value") or {}
+        if (
+            target in duplicates
+            and target not in planned
+            and payload.get("parent_target_id") == answer["transformation_target_id"]
+        ):
+            moves.append(
+                {
+                    "transformation_target_id": target,
+                    "operation": item["operation"],
+                    "value": {
+                        **payload,
+                        "parent_target_id": solution["transformation_target_id"],
+                        "position": solution["asset_keys"].index(duplicates[target]),
+                    },
+                }
+            )
     return replace(
         plan,
         transformations=tuple(
@@ -82,5 +107,5 @@ def repair_answer(plan, context):
             for t in plan.transformations
             if not t["transformation_target_id"].startswith("section:answer")
         )
-        + (change,),
+        + (*moves, change),
     )

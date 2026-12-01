@@ -206,6 +206,12 @@ PROFILES = tuple(
             "solid-combined-cone-cylinder-lateral",
         ),
         (
+            "502070",
+            "6d7724b2-1531-4ba5-9a98-ca18acaf9f06",
+            31,
+            "solid-combined-cube-around-sphere-volume-circumscribed",
+        ),
+        (
             "505096",
             "e1b323ef-9c3b-4dac-b9c3-bd1eca29293c",
             32,
@@ -234,6 +240,30 @@ PROFILES = tuple(
             "0f85c8cb-3b31-43a5-9eb2-7b4486d6c352",
             36,
             "solid-combined-hexagon-cylinder-lateral",
+        ),
+        (
+            "522972",
+            "8fccc73f-5c1b-4538-9c43-dca756127957",
+            37,
+            "solid-combined-cylinder-lateral-from-cone",
+        ),
+        (
+            "525018",
+            "976d1725-ce99-4269-b583-e31b3fddb052",
+            38,
+            "solid-combined-cylinder-volume-from-inscribed-sphere",
+        ),
+        (
+            "525402",
+            "5ea5580d-de51-4740-b78b-055f5afd0117",
+            39,
+            "solid-combined-cube-volume-from-inscribed-sphere",
+        ),
+        (
+            "676846",
+            "6659417d-d2a8-4d8a-9a83-642bd8024f40",
+            40,
+            "solid-combined-sphere-area-around-equilateral-cone",
         ),
     )
 )

@@ -121,3 +121,22 @@ def test_extra_request_and_parent_drift_are_refused(case):
         plan(case, ctx)
     with pytest.raises(ContentPlanError):
         plan(case, parent_solution_html="changed")
+
+
+def test_named_mn_perpendicular_section_keeps_its_own_labels():
+    case = next(c for c in CASES if c["task"] == "511501")
+    ctx = deepcopy(case["context"])
+    condition = section(ctx, "condition")
+    condition["html"] = (
+        "<p>В правильной четырехугольной пирамиде SABCD с основанием ABCD проведено сечение "
+        "через M — середину AB, N — середину BC, и вершину S. "
+        "Докажите, что прямые MN и SD перпендикулярны. "
+        "Найдите площадь сечения, если боковое ребро пирамиды равно 5, а сторона основания равна 4.</p>"
+    )
+    assert read(ctx).answer == sp.sqrt(38)
+    ctx = without_figures({"context": ctx})
+    result = plan(case, ctx)
+    html = solution_html(result)
+    assert "MN ⟂ SD" in html
+    assert "высоту SH" in html
+    assert "140e5054-6941-4d0a-875d-da8cb1f982d4" in html

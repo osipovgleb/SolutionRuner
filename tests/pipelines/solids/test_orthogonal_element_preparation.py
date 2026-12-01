@@ -22,7 +22,8 @@ from solution_runner.pipelines.solids.orthogonal_element_figures import (
 def test_complete_native_plan_keeps_condition_source_and_corrects_answer(case):
     ctx = deepcopy(case["context"])
     snapshot = deepcopy(ctx)
-    section(ctx, "answer")["html"] = "<p>999</p>"
+    if current_answer := section(ctx, "answer"):
+        current_answer["html"] = "<p>999</p>"
     result = plan(case, ctx)
     assert result.answer != "999"
     assert section(ctx, "condition") == section(snapshot, "condition")

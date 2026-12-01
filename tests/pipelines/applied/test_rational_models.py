@@ -258,3 +258,12 @@ def test_squared_and_absolute_formula_operands_keep_original_poles():
         changed("27974", formula, formula + r"\cdot\frac{\omega-100}{\omega-100}")
     with pytest.raises(ValueError, match="contradicts"):
         changed("27974", formula, formula.replace("-", "+"))
+
+
+def test_train_recognizes_the_repeated_source_word():
+    assert changed("27971", "скорость звука(", "скорость звука в звука(").result == 7
+
+
+def test_train_has_no_minimum_with_a_strict_difference():
+    with pytest.raises(ValueError, match="attained"):
+        changed("27971", "не менее чем на 10", "более чем на 10")

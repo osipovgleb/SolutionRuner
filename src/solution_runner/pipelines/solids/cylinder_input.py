@@ -28,4 +28,5 @@ def text(html, source=None):
         raw = _text(str(soup), source, labels="VrhHCd").replace("ё", "е")
     except AltitudeSolveError as exc:
         raise ContentPlanError(str(exc)) from exc
+    raw = re.sub(r"(?:\\,)?\\mathrm\{см\}\^\{3\}", " см^3", raw)
     return re.sub(r"\b(см|м)\s*\^3", r"\1^3", raw)

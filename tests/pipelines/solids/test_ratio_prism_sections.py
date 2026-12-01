@@ -7,7 +7,7 @@ import sympy as sp
 from bs4 import BeautifulSoup
 from midpoint_source_cases import replay, section, solution_html
 from ratio_prism_geometry_oracle import verify
-from ratio_prism_source_cases import CASES, plan
+from ratio_prism_source_cases import CASES, normalized_assets, plan
 
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.solids.distance_figures import selection
@@ -40,10 +40,7 @@ def test_all_native_geometry_each_equation_exact_assets_and_idempotency(case):
     assert ctx == case["context"]
     replay(ctx, result.transformations)
     assert not plan(case, ctx).transformations
-    assert (
-        ctx["normalized_content"]["assets"]
-        == case["context"]["normalized_content"]["assets"]
-    )
+    assert normalized_assets(ctx) == normalized_assets(case["context"])
     for key in ("condition", "source", "criteria"):
         assert section(ctx, key) == section(case["context"], key)
     assert not BeautifulSoup(section(ctx, "answer")["html"], "html.parser").find("img")

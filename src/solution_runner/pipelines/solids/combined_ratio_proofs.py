@@ -114,6 +114,19 @@ def cone_cylinder_lateral(m):
     )
 
 
+def cylinder_cone_lateral(m):
+    cone = r"S_{\mathrm{кон}}"
+    return (
+        "<p>Обозначим общий радиус основания через r. Высота обоих тел равна r. По теореме Пифагора найдём образующую конуса:</p>"
+        + line(r"l=\sqrt{r^2+r^2}=r\sqrt{2}")
+        + "<p>Выразим площади боковых поверхностей конуса и цилиндра:</p>"
+        + line(cone + r"=\pi rl=\pi r^2\sqrt{2}")
+        + line(SC + r"=2\pi rh=2\pi r^2")
+        + line(SC + r"=\sqrt{2}\cdot" + cone)
+        + substitution(SC, m.q["factor"], m.given[0], m.answer)
+    )
+
+
 def pyramid_cones(m):
     rows = (
         "<p>Высоты двух конусов равны высоте пирамиды. Диаметр вписанного конуса равен стороне a квадрата, а диаметр описанного — его диагонали:</p>"

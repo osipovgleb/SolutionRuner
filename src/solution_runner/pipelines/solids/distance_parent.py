@@ -2,7 +2,12 @@
 
 from ..core.errors import ContentPlanError
 from ..quadrilaterals.quantity_repair import repair_quantity
-from . import distance_figures, distance_proofs, spatial_distance_sources
+from . import (
+    distance_figures,
+    distance_proofs,
+    spatial_distance_sources,
+    spatial_generated_slots,
+)
 from .distance_answer_figures import repair_answer
 from .distance_sources import RULES, review_parent
 
@@ -39,6 +44,8 @@ def prepare(
             "the complete spatial question differs from its parent method"
         )
     html = distance_proofs.render(model, picture)
+    if len(keys) > 1:
+        changes = spatial_generated_slots.position_illustrations(context, html, changes)
     degree_projection = (
         model.mode == "rectangular_pyramid_angle"
         and model.symbols.get("scene_family") == "proved_vertex_projection"

@@ -12,6 +12,7 @@ RENDERERS = {
     "cone_sphere_volume": ratio.cone_sphere,
     "sphere_cone_volume": ratio.cone_sphere,
     "cone_cylinder_lateral": ratio.cone_cylinder_lateral,
+    "cylinder_cone_lateral": ratio.cylinder_cone_lateral,
     "pyramid_cones_ratio": ratio.pyramid_cones,
     "pyramid_outer_cone_volume": ratio.pyramid_cones,
     "pyramid_inner_cone_volume": ratio.pyramid_cones,
@@ -44,6 +45,11 @@ RENDERERS = {
 
 
 def render(m, pictures, style):
+    if m.kind == "equilateral_cone_sphere_surface":
+        prefix = "".join(
+            "<center>" + picture + "</center>" for picture in pictures.values()
+        )
+        return prefix + prism.equilateral_cone_sphere_surface(m)
     prefix = "".join("<p>" + picture + "</p>" for picture in pictures.values())
     if m.kind in {"cylinder_cone_volume", "cone_cylinder_volume"}:
         return prefix + ratio.cone_cylinder(m, cylinder_first=style == "cylinder_first")

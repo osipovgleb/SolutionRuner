@@ -321,6 +321,33 @@ def render(m, apothem="l"):
         return surface(m, apothem)
     if m.kind.startswith("perpendicular"):
         return _perpendicular(m)
+    if m.kind == "regular_height":
+        q = m.q
+        hexagon = m.body == "hexagon"
+        geometry = (
+            "У правильного шестиугольника радиус описанной окружности равен стороне."
+            if hexagon
+            else "Центр равностороннего треугольника делит медиану в отношении 2 к 1, считая от вершины."
+        )
+        return (
+            "<p>Вершина правильной пирамиды проецируется в центр основания. "
+            + geometry
+            + " Обозначим расстояние от центра до вершины основания через R:</p>"
+            + line("a=" + value(q["a"]))
+            + line("e=" + value(q["e"]))
+            + line("R=a" if hexagon else r"R=\frac{a\sqrt{3}}{3}")
+            + line("R=" + value(q["R"]))
+            + "<p>Высота пирамиды и радиус R — катеты прямоугольного треугольника, а боковое ребро e — его гипотенуза:</p>"
+            + line("H^2=e^2-R^2")
+            + line(
+                r"H=\sqrt{"
+                + bracket(q["e"])
+                + "^2-"
+                + bracket(q["R"])
+                + "^2}="
+                + value(q["H"])
+            )
+        )
     if m.kind.startswith("hex_"):
         return _hex(m)
     if m.kind == "square_edge":

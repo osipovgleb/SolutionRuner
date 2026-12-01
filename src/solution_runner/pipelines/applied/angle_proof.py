@@ -93,6 +93,21 @@ def proof(a):
     return html + inverse_proof(a)
 
 
+def full_angle(a):
+    return (
+        "<p>Требуется полный угол между направлениями движения, поэтому удваиваем найденный угол:</p>"
+        + line(
+            "2"
+            + a.question.angle
+            + r"=2\cdot"
+            + sp.latex(a.angle)
+            + "°="
+            + sp.latex(a.result)
+            + "°"
+        )
+    )
+
+
 def inverse_proof(a):
     q = a.question
     increasing = q.function == "sin"
@@ -119,7 +134,7 @@ def inverse_proof(a):
     if q.relation == "eq":
         if q.kind == "flight" and a.angle == 90:
             html += "<p>Получился вертикальный бросок. Условие не исключает прямой угол с горизонтальной поверхностью.</p>"
-        return html
+        return html + (full_angle(a) if q.multiplier != 1 else "")
     if returning_sine:
         html += "<p>Для синуса учитываем и вторую ветвь, затем пересекаем общий ответ с заданным промежутком:</p>"
         html += line(
@@ -140,16 +155,7 @@ def inverse_proof(a):
         q.angle + r"\in" + sp.latex(angular_interval(a)) + r"\quad(\text{градусы})"
     )
     if q.multiplier != 1:
-        html += "<p>Требуется полный угол между направлениями движения, поэтому удваиваем найденный угол:</p>"
-        return html + line(
-            "2"
-            + q.angle
-            + r"=2\cdot"
-            + sp.latex(a.angle)
-            + "°="
-            + sp.latex(a.result)
-            + "°"
-        )
+        return html + full_angle(a)
     label = (
         q.angle
         if q.relation == "eq"

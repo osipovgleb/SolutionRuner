@@ -4,6 +4,20 @@ from ..probability.common import line
 from ..quadrilaterals.parallelogram.rectangle_proofs import bracket, value
 
 
+def equilateral_cone_sphere_surface(m):
+    r, slant = m.given
+    return (
+        "<p>Осевое сечение конуса — треугольник. Его боковые стороны равны образующей, а основание равно диаметру основания конуса:</p>"
+        + line(r"a=2\cdot" + value(r) + "=" + value(slant))
+        + "<p>Треугольник равносторонний. Окружность осевого сечения шара описана около этого треугольника, поэтому радиус шара равен двум третям высоты треугольника:</p>"
+        + line(r"R=\frac{2}{3}\cdot\frac{a\sqrt{3}}{2}=\frac{a}{\sqrt{3}}")
+        + line(r"\frac{S}{\pi}=4R^2=\frac{4a^2}{3}")
+        + line(
+            r"\frac{S}{\pi}=\frac{4\cdot" + value(slant) + "^2}{3}=" + value(m.answer)
+        )
+    )
+
+
 def box(m):
     q = m.q
     rows = (

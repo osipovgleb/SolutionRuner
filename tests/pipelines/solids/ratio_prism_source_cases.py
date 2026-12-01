@@ -54,3 +54,15 @@ def plan(case, context=None, **overrides):
 
 def read(context):
     return read_question(section(context, "condition")["html"])
+
+
+def normalized_assets(context):
+    # The offline replay retains placement fields that the catalog strips.
+    return [
+        {
+            key: value
+            for key, value in asset.items()
+            if key not in {"position", "parent_target_id", "html"}
+        }
+        for asset in context["normalized_content"]["assets"]
+    ]

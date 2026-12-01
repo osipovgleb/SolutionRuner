@@ -117,9 +117,10 @@ def test_degenerate_ambiguous_or_different_geometry_fails_closed(html):
 
 def test_source_gaps_and_manual_answer_corrections_are_explicit():
     groups = {g["key"]: g for g in DATA["groups"]}
-    assert len(groups) == 36 and len(CASES) == 141
+    assert len(groups) == 36 and len(CASES) == 143
     assert all(g["size"] > 2 for g in groups.values())
     assert {c["task"] for c in CASES if "expected_answer" in c} == {
+        "73333",
         "75319",
         "25965",
         "269315",

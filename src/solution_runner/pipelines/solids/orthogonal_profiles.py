@@ -28,6 +28,12 @@ PROFILES = tuple(
             "solid-orthogonal-volume-step-width",
         ),
         (
+            "27117",
+            "62417f4e-389d-444c-855e-af72183b2a40",
+            1,
+            "solid-orthogonal-volume-unit-cross",
+        ),
+        (
             "27187",
             "951e6ad5-cc02-4ab0-9ae2-df77914058dd",
             2,
@@ -110,6 +116,12 @@ PROFILES = tuple(
             "ab3d79fe-9d17-4dbf-9d20-5f94980ab647",
             15,
             "solid-orthogonal-volume-upper-corner-right",
+        ),
+        (
+            "513422",
+            "3add668e-5a92-43c8-bc8e-ac61555c8802",
+            16,
+            "solid-orthogonal-volume-pedestal-top-first",
         ),
     )
 )

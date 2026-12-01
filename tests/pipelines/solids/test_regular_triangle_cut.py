@@ -46,6 +46,11 @@ def test_native_answers_every_equality_methods_assets_and_repeat(case):
             == case["context"]["normalized_content"]["assets"]
         )
     soup = BeautifulSoup(solution_html(result), "html.parser")
+    if case["task"] == "505450":
+        assert [
+            block["data-solution-title"]
+            for block in soup.select('section[data-content-kind="solution"]')
+        ] == ["Решение", "Приведём другое решение."]
     assert len(soup.find_all("img")) == (2 if case["task"] == "505417" else 1)
     assert len(soup.select('ol[data-layout="source-subparts"] > li')) == (
         0 if case["task"] == "505450" else 2

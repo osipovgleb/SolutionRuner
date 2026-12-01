@@ -75,7 +75,7 @@ def _cube(g):
     return p, extra, (sp.atan(tan), a**3 - small)
 
 
-def _box(g):
+def _box(g, *, first_face=False):
     a, b, h = g["a"], g["b"], g["height"]
     d = h * g["p"] / (g["p"] + g["q"])
     p = {
@@ -102,6 +102,7 @@ def _box(g):
             )
             == 0
         )
+    if "fp" in g and not first_face:
         p["K"] = foot(p["B_1"], p["F"], p["T"])
         direction = p["D_1"] - p["E"]
         ft = p["T"] - p["F"]
@@ -139,9 +140,12 @@ def _pyramid(g):
     }
     p.update(M=(p["S"] + p["A"]) / 2, K=(p["S"] + p["C"]) / 2)
     p["Q"] = (p["M"] + p["K"]) / 2
+    p["R"] = (2 * p["S"] + p["D"]) / 3
     assert sp.simplify((p["S"] - p["B"]).dot(p["K"] - p["M"])) == 0
+    assert sp.simplify((p["S"] - p["A"]).dot(p["D"] - p["B"])) == 0
     assert sp.simplify((p["B"] - p["Q"]).dot(p["K"] - p["M"])) == 0
     n = (p["M"] - p["B"]).cross(p["K"] - p["B"])
+    assert sp.simplify(n.dot(p["R"] - p["B"])) == 0
     c = cosine(n, sp.Matrix([0, 0, 1]))
     extra = angle_values("QBO", p)
     tan = sp.sqrt(1 - c * c) / c
@@ -173,7 +177,9 @@ def geometry(m):
         p, extra, answers = _cube(g)
         return p, extra, answers[m.mode.endswith("volume")]
     if m.mode.startswith("box_transverse"):
-        return _box(g)
+        return _box(
+            g, first_face=m.symbols.get("scene_family") == "box_transverse_first_face"
+        )
     if m.mode.startswith("square_pyramid_midpoint"):
         return _pyramid(g)
     return _prism(g)

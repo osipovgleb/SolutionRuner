@@ -48,6 +48,7 @@ def _ratio(m, pictures):
             + value(q["ratio"])
         )
         + line(r"A_1P:PB_1=" + value(q["p"]) + ":" + value(q["q"]))
+        + ("<p>Значит, P — середина ребра A₁B₁.</p>" if q["ratio"] == 1 else "")
     )
 
 

@@ -105,7 +105,7 @@ def scaled(m, factor):
 
     given = [sp.latex(v * factor) for _, v in m.given]
     if m.mode == "triangle_vertical_section_area":
-        return _vertical((*given, m.names[0], "5", "1"))
+        return _vertical((*given, m.names[0], "5", "1", "площадь"))
     if m.mode.startswith("reflected_"):
         square = m.mode == "reflected_square_section_midline"
         return _reflected((given[0], "1" if square else "7", "2", m.names[0]), square)
@@ -191,3 +191,41 @@ def test_existing_plain_box_success_does_not_enter_the_new_section_reader(monkey
 
     monkeypatch.setattr(reader, "condition_text", unexpected)
     assert reader.read_question("<p>Найдите расстояние.</p>") is sentinel
+
+
+def test_vertical_midsection_perimeter_uses_the_same_trapezoid():
+    case = next(c for c in CASES if c["task"] == "509948")
+    ctx = deepcopy(case["context"])
+    section(ctx, "condition")["html"] = (
+        "<p>В правильной треугольной пирамиде SABC сторона основания AB равна 6, "
+        "а боковое ребро SA равно 4. Точки M и N — середины ребер SA и SB соответственно. "
+        "Плоскость α содержит прямую MN и перпендикулярна плоскости основания пирамиды. "
+        "Докажите, что плоскость α делит медиану CE основания в отношении 5 : 1, считая от точки C. "
+        "Найдите периметр многоугольника, являющегося сечением пирамиды SABC плоскостью α.</p>"
+    )
+    m = read(ctx)
+    assert m.answer == 8 + 2 * sp.sqrt(2)
+    assert m.q["leg"] == sp.sqrt(2)
+
+
+def test_rotated_median_section_uses_the_diagonal_from_the_question():
+    case = next(c for c in CASES if c["task"] == "501690")
+    ctx = deepcopy(case["context"])
+    section(ctx, "condition")["html"] = (
+        "<p>В правильной четырехугольной пирамиде MABCD с вершиной M стороны основания равны 6, "
+        "а боковые ребра равны 12. Докажите, что плоскость, проходящей через точку C и середину ребра MA "
+        "параллельно прямой BD, делит ребро MD в отношении 2: 1, считая от вершины M. "
+        "Найдите площадь сечения пирамиды этой плоскостью.</p>"
+    )
+    assert read(ctx).answer == 24
+    old = ctx["normalized_content"]["assets"][0]
+    source = "94fb35df-af3e-4697-b691-2a6ca1e1a80c"
+    for section_data in ctx["normalized_content"]["sections"]:
+        section_data["html"] = section_data["html"].replace(old["asset_id"], source)
+    old.update(asset_id=source, url="/assets/" + source)
+    m = prepare(ctx, ())[0]
+    result = plan(case, ctx)
+    html = solution_html(result)
+    assert "CFEG" in html
+    assert "на MD" in html
+    assert verify(html, m) == 24

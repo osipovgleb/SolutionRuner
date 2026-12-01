@@ -15,7 +15,7 @@ from .pyramid_model import (
     perpendicular_face,
 )
 from .pyramid_named_reader import read as named
-from .pyramid_ratios import cut, scaling, section
+from .pyramid_ratios import cut, reduced_lateral_area, scaling, section
 from .pyramid_sources import DATA, source_bytes
 
 SPECS = (
@@ -65,6 +65,11 @@ SPECS = (
         lambda g: cut("hex_whole", g),
     ),
     (
+        "hex_whole",
+        r"Найдите объем правильной шестиугольной пирамиды SABCDEF\s*, если объем треугольной пирамиды (SABC|SABD) равен\s+(.+?)\.",
+        lambda g: cut("hex_whole", g[1:], names=g[:1]),
+    ),
+    (
         "square_midpoint",
         r"Объем правильной четырехугольной пирамиды SABCD равен\s+(.+?)\. Точка E\s*[—–-]\s*середина ребра SB\. Найдите объем треугольной пирамиды EABC\.",
         lambda g: cut("square_midpoint", g),
@@ -73,6 +78,39 @@ SPECS = (
         "midline_cut",
         r"От треугольной пирамиды, объем которой равен\s+(.+?)\s*, отсечена треугольная пирамида плоскостью, проходящей через вершину пирамиды и среднюю линию основания\. Найдите объем отсеченной треугольной пирамиды\.",
         lambda g: cut("midline_cut", g),
+    ),
+    (
+        "midline_cut",
+        r"Объем треугольной пирамиды равен\s+(.+?)\. Через вершину пирамиды и среднюю линию ее основания проведена плоскость \(см\.\s*рис\.\)\. Найдите объем отсеченной треугольной пирамиды\.",
+        lambda g: cut("midline_cut", g),
+    ),
+    (
+        "midline_cut",
+        r"[ВB] основании пирамиды SABC лежит треугольник ABC\. Точки K, M и P\s*[—–-]\s*середины сторон AB, BC и AC соответственно\. Найдите объем пирамиды SKMP, если объем пирамиды SABC равен\s+(.+?)\.",
+        lambda g: cut("midline_cut", g, names=("KMP",)),
+    ),
+    (
+        "named_edge",
+        r"Диагональ (AC|BD) основания правильной четырехугольной пирамиды SABCD равна\s+(.+?)\. Высота пирамиды SO равна\s+(.+?)\. Найдите длину бокового ребра (S[A-D])\.",
+        lambda g: measured(
+            "named_edge", "square", (g[1], g[2]), ("D", "H"), "e", (g[0], "SO", g[3])
+        ),
+    ),
+    (
+        "regular_height",
+        r"[ВB] правильной (шестиугольной|треугольной) пирамиде боковое ребро равно\s+(.+?)\s*, а сторона основания равна\s+(.+?)\. Найдите высоту пирамиды\.",
+        lambda g: measured(
+            "regular_height",
+            "hexagon" if g[0] == "шестиугольной" else "triangle",
+            g[1:],
+            ("e", "a"),
+            "H",
+        ),
+    ),
+    (
+        "reduced_lateral_area",
+        r"Площадь боковой поверхности пятиугольной пирамиды равна\s+(.+?)\. Чему будет равна площадь боковой поверхности пирамиды, если все ее ребра уменьшить в\s+(.+?)\s+раза?\?",
+        reduced_lateral_area,
     ),
     (
         "edge_cut",
@@ -121,13 +159,22 @@ SPECS = (
     ),
     (
         "box_tetrahedron",
-        r"Объем параллелепипеда ABCDA_1B_1C_1D_1 равен\s+(.+?)\. Найдите объем треугольной пирамиды (?:B_1ABC|ABCB_1)\.",
-        lambda g: cut("box_tetrahedron", g),
+        r"Объем параллелепипеда ABCDA_1B_1C_1D_1 равен\s+(.+?)\. Найдите объем треугольной пирамиды (B_1ABC|ABCB_1|ABCA_1|ABDA_1)\.",
+        lambda g: cut(
+            "box_tetrahedron",
+            g[:1],
+            names=("ABC", "B₁") if "B_1" in g[1] else (g[1][:3], "A₁"),
+        ),
     ),
     (
         "cube_center",
         r"Объем куба равен\s+(.+?)\. Найдите объем четырехугольной пирамиды, основанием которой является грань куба, а вершиной\s*[—–-]\s*центр куба\.",
         lambda g: cut("cube_center", g),
+    ),
+    (
+        "box_from_tetrahedron",
+        r"Найдите объем параллелепипеда ABCDA_1B_1C_1D_1\s*, если объем треугольной пирамиды ABDA_1 равен\s+(.+?)\.",
+        lambda g: cut("box_from_tetrahedron", g, names=("ABD", "A₁")),
     ),
     (
         "square_volume_side_edge",
@@ -182,6 +229,12 @@ def read(html, source=None):
         )
         if m:
             return scaling(m[2], "volume" if m[1] == "объем" else "area", m[3])
+        m = re.fullmatch(
+            r"Во сколько раз уменьшится объем правильного тетраэдра, если все его ребра уменьшить в\s+(.+?)\s+раза?\?",
+            raw,
+        )
+        if m:
+            return scaling("правильного тетраэдра", "volume", m[1], decrease=True)
         m = re.fullmatch(
             r"Во сколько раз увеличится объем пирамиды, если ее высоту увеличить в\s+(.+?)\s+раза?\?",
             raw,

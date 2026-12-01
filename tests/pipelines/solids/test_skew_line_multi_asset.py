@@ -50,6 +50,28 @@ def test_missing_figures_restore_all_parent_methods_and_resume(case):
     assert not plan(case, ctx).transformations
 
 
+def test_generated_prism_diagrams_keep_their_first_appearance_order():
+    case = next(c for c in CASES if c["task"] == "530402")
+    ctx = deepcopy(case["context"])
+    initial = plan(case, ctx)
+    attachments = [
+        deepcopy(item)
+        for item in initial.transformations
+        if item["transformation_target_id"].startswith("asset:box_distance_solution_")
+    ]
+    assert [item["value"]["position"] for item in attachments] == [0, 1, 2]
+    replay(ctx, initial.transformations)
+    for item in attachments:
+        item["value"]["position"] = 0
+    ctx["transformations"] = {"items": attachments}
+
+    repaired = plan(case, ctx)
+    assert [
+        (item["operation"], item["value"]["position"])
+        for item in repaired.transformations
+    ] == [("add", 1), ("add", 2)]
+
+
 @pytest.mark.parametrize("task", ("530402", "511402"))
 @pytest.mark.parametrize("mutation", ("hash", "duplicate", "missing"))
 def test_each_generated_slot_requires_its_own_exact_hash(task, mutation):

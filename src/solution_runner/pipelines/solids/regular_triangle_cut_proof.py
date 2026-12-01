@@ -2,6 +2,7 @@
 
 from ..probability.common import line
 from ..quadrilaterals.parallelogram.rectangle_proofs import bracket, value
+from ..triangles.right.altitude_methods import solution_section
 from .spatial_distance_proofs import parts
 from .spatial_metric_proofs import picture
 
@@ -139,16 +140,8 @@ def _projection(m):
 
 def _cosine(m, pictures):
     q, foot = m.q, m.symbols["section_foot"]
-    title = (
-        "Приведём другое решение пункта б)."
-        if m.names[0] == "center"
-        else "Приведём другое решение."
-    )
     return (
-        "<p><b>"
-        + title
-        + "</b></p>"
-        + pictures.get("image_2", "")
+        pictures.get("image_2", "")
         + "<p>Рассмотрим равнобедренную боковую грань AMB. Косинус угла BAM найдём с помощью половины основания AB. Затем применим теорему косинусов к ALE:</p>"
         + line(
             r"\cos\angle BAM=\frac{AB}{2AM}=\frac{"
@@ -208,7 +201,13 @@ def _cosine(m, pictures):
 
 
 def render(m, pictures):
-    calculation = _projection(m) + _cosine(m, pictures)
+    projection = _projection(m)
+    cosine = _cosine(m, pictures)
     if m.names[0] == "center":
+        calculation = (
+            projection + "<p><b>Приведём другое решение пункта б).</b></p>" + cosine
+        )
         return picture(pictures) + parts(_center(m), calculation)
-    return picture(pictures) + _base(m) + calculation
+    return solution_section("Решение", picture(pictures) + _base(m) + projection) + (
+        solution_section("Приведём другое решение.", cosine)
+    )

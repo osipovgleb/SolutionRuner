@@ -18,6 +18,8 @@ def clarified(html):
     result, count = re.subn(
         "по\xad?гру\xad?зи\xad?ли", lambda m: "полностью " + m[0], html
     )
+    if record.get("restore_initial_preposition"):
+        result = result.replace("<p>Сосуд,", "<p>В сосуд,", 1)
     if (
         count != 1
         or hashlib.sha256(result.encode()).hexdigest() != record["corrected_sha256"]

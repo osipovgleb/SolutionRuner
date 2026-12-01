@@ -15,12 +15,18 @@ PARENTS = {
     "solid-cylinder-immersed-displacement": (
         "6a9b9977-189d-4517-beba-1c2a0a82e51c",
         (),
-        "a62febb7d637825a1387ab3cd47998396e8a52ad56f5e2de23aa1f425c4169fb",
+        (
+            "a62febb7d637825a1387ab3cd47998396e8a52ad56f5e2de23aa1f425c4169fb",
+            "f32a49d0330858b9d5f5b6b434c5d3bd3896c78810ebb5dc83c6c60264707d62",
+        ),
     ),
     "solid-cylinder-liquid-transfer": (
         "a8b286be-6a64-4748-be89-9768c4cb8de9",
         (),
-        "3d0e97c4481d5018005a6fa7896dfdc3c62c154d56a03a546baa6843cdfe5442",
+        (
+            "3d0e97c4481d5018005a6fa7896dfdc3c62c154d56a03a546baa6843cdfe5442",
+            "dcd32d747acd324b65f26f888f14131458a71f28bbeeb8dfe1ec4bba53b6195a",
+        ),
     ),
     "solid-cylinder-volume-scaling": (
         None,
@@ -70,7 +76,23 @@ RULES = {
     "solid-cylinder-height-from-diameter": "height",
     "solid-cylinder-diameter-from-lateral": "diameter",
 }
+DISPLACEMENT_RASTER = (
+    "cb8b23d0-3ed3-492a-b93d-422b2f28bfea",
+    "ad46687e-06d9-451e-8c3f-4e7968fffddd",
+    "2d61be55-d87e-4467-91c9-d07c4ab2eaf0",
+)
+CORRECTIONS = dict.fromkeys(
+    DISPLACEMENT_RASTER, "6a9b9977-189d-4517-beba-1c2a0a82e51c"
+)
+CORRECTIONS.update(CUT_DATA["replacements"])
 SOURCES = {
+    **dict.fromkeys(
+        DISPLACEMENT_RASTER,
+        (
+            "cb8b23d0-3ed3-492a-b93d-422b2f28bfea.png",
+            "0e5ee478a47cfed736c61709f5ed7bef17f1e1645e9511a3f1eaad0dbb965758",
+        ),
+    ),
     "8917e165-ae0d-488d-b209-41e7cc16db57": (
         "8917e165-ae0d-488d-b209-41e7cc16db57",
         "2be11f6997020fcd41cb6596e96a94552ad068c4bd4367bc1b213ca4832f6818",
@@ -86,6 +108,14 @@ SOURCES = {
     "888f9f28-5f69-4052-b73c-5f7da2b2abc6": (
         "888f9f28-5f69-4052-b73c-5f7da2b2abc6",
         "aae917231a8b62172131b8104f5a06827d6575ecd4205fc906a1160bfbd6b0b6",
+    ),
+    "d3d66f05-15aa-4bd6-92b7-f1f499e3a43c": (
+        "d3d66f05-15aa-4bd6-92b7-f1f499e3a43c",
+        "8222d81949f68153a6e10b36f72cc073d994d4bb39bb2fd0905276055dc57435",
+    ),
+    "3ec04515-55ca-416d-921a-e909653cbc90": (
+        "d3d66f05-15aa-4bd6-92b7-f1f499e3a43c",
+        "8222d81949f68153a6e10b36f72cc073d994d4bb39bb2fd0905276055dc57435",
     ),
     "5209585b-38b8-45a9-ace4-35712364c282": (
         "5209585b-38b8-45a9-ace4-35712364c282",
@@ -121,10 +151,12 @@ BASIC = (
 )
 MODE_SOURCES = {
     "cup_ratio": ("8917e165-ae0d-488d-b209-41e7cc16db57",),
-    "displacement": ("6a9b9977-189d-4517-beba-1c2a0a82e51c",),
+    "displacement": ("6a9b9977-189d-4517-beba-1c2a0a82e51c", *DISPLACEMENT_RASTER),
     "transfer": (
         "a8b286be-6a64-4748-be89-9768c4cb8de9",
         "888f9f28-5f69-4052-b73c-5f7da2b2abc6",
+        "d3d66f05-15aa-4bd6-92b7-f1f499e3a43c",
+        "3ec04515-55ca-416d-921a-e909653cbc90",
     ),
     "volume_ratio": (),
     "lateral": BASIC,

@@ -36,7 +36,7 @@ def _square(raw):
 
 def _midpoint(raw):
     match = re.fullmatch(
-        r"[ВB] правильной треугольной пирамиде SABC\s*(?:точка )?([K-R])\s*[—–-]\s*середина ребра\s+([ABC]{2})\s*, S\s*[—–-]\s*вершина\. Известно, что\s+(.+?)\. Найдите\s+(.+?)\.",
+        r"[ВB] правильной треугольной пирамиде SABC\s*(?:точка )?([K-R])\s*[—–-]\s*середина ребра\s+([ABC]{2})\s*, S\s*[—–-]\s*вершина\. Известно, что\s+(.+?)\. Найдите\s+(.+?)\.?",
         raw,
     )
     if not match:
@@ -49,7 +49,7 @@ def _midpoint(raw):
         r"([ABC]{2})\s*=\s*(.+?)\s*, а\s*" + slant + r"\s*=\s*(.+)", assignments
     )
     names = (point, edge)
-    if surface and question == "площадь боковой поверхности":
+    if surface and question.removesuffix(" пирамиды") == "площадь боковой поверхности":
         if len(set(surface[1])) != 2:
             raise ContentPlanError("a base edge is required")
         return measured(
@@ -61,15 +61,20 @@ def _midpoint(raw):
             (*names, surface[1], slant),
         )
     inverse = re.fullmatch(
-        r"([A-Z]{2})\s*=\s*(.+?)\s*, а площадь боковой поверхности равна\s+(.+)",
+        r"([A-Z]{2})\s*=\s*(.+?)\s*, а площадь боковой поверхности(?: пирамиды)? равна\s+(.+)",
         assignments,
     )
     if not inverse:
         raise ContentPlanError("complete apothem and lateral-area data are required")
-    requested = re.fullmatch(r"длину отрезка\s+([A-Z]{2})", question)
+    requested = re.fullmatch(r"длину (отрезка|ребра)\s+([A-Z]{2})", question)
     if requested is None:
         raise ContentPlanError("one actual requested segment is required")
-    if inverse[1] in {"AB", "BA", "BC", "CB", "AC", "CA"} and requested[1] == slant:
+    target = requested[2]
+    if (
+        inverse[1] in {"AB", "BA", "BC", "CB", "AC", "CA"}
+        and requested[1] == "отрезка"
+        and target == slant
+    ):
         return measured(
             "triangle_apothem",
             "triangle",
@@ -78,31 +83,31 @@ def _midpoint(raw):
             "l",
             (*names, inverse[1], slant),
         )
-    if inverse[1] == slant and requested[1] in {"AB", "BA", "BC", "CB", "AC", "CA"}:
+    if inverse[1] == slant and target in {"AB", "BA", "BC", "CB", "AC", "CA"}:
         return measured(
             "triangle_side",
             "triangle",
             (inverse[2], inverse[3]),
             ("l", "L"),
             "a",
-            (*names, requested[1], slant),
+            (*names, target, slant),
         )
     raise ContentPlanError("the midpoint and actual apothem do not match the question")
 
 
 def _center(raw):
     match = re.fullmatch(
-        r"[ВB] правильной треугольной пирамиде SABC медианы основания пересекаются в точке ([K-R])\.\s*(.+)",
+        r"[ВB] правильной треугольной пирамиде SABC (медианы основания(?: ABC)?|с вершиной S биссектрисы треугольника ABC) пересекаются в точке ([K-R])\.\s*(.+)",
         raw,
     )
     if not match:
         return None
-    point, tail = match.groups()
+    construction, point, tail = match.groups()
     edge = rf"(?:{point}S|S{point})"
     patterns = (
         (
             "center_height",
-            rf"Площадь треугольника ABC равна\s+(.+?)\s*, объем пирамиды равен\s+(.+?)\. Найдите длину отрезка\s+({edge})\.",
+            rf"Площадь треугольника ABC равна\s+(.+?)\s*[,;] объем пирамиды равен\s+(.+?)\. Найдите длину отрезка\s+({edge})\.",
             "H",
         ),
         (
@@ -120,7 +125,10 @@ def _center(raw):
         m = re.fullmatch(pattern, tail)
         if m:
             if target == "H":
-                return base_volume(kind, (m[1], m[2]), "area", "H", (point, m[3]))
+                names = (point, m[3])
+                if "биссектрисы" in construction:
+                    names += ("биссектрис",)
+                return base_volume(kind, (m[1], m[2]), "area", "H", names)
             if target == "V":
                 return base_volume(kind, (m[1], m[3]), "area", "V", (point, m[2]))
             return center_area((m[1], m[3]), (point, m[2]))

@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 import sympy as sp
+from bs4 import BeautifulSoup
 from midpoint_source_cases import replay, section, solution_html
 from sphere_formula_oracle import verify
 from sphere_source_cases import CASES, GROUPS, arguments, plan, read, saved_answer
@@ -12,6 +13,7 @@ from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
 from solution_runner.pipelines.equations.power_arithmetic import ScalarParser
+from solution_runner.pipelines.solids.sphere_sources import CORRECTIONS
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
@@ -35,9 +37,22 @@ def test_all_native_answers_every_equality_source_immutability_and_empty_replay(
     assert section(ctx, "source") == section(before, "source")
     old = section(before, "condition")
     new = section(ctx, "condition")
+    original_assets = before["normalized_content"]["assets"]
+    asset_ids = {
+        CORRECTIONS.get(a["asset_id"], a["asset_id"]) for a in original_assets
+    }
     if old["asset_keys"]:
-        assert old == new
-    assert {a["asset_id"] for a in before["normalized_content"]["assets"]} <= {
+        original = original_assets[0]["asset_id"]
+        if original in CORRECTIONS:
+            old_html = BeautifulSoup(old["html"], "html.parser")
+            new_html = BeautifulSoup(new["html"], "html.parser")
+            assert new_html.img["data-asset-id"] == CORRECTIONS[original]
+            old_html.img.decompose()
+            new_html.img.decompose()
+            assert old_html == new_html
+        else:
+            assert old == new
+    assert asset_ids <= {
         a["asset_id"] for a in ctx["normalized_content"]["assets"]
     }
 

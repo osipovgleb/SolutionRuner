@@ -214,7 +214,18 @@ def upper_corner_right(g):
     )
 
 
+def unit_cross(_given):
+    arms = tuple(
+        tuple(offset if coordinate == axis else 0 for coordinate in range(3))
+        for axis in range(3)
+        for offset in (-1, 1)
+    )
+    cubes = tuple(block((1, 1, 1), origin) for origin in ((0, 0, 0), *arms))
+    return Shape(OrthogonalSolid(cubes), cubes, "add")
+
+
 SHAPES = {
+    "unit_cross": (0, unit_cross),
     "step_width": (5, step_width),
     "step_rise": (5, step_rise),
     "depth_step": (5, depth_step),

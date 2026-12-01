@@ -202,10 +202,13 @@ def formula(raw, aliases, expected, trig_atom):
 
 
 def make_question(kind, match):
+    collision_equal = kind == "collision_equal"
+    if collision_equal:
+        kind = "collision"
     values = {
         k: scalar(v.replace(" ", ""))
         for k, v in match.groupdict().items()
-        if k not in ["formula", "left", "right", "angle", "order", "unit"]
+        if k not in ["formula", "left", "right", "angle", "order", "unit", "acute"]
     }
     if any(
         v < 0 or v == 0 and key not in ["target", "clearance"]
@@ -220,7 +223,7 @@ def make_question(kind, match):
     if kind == "power":
         values["repair_unit"] = power_units.needs_repair(match["unit"])
     if kind == "diffraction":
-        values["order"] = {"второй": 2, "третий": 3}[match["order"]]
+        values["order"] = {"второй": 2, "третий": 3, "2-й": 2, "3-й": 3}[match["order"]]
         _, denominators = formula(
             match["left"],
             {"d": "d", "k": "a", r"\lambda": "b"},
@@ -242,7 +245,7 @@ def make_question(kind, match):
             "sin",
             1,
             angle,
-            _ACUTE,
+            _ACUTE if match["acute"] else sp.Interval.Lopen(0, 90),
             "le",
             False,
             "d",
@@ -251,6 +254,8 @@ def make_question(kind, match):
             match["left"] + "=" + match["right"],
         )
     law, aliases, names, function, power, relation, maximum, quantity = _SPECS[kind]
+    if collision_equal:
+        relation = "eq"
     argument_multiplier = 2 if kind in ["height", "range"] else 1
     parsed, denominators = formula(
         match["formula"], aliases, law, (function, power, angle, argument_multiplier)
@@ -287,7 +292,8 @@ def parse(text):
             question.values["source_values"] = {
                 k: re.sub(r"(?<=\d),(?=\d)", "{,}", v.replace(" ", ""))
                 for k, v in match.groupdict().items()
-                if k not in ["formula", "left", "right", "angle", "order", "unit"]
+                if k
+                not in ["formula", "left", "right", "angle", "order", "unit", "acute"]
             }
             if kind == "height":
                 question.values["source_values"]["target"] = sp.latex(question.target)

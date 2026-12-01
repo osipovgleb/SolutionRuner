@@ -26,6 +26,12 @@ PROFILES = tuple(
             "solid-orthogonal-surface-step-faces",
         ),
         (
+            "27158",
+            "be7ef995-79b7-4823-ac3d-c62b97c2201f",
+            12,
+            "solid-orthogonal-surface-unit-cross",
+        ),
+        (
             "25541",
             "4cc1d25d-f324-4e33-9110-134239f9312f",
             0,
@@ -108,6 +114,18 @@ PROFILES = tuple(
             "223c1528-e252-4612-91be-a15dda5ede84",
             15,
             "solid-orthogonal-surface-cancel-central",
+        ),
+        (
+            "512330",
+            "10c9d5cc-d73d-4e0d-ab41-46fd644d6c2d",
+            16,
+            "solid-orthogonal-surface-bar-contact",
+        ),
+        (
+            "642290",
+            "c4734b44-94d1-4bb6-b423-8bad14d2ac7a",
+            17,
+            "solid-orthogonal-surface-step-outer-minus-cut",
         ),
     )
 )

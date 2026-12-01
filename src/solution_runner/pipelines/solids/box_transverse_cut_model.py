@@ -1,6 +1,7 @@
 """One transverse box plane with two question forms and two reference faces."""
 
 import re
+from dataclasses import replace
 
 import sympy as sp
 
@@ -34,13 +35,15 @@ INCIDENCE = (
     + r"(.+?), "
     r"а точка T — середина ребра B_1C_1\. "
     + DIMENSIONS
-    + r"Докажите, что плоскость EFT проходит через вершину D_1\. Найдите угол между плоскостью EFT и плоскостью BB_1C_1\."
+    + r"Докажите, что плоскость EFT проходит через вершину D_1\. Найдите угол между плоскостью EFT и плоскостью (BB_1C_1|AA_1B_1)\."
 )
 
 
 def _build(tokens, incidence):
+    first_face = not incidence
     if incidence:
-        p, q, fp, fq, a, b, h = map(positive, tokens)
+        p, q, fp, fq, a, b, h = map(positive, tokens[:-1])
+        first_face = tokens[-1] == "AA_1B_1"
     else:
         p, q, a, b, h = map(positive, tokens)
     d = h * p / (p + q)
@@ -52,7 +55,7 @@ def _build(tokens, incidence):
     eq = sp.sqrt(a * a + top * top)
     ft = sp.sqrt(b * b + d * d) / 2
     altitude = b * d / (4 * ft)
-    tan = a / altitude if incidence else b * eq / (a * d)
+    tan = b * eq / (a * d) if first_face else a / altitude
     values = {
         "a": a,
         "b": b,
@@ -75,7 +78,7 @@ def _build(tokens, incidence):
     }
     if incidence:
         values.update(fp=fp, fq=fq)
-    return model(
+    result = model(
         "box_transverse_" + ("incidence_angle" if incidence else "ratio_angle"),
         tuple(
             (k, values[k])
@@ -84,8 +87,11 @@ def _build(tokens, incidence):
         ),
         values,
         ("F" if incidence else "Q",),
-        sp.acos(values["cos"]) if incidence else sp.atan(tan),
+        sp.atan(tan) if first_face else sp.acos(values["cos"]),
     )
+    if incidence and first_face:
+        return replace(result, symbols={"scene_family": "box_transverse_first_face"})
+    return result
 
 
 def read(raw):

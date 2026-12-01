@@ -37,5 +37,8 @@ def points(source):
     if not review or review["sha256"] != hashlib.sha256(raw).hexdigest():
         raise ContentPlanError("the named vertices belong to another diagram revision")
     return frame(
-        review["kind"], review["given"], unmarked_step=review.get("unmarked_step", False)
+        review["kind"],
+        review["given"],
+        unmarked_step=review.get("unmarked_step", False),
+        ridge_origin=review.get("ridge_origin"),
     )

@@ -158,6 +158,27 @@ def _result(m, target):
 def render(m):
     if m.kind == "normal_lateral":
         return _normal(m)
+    if m.kind == "triangle_lateral":
+        a, b, height = m.given
+        return (
+            "<p>По теореме Пифагора найдём гипотенузу и периметр основания:</p>"
+            + line("c^2=a^2+b^2")
+            + line(
+                r"c=\sqrt{" + bracket(a) + "^2+" + bracket(b) + "^2}=" + value(m.side)
+            )
+            + line("P=a+b+c=" + value(m.perimeter))
+            + "<p>У прямой призмы боковое ребро равно высоте. Площадь боковой поверхности равна произведению периметра основания на высоту:</p>"
+            + line("H=" + value(height))
+            + line("S=PH")
+            + line(
+                "S="
+                + bracket(m.perimeter)
+                + r"\cdot"
+                + bracket(height)
+                + "="
+                + value(m.answer)
+            )
+        )
     if m.kind == "hex_lateral":
         return _hex_lateral(m)
     if m.base == "hexagon":

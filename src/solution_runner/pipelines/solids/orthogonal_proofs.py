@@ -5,6 +5,18 @@ from ..probability.common import line
 from ..quadrilaterals.parallelogram.rectangle_proofs import bracket, value
 
 
+def unit_cross(m, quantity):
+    if quantity == "volume":
+        return (
+            "<p>Крест состоит из центрального куба и шести таких же кубов, по одному на каждой его грани. Объём каждого куба равен 1.</p>"
+            + line(r"V=(1+6)\cdot1=" + value(m.solid.volume))
+        )
+    return (
+        "<p>Все грани центрального куба закрыты. У каждого из шести внешних кубов одна грань прилегает к центральному кубу, а остальные пять образуют поверхность креста.</p>"
+        + line(r"S=6\cdot(6-1)\cdot1=" + value(m.solid.surface))
+    )
+
+
 def render(m, orders):
     if len(orders) != len(m.parts) or any(
         sorted(order) != [0, 1, 2] for order in orders

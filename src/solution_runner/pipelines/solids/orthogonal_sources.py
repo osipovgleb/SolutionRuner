@@ -12,8 +12,12 @@ DATA = json.loads(
 )
 SOURCES = DATA["sources"]
 PARENTS = {
-    rule: (primary, tuple(tuple(a) for a in pictures), digest)
-    for rule, (primary, pictures, digest) in DATA["parents"].items()
+    rule: (
+        primary,
+        tuple(tuple(a) for a in pictures),
+        tuple(digests) if isinstance(digests, list) else digests,
+    )
+    for rule, (primary, pictures, digests) in DATA["parents"].items()
 }
 RULES = DATA["rules"]
 

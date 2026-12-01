@@ -103,6 +103,7 @@ def _calculation(m):
 def render(m, pictures):
     from .prism_split_vector_proof import render as vectors
 
+    pictures = {key: f"<center>{image}</center>" for key, image in pictures.items()}
     return parts(pictures.get("image_1", "") + _claim(m), _calculation(m)) + vectors(
         m, pictures
     )

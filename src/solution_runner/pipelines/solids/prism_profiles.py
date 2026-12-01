@@ -20,6 +20,36 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "245345",
+            "e2a3c036-4aad-4b01-9a68-b27ba8c225cc",
+            20,
+            "solid-prism-reviewed-245345",
+        ),
+        (
+            "509576",
+            "5c41b13e-9682-40e3-a64a-ca824314f923",
+            33,
+            "solid-prism-reviewed-509576",
+        ),
+        (
+            "510068",
+            "ffbde2ea-0390-44dc-9aec-963ffdc04d32",
+            34,
+            "solid-prism-reviewed-510068",
+        ),
+        (
+            "627981",
+            "278f2d12-291e-44ca-a459-164b9c4f37dc",
+            46,
+            "solid-prism-reviewed-627981",
+        ),
+        (
+            "704593",
+            "bbc2161d-06b7-47c4-81c4-9327b4bf245b",
+            49,
+            "solid-prism-reviewed-704593",
+        ),
+        (
             "27048",
             "3dd260b3-22f2-4f82-b8ab-ac78a8f212ad",
             1,

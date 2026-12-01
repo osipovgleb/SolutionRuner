@@ -3,10 +3,12 @@
 from copy import deepcopy
 
 import pytest
+from bs4 import BeautifulSoup
 from midpoint_source_cases import replay, section
 from orthogonal_surface_cases import CASES, GROUPS, arguments, expected, plan, read
 from orthogonal_surface_oracle import verify
 from sphere_formula_oracle import PiParser
+from test_orthogonal_figures import assert_condition_assets, swap_source
 from test_orthogonal_geometry import voxel_measures
 
 from solution_runner.pipelines.core.errors import ContentPlanError
@@ -31,9 +33,17 @@ def test_native_surface_and_stable_replay_ignore_old_answer(case):
     )
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
+    source = before["normalized_content"]["assets"][0]["asset_id"]
+    replacement = DATA["condition_svg"].get(source)
+    if replacement:
+        swap_source(before, replacement)
+        condition = section(before, "condition")
+        markup = BeautifulSoup(condition["html"], "html.parser")
+        markup.img["data-transformation-target-id"] = "asset:image_1"
+        condition["html"] = str(markup)
     assert section(ctx, "condition") == section(before, "condition")
     assert section(ctx, "source") == section(before, "source")
-    assert ctx["normalized_content"]["assets"] == before["normalized_content"]["assets"]
+    assert_condition_assets(ctx, before, replacement)
 
 
 @pytest.mark.parametrize("group", GROUPS)

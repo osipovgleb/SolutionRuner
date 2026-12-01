@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 from midpoint_source_cases import section
-from ratio_prism_source_cases import CASES, GROUPS, arguments
+from ratio_prism_source_cases import CASES, GROUPS, arguments, normalized_assets
 from test_midpoint_area_lifecycle import OfflineGateway
 from test_pyramid_midsections_lifecycle import without_figures
 
@@ -50,10 +50,7 @@ def test_offline_roundtrip_restores_and_reuses_without_upload(case, missing):
     if missing:
         assert len(gateway.context["normalized_content"]["assets"]) == 1
     else:
-        assert (
-            gateway.context["normalized_content"]["assets"]
-            == case["context"]["normalized_content"]["assets"]
-        )
+        assert normalized_assets(gateway.context) == normalized_assets(case["context"])
     for key in ("condition", "source", "criteria"):
         assert section(gateway.context, key) == section(context, key)
 

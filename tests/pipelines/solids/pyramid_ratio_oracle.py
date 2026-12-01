@@ -77,11 +77,12 @@ def _hex(m):
     base = [
         sp.Matrix((sp.cos(i * sp.pi / 3), sp.sin(i * sp.pi / 3), 0)) for i in range(6)
     ]
-    part = area(base[:3])
+    triangle = [base[0], base[1], base[3]] if m.names == ("SABD",) else base[:3]
+    part = area(triangle)
     height = 3 * m.given[0] / part
     apex = sp.Matrix((0, 0, height))
     full = volume(apex, base)
-    small = volume(apex, base[:3])
+    small = volume(apex, triangle)
     return {"a": sp.S.One, "B": area(base), "B_p": part, "V": full, "V_p": small}, full
 
 
@@ -102,7 +103,8 @@ def _quarter(m):
         apex = sp.Matrix((0, 0, height))
         m1 = (base[0] + base[2]) / 2
         m2 = (base[1] + base[2]) / 2
-        part = tetra([apex, base[2], m1, m2])
+        third = (base[0] + base[1]) / 2 if m.names == ("KMP",) else base[2]
+        part = tetra([apex, third, m1, m2])
         b0 = 2
         b1 = sp.Rational(1, 2)
         h1 = height
@@ -142,10 +144,11 @@ def _edge(m):
 
 def _sixth(m):
     v = m.given[0]
-    if m.kind == "box_tetrahedron":
+    if m.kind in {"box_tetrahedron", "box_from_tetrahedron"}:
         u = sp.Matrix((2, 0, 0))
         w = sp.Matrix((1, 3, 0))
-        z = sp.Matrix((1, 1, 4)) * v / 24
+        full = 6 * v if m.kind == "box_from_tetrahedron" else v
+        z = sp.Matrix((1, 1, 4)) * full / 24
         base = [sp.zeros(3, 1), u, u + w, w]
         apex = u + z
         b = area(base)
@@ -156,9 +159,9 @@ def _sixth(m):
             "H": h,
             "B_p": area(base[:3]),
             "H_p": h,
-            "V_0": v,
+            "V_0": full,
             "V": part,
-        }, part
+        }, full if m.kind == "box_from_tetrahedron" else part
     a = sp.real_root(v, 3)
     base = [sp.Matrix(p) for p in [(0, 0, 0), (a, 0, 0), (a, a, 0), (0, a, 0)]]
     apex = sp.Matrix((a / 2, a / 2, a / 2))
@@ -167,6 +170,11 @@ def _sixth(m):
 
 
 def quantities(m):
+    if m.kind == "reduced_lateral_area":
+        s, divisor = m.given
+        face = [sp.Matrix(p) for p in [(0, 0, 0), (2, 0, 0), (0, s, 0)]]
+        scaled = area([p / divisor for p in face])
+        return {"d": divisor, "k": 1 / divisor, "S_0": s, "S_1": scaled}, scaled
     if m.kind.startswith("scale_"):
         return scale(m)
     if m.kind.endswith("_section"):

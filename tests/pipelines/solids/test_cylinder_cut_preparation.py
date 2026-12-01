@@ -11,7 +11,7 @@ from midpoint_source_cases import replay, section, solution_html
 from sphere_formula_oracle import PiParser
 
 from solution_runner.pipelines.core.errors import ContentPlanError
-from solution_runner.pipelines.solids.cylinder_cut import solve
+from solution_runner.pipelines.solids.cylinder_cut import DATA, solve
 
 
 def verify(result, m):
@@ -90,8 +90,22 @@ def test_all_native_diagrams_compute_without_saved_answers_and_preserve_input(ca
     verify(result, read(case))
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
-    assert section(ctx, "condition") == section(before, "condition")
-    assert ctx["normalized_content"]["assets"] == before["normalized_content"]["assets"]
+    original_assets = before["normalized_content"]["assets"]
+    assets = ctx["normalized_content"]["assets"]
+    original = original_assets[0]["asset_id"]
+    replacement = DATA["replacements"].get(original)
+    if replacement is None:
+        assert section(ctx, "condition") == section(before, "condition")
+        assert assets == original_assets
+    else:
+        assert [a["asset_id"] for a in assets] == [replacement]
+        assert DATA["figures"][replacement] == DATA["figures"][original]
+        old = BeautifulSoup(section(before, "condition")["html"], "html.parser")
+        new = BeautifulSoup(section(ctx, "condition")["html"], "html.parser")
+        assert new.img["data-asset-id"] == replacement
+        old.img.decompose()
+        new.img.decompose()
+        assert old == new
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

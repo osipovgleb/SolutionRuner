@@ -44,17 +44,22 @@ def test_exact_numeric_svg_or_png_revision(source):
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
-def test_native_numerical_picture_is_never_replaced_or_duplicated(case):
+def test_native_numerical_picture_is_kept_or_replaced_by_reviewed_svg(case):
     ctx = deepcopy(case["context"])
-    before = deepcopy(ctx["normalized_content"]["assets"])
+    expected = deepcopy(ctx)
+    source = ctx["normalized_content"]["assets"][0]["asset_id"]
+    replacement = DATA["condition_svg"].get(source)
     result = plan(case, ctx)
-    assert all(
-        not t["transformation_target_id"].startswith("asset:")
+    assert [
+        t["operation"]
         for t in result.transformations
-    )
+        if t["transformation_target_id"].startswith("asset:")
+    ] == (["rewrite"] if replacement else [])
+    if replacement:
+        swap_source(expected, replacement)
     replay(ctx, result.transformations)
-    assert ctx["normalized_content"]["assets"] == before
-    assert section(ctx, "condition") == section(case["context"], "condition")
+    assert_condition_assets(ctx, expected, replacement)
+    assert section(ctx, "condition") == section(expected, "condition")
     assert section(ctx, "solution")["asset_keys"] == []
     assert (
         len(
@@ -66,6 +71,20 @@ def test_native_numerical_picture_is_never_replaced_or_duplicated(case):
         )
         == 1
     )
+
+
+def assert_condition_assets(actual, expected, replacement):
+    actual_assets = actual["normalized_content"]["assets"]
+    expected_assets = expected["normalized_content"]["assets"]
+    if replacement:
+        [asset] = actual_assets
+        assert (
+            asset["parent_target_id"]
+            == section(actual, "condition")["transformation_target_id"]
+        )
+        assert all(asset[key] == value for key, value in expected_assets[0].items())
+    else:
+        assert actual_assets == expected_assets
 
 
 @pytest.mark.parametrize("group", GROUPS)

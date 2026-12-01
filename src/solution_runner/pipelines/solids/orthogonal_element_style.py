@@ -6,6 +6,7 @@ from math import ceil, dist, floor, sqrt
 from lxml import etree
 
 from ..core.errors import ContentPlanError
+from .orthogonal_element_dimensions import place_dimensions
 from .orthogonal_element_label_layout import label_box, place
 from .orthogonal_element_model import read
 from .orthogonal_element_sources import DATA
@@ -185,30 +186,26 @@ def build(layout, frames):
         )
     if sides != {frozenset(side) for side in combinations(triangle, 2)}:
         raise ContentPlanError("the styled helpers must show the reviewed triangle")
-    numbers = [
-        (model.given[key], position)
-        for key, position in layout["dimension_labels"].items()
-    ]
-    numbers.extend(layout.get("additional_labels", ()))
     vertices = layout["vertex_labels"]
     helper_labels = layout.get("helper_labels", {})
     canvas = layout["canvas"]
-    labels = (
-        [(text, position, False) for text, position in numbers]
-        + [(name, position, True) for name, position in vertices.items()]
-        + [(name, position, True) for name, position in helper_labels.items()]
-    )
     width, height = canvas
     scale = display_scale(canvas)
     em = FONT_SIZE * scale
-    positions = place(
-        labels,
-        [(points[a], points[b]) for a, b, _ in (*edges, *layout["helpers"])],
-        (-em, -em, width + em, height + em),
-        em,
+    lines = [(points[a], points[b]) for a, b, _ in (*edges, *layout["helpers"])]
+    bounds = (-em, -em, width + em, height + em)
+    vertex_labels = [
+        (name, position, True)
+        for name, position in (*vertices.items(), *helper_labels.items())
+    ]
+    numbers, occupied = place_dimensions(layout, model.given, points, lines, em)
+    ascents = layout.get("vertex_label_ascents", {})
+    labels = [(text, position, False) for text, position in numbers] + vertex_labels
+    positions = [position for _, position in numbers] + place(
+        vertex_labels, lines, bounds, em, occupied=occupied, ascents=ascents
     )
     boxes = [
-        label_box(text, position, em, vertex=vertex)
+        label_box(text, position, em, vertex=vertex, ascent=ascents.get(text, 0.84))
         for (text, _, vertex), position in zip(labels, positions, strict=True)
     ]
     viewport = (

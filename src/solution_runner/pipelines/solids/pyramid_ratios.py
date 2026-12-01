@@ -7,7 +7,7 @@ from .measurements import positive
 from .pyramid_model import Pyramid
 
 
-def scaling(body, target, raw, height_only=False):
+def scaling(body, target, raw, height_only=False, *, decrease=False):
     if target == "volume" and not height_only and body != "правильного тетраэдра":
         raise ContentPlanError(
             "the reviewed volume-similarity parent uses a regular tetrahedron"
@@ -26,10 +26,11 @@ def scaling(body, target, raw, height_only=False):
         k**power,
         body,
         {"k": k, "power": sp.Integer(power)},
+        ("decrease",) if decrease else (),
     )
 
 
-def cut(kind, given):
+def cut(kind, given, *, names=()):
     values = tuple(positive(v) for v in given)
     volume = values[0]
     if kind == "edge_cut":
@@ -37,10 +38,11 @@ def cut(kind, given):
         ratio = sp.Max(a, b) / (a + b)
     else:
         ratio = {
-            "hex_whole": sp.Integer(6),
+            "hex_whole": sp.Integer(3 if names == ("SABD",) else 6),
             "square_midpoint": sp.Rational(1, 4),
             "midline_cut": sp.Rational(1, 4),
             "box_tetrahedron": sp.Rational(1, 6),
+            "box_from_tetrahedron": sp.Integer(6),
             "cube_center": sp.Rational(1, 6),
         }[kind]
     return Pyramid(
@@ -48,7 +50,15 @@ def cut(kind, given):
         values,
         sp.simplify(volume * ratio),
         q={"V_0": volume, "k": ratio, "V": sp.simplify(volume * ratio)},
+        names=names,
     )
+
+
+def reduced_lateral_area(given):
+    area, divisor = (positive(v, words=True) for v in given)
+    if divisor <= 1:
+        raise ContentPlanError("the reduction factor must exceed one")
+    return Pyramid("reduced_lateral_area", (area, divisor), area / divisor**2)
 
 
 def section(kind, given):

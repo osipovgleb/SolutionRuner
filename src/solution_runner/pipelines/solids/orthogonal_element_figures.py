@@ -18,8 +18,8 @@ from .orthogonal_element_svg import render
 KEY = "orthogonal_element_solution"
 STYLED = DATA.get("styled_figures", {})
 ORIGINS = defaultdict(set)
-for replacement, original in DATA.get("previous_styled_conditions", {}).items():
-    ORIGINS[replacement].add(original)
+for replacement, originals in DATA.get("previous_styled_conditions", {}).items():
+    ORIGINS[replacement].update([originals] if isinstance(originals, str) else originals)
 for original, pair in STYLED.items():
     ORIGINS[pair["condition"]].add(original)
 

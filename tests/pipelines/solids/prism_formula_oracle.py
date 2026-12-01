@@ -37,7 +37,7 @@ def _measured(m):
         height = (g[-1] - 2 * base) / perimeter
     surface = (
         perimeter * height
-        if kind in {"hex_lateral", "normal_lateral"}
+        if kind.endswith("_lateral")
         else 2 * base + perimeter * height
     )
     params.update(

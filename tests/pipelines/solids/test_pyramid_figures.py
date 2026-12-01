@@ -113,6 +113,33 @@ def test_floor_numeric_height_must_match_transcribed_svg():
         plan(c, ctx)
 
 
+@pytest.mark.parametrize(
+    "source,height,answer",
+    [
+        ("b79c8b02-2200-4e76-a419-ff18ad81ea72", 8, "96"),
+        ("af3b93b0-7f24-452a-88f0-b9e98cc78a05", 3, "46"),
+    ],
+)
+def test_reviewed_floor_height_corrections_replay(source, height, answer):
+    case = next(c for c in CASES if c["task"] == "269541")
+    ctx = deepcopy(case["context"])
+    condition = section(ctx, "condition")
+    image = ctx["normalized_content"]["assets"][0]
+    condition["html"] = condition["html"].replace(image["asset_id"], source)
+    assert condition["html"].endswith(" равно 5.</p>")
+    condition["html"] = condition["html"].removesuffix("5.</p>") + "8.</p>"
+    image.update(asset_id=source, url="/assets/" + source)
+    result = plan(case, ctx)
+    assert result.answer == answer
+    replay(ctx, result.transformations)
+    updated = BeautifulSoup(section(ctx, "condition")["html"], "html.parser")
+    assert updated.get_text(strip=True).endswith(f" равно {height}.")
+    assert updated.img["data-asset-id"] == DATA["floor"][source].get(
+        "condition_svg", source
+    )
+    assert plan(case, ctx).transformations == ()
+
+
 def test_changed_midpoint_cannot_reuse_previous_named_drawing():
     c = next(c for c in CASES if c["task"] == "284351")
     ctx = deepcopy(c["context"])
@@ -153,15 +180,23 @@ def test_generated_letter_keeps_native_wireframe_and_unique_svg_ids(task, source
     ],
 )
 def test_new_point_name_is_used_in_model_and_drawing(task, names, answer):
-    from solution_runner.pipelines.solids.pyramid_figures import diagram_specs, selection
+    from solution_runner.pipelines.solids.pyramid_figures import (
+        diagram_specs,
+        selection,
+    )
 
     case = next(case for case in CASES if case["task"] == task)
     ctx = deepcopy(case["context"])
     condition = section(ctx, "condition")
-    condition["html"] = condition["html"].replace(
-        '"M">M' if task == "284679" else 'latex="N"',
-        '"K">K' if task == "284679" else 'latex="K"',
-    ).replace("SM=4", "SK=4").replace('latex="NS"', 'latex="KS"')
+    condition["html"] = (
+        condition["html"]
+        .replace(
+            '"M">M' if task == "284679" else 'latex="N"',
+            '"K">K' if task == "284679" else 'latex="K"',
+        )
+        .replace("SM=4", "SK=4")
+        .replace('latex="NS"', 'latex="KS"')
+    )
     model, *_ = selection(ctx)
     assert model.names == names
     assert model.answer == answer

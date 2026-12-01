@@ -41,6 +41,7 @@ MEASUREMENTS = {
     "triangle_volume": ("triangle", "volume"),
     "triangle_height_volume": ("triangle", "height_volume"),
     "triangle_total": ("triangle", "total"),
+    "triangle_lateral": ("triangle", "lateral"),
     "triangle_height_total": ("triangle", "height_total"),
     "rhombus_total": ("rhombus", "total"),
     "rhombus_height_total": ("rhombus", "height_total"),

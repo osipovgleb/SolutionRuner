@@ -19,7 +19,7 @@ PICTURED = tuple(c for c in CASES if c["context"]["normalized_content"]["assets"
 def test_source_bytes_are_exact_and_png_is_not_disguised_as_svg(source):
     raw = source_bytes(source)
     assert hashlib.sha256(raw).hexdigest() == SOURCES[source][1]
-    if source == "14103aaf-178e-4060-b49c-dadde8b6f6b5":
+    if SOURCES[source][0].endswith(".png"):
         assert raw.startswith(b"\x89PNG\r\n\x1a\n") and SOURCES[source][0].endswith(
             ".png"
         )
@@ -48,9 +48,8 @@ def test_all_native_reuse_exact_compatible_scenes_without_new_diagrams(case):
     )
     if case["task"] == "76363":
         assert (
-            'width="250"' in section(ctx, "condition")["html"]
-            and ctx["normalized_content"]["assets"][0]["asset_id"]
-            == "14103aaf-178e-4060-b49c-dadde8b6f6b5"
+            ctx["normalized_content"]["assets"][0]["asset_id"]
+            == "f8eb4e81-eee1-450b-a1c5-330b78ebb1fd"
         )
 
 

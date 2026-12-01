@@ -41,10 +41,19 @@ def ratio(kind, raw=None):
         "tetra_midpoint_volume": sp.Rational(1, 2),
         "tetra_midpoint_surface": sp.Rational(1, 2),
         "cone_cylinder_lateral": sp.sqrt(2) / 2,
+        "cylinder_cone_lateral": sp.sqrt(2),
     }
     factor = factors[kind]
     given = () if raw is None else (positive(raw),)
     return result(kind, given, factor * (given[0] if given else 1), factor=factor)
+
+
+def equilateral_cone_sphere(kind, raw):
+    radius, slant = map(positive, raw)
+    if slant != 2 * radius:
+        raise ContentPlanError("the axial triangle must be equilateral")
+    sphere_radius = slant / sp.sqrt(3)
+    return result(kind, (radius, slant), 4 * sphere_radius**2)
 
 
 def cube(kind, raw):

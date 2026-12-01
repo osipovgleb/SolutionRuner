@@ -12,14 +12,14 @@ EXTENDED_OFFSETS = sorted(
 )
 
 
-def label_box(text, position, em, *, vertex):
+def label_box(text, position, em, *, vertex, ascent=0.84):
     x, y = position
     indexed = vertex and "_" in text
     width = (1.04 if indexed else 0.71) if vertex else 0.55 * len(text)
     half = (width / 2 + 0.12) * em
     return (
         x - half,
-        y - 0.84 * em,
+        y - ascent * em,
         x + half,
         y + (0.39 if indexed else 0.15) * em,
     )
@@ -45,19 +45,22 @@ def overlap(a, b):
     return all(a[i] < b[i + 2] and b[i] < a[i + 2] for i in (0, 1))
 
 
-def place(labels, edges, bounds, em):
+def place(labels, edges, bounds, em, *, occupied=(), ascents=None):
     """Find the closest clear position for each label, starting with measurements."""
-    used = []
+    used = list(occupied)
     result = []
     left, top, right, bottom = bounds
     extended_bounds = (left - em, top - em, right + em, bottom + em)
     candidates = [(offset, bounds) for offset in OFFSETS] + [
         (offset, extended_bounds) for offset in EXTENDED_OFFSETS
     ]
+    ascents = ascents or {}
     for text, (x, y), vertex in labels:
         for (dx, dy), (left, top, right, bottom) in candidates:
             position = (x + dx * 0.22 * em, y + dy * 0.22 * em)
-            box = label_box(text, position, em, vertex=vertex)
+            box = label_box(
+                text, position, em, vertex=vertex, ascent=ascents.get(text, 0.84)
+            )
             if not (
                 left <= box[0] < box[2] <= right and top <= box[1] < box[3] <= bottom
             ):

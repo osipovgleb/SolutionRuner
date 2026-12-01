@@ -10,11 +10,16 @@ from ..quadrilaterals.parallelogram.midpoint_figures import _attach
 from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import _identity, condition_changes
+from ..word_problems.common import rewrite
 from .pyramid_named_svg import render
 from .pyramid_reader import read
 from .pyramid_sources import DATA, RULES, source_bytes
 
 KEY = "pyramid_named_solution"
+HEIGHT_FACTOR_TYPOS = {
+    "9dfb6b1a-2945-4e3e-beaf-068ad7805ffc": ("трд\xadцать шесть", "тридцать шесть"),
+    "184d098f-a7b5-4222-bde8-e11a5c58fb08": ("ве\xadсемь", "восемь"),
+}
 MIDPOINTS = {"triangle_lateral", "triangle_apothem", "triangle_side"}
 CENTERS = {"center_volume", "center_height", "center_area"}
 LABEL_SOURCES = {
@@ -41,6 +46,19 @@ def scene(m):
     return None
 
 
+def _correct_condition(context, condition, source):
+    html = condition["html"]
+    typo = HEIGHT_FACTOR_TYPOS.get(context.get("problem_id"))
+    if typo is not None and html.count(typo[0]) == 1:
+        return html.replace(*typo, 1)
+    floor = DATA["floor"].get(source, {})
+    if "printed_height" in floor:
+        suffix = f" равно {floor['printed_height']}.</p>"
+        if html.endswith(suffix):
+            return html.removesuffix(suffix) + f" равно {floor['dimensions'][-1]}.</p>"
+    return html
+
+
 def selection(context, rule=None):
     content, assets, owners = read_content(context, {"image_1", "image_2", KEY})
     condition = _section(content, "condition")
@@ -49,7 +67,9 @@ def selection(context, rule=None):
     images = BeautifulSoup(condition["html"], "html.parser").find_all("img")
     if len(images) > 1:
         raise ContentPlanError("one pyramid condition drawing is supported")
-    m = read(condition["html"], images[0].get("data-asset-id") if images else None)
+    source = images[0].get("data-asset-id") if images else None
+    corrected = _correct_condition(context, condition, source)
+    m = read(corrected, source)
     if rule is not None and m.kind not in RULES[rule]:
         raise ContentPlanError(
             "the pyramid question differs from its reviewed parent methods"
@@ -74,6 +94,8 @@ def selection(context, rule=None):
             )
         if f.get("scene") is not None and scene(m) != f["scene"]:
             raise ContentPlanError("the pyramid drawing has different named points")
+        if "names" in f and m.names != tuple(f["names"]):
+            raise ContentPlanError("the pyramid drawing has different named vertices")
         if any(str(m.q.get(k)) != v for k, v in f.get("values", {}).items()):
             raise ContentPlanError(
                 "the numerical pyramid drawing differs from the givens"
@@ -126,9 +148,22 @@ def _slots(m, assets, owners):
 def prepare(context, generated, rule):
     m, condition, assets, owners = selection(context, rule)
     changes = []
+    current = assets.get("image_1", {})
+    source = current.get("asset_id") if owners.get("image_1") == "condition" else None
+    corrected = _correct_condition(context, condition, source)
+    if corrected != condition["html"]:
+        change = rewrite(
+            condition, "condition", condition.get("title", "Условие"), corrected
+        )
+        change["value"]["asset_keys"] = condition["asset_keys"]
+        changes.append(change)
     pictures = {}
     keys = []
     if scene(m) is not None:
+        if "condition" in owners.values():
+            if generated:
+                raise ContentPlanError("the reviewed condition diagram needs no copy")
+            return m, tuple(changes), pictures, ()
         source, drawing = choice(m, assets)
         old = next(iter(assets.values()), None)
         key = KEY if drawing else old["asset_key"] if old else "image_1"
@@ -137,9 +172,31 @@ def prepare(context, generated, rule):
         return m, tuple(attached), {key: picture}, (key,)
     if generated:
         raise ContentPlanError("this pyramid needs no generated diagram")
+    replacement = DATA["floor"].get(source, {}).get("condition_svg")
+    if replacement:
+        source_bytes(replacement)
+        changes.extend(
+            condition_changes(
+                context,
+                condition,
+                current,
+                "image_1",
+                replacement,
+                "/assets/" + replacement,
+            )
+        )
+        return m, tuple(changes), pictures, ()
+    if len(assets) == 1 and any(
+        owners[key] == "condition"
+        and DATA["figures"][asset["asset_id"]].get("complete")
+        for key, asset in assets.items()
+    ):
+        return m, tuple(changes), pictures, ()
     for key, (role, source) in _slots(m, assets, owners).items():
         current = assets.get(key, {})
         if role == "condition":
+            if current.get("asset_id") == source:
+                continue
             changes.extend(
                 condition_changes(
                     context,

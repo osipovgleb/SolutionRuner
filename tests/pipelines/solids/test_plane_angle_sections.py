@@ -147,3 +147,90 @@ def test_non_isosceles_transverse_sections_keep_projection_and_all_equations(tas
     verify(solution_html(result), read(ctx))
     html = solution_html(result)
     assert "равнобедренной трапеции" not in html and "L — середина" not in html
+
+
+def test_cube_parallel_cut_accepts_a_true_midpoint_claim():
+    import sympy as sp
+
+    from solution_runner.pipelines.core.errors import ContentPlanError
+
+    case = next(case for case in CASES if case["task"] == "509502")
+    ctx = deepcopy(case["context"])
+    condition = section(ctx, "condition")
+    raw = (
+        "В кубе ABCDA_1B_1C_1D_1 все ребра равны 3. На ребре BB_1 отмечена точка K так, что KB = 2. "
+        "Через точки K и C_1 проведена плоскость α, параллельная прямой BD_1. "
+        "Докажите, что плоскость α проходит через середину ребра A_1B_1. "
+        "Найдите угол наклона плоскости α к плоскости грани BB_1C_1C."
+    )
+    condition["html"] = f"<p>{raw}</p>"
+    assert read(ctx).answer == sp.atan(sp.sqrt(10) / 2)
+    result = plan(case, ctx)
+    assert "P — середина ребра" in solution_html(result)
+    wrong_claim = raw.replace("равны 3", "равны 4").replace("KB = 2", "KB = 3")
+    condition["html"] = f"<p>{wrong_claim}</p>"
+    with pytest.raises(ContentPlanError, match="claimed top-edge ratio"):
+        read(ctx)
+
+
+def test_transverse_incidence_can_ask_for_the_angle_to_the_first_face():
+    import sympy as sp
+
+    case = next(case for case in CASES if case["task"] == "509586")
+    ctx = deepcopy(case["context"])
+    section(ctx, "condition")["html"] = (
+        "<p>На ребре AA_1 прямоугольного параллелепипеда ABCDA_1B_1C_1D_1 взята точка E "
+        "так, что A_1E: EA = 2: 3, на ребре BB_1 — точка F так, что B_1F: FB = 1: 4, "
+        "а точка T — середина ребра B_1C_1. Известно, что AB = 6, AD = 4, AA_1 = 10. "
+        "Докажите, что плоскость EFT проходит через вершину D_1. "
+        "Найдите угол между плоскостью EFT и плоскостью AA_1B_1.</p>"
+    )
+    assert read(ctx).answer == sp.atan(sp.sqrt(10) / 3)
+    old = ctx["normalized_content"]["assets"][0]
+    source = "c50a79db-0056-4ed1-ace9-d02a8dab9b86"
+    for section_data in ctx["normalized_content"]["sections"]:
+        section_data["html"] = section_data["html"].replace(old["asset_id"], source)
+    old.update(asset_id=source, url="/assets/" + source)
+    result = plan(case, ctx)
+    html = solution_html(result)
+    assert source in html
+    assert "на EF — линию пересечения" in html
+    assert "D₁ лежит в плоскости EFT" in html
+    assert verify(html, read(ctx)) == sp.atan(sp.sqrt(10) / 3)
+
+
+@pytest.mark.parametrize(
+    "claim,measurements,angle,proof_phrase",
+    (
+        (
+            "Докажите, что прямые AS и BD перпендикулярны.",
+            "AB = 4, SC = 7",
+            82,
+            "AS на плоскость основания",
+        ),
+        (
+            "Докажите, что ребро SD делится плоскостью MKB в отношении 1: 2, считая от вершины S.",
+            "AB = 8, SC = 10",
+            34,
+            "теорему Менелая",
+        ),
+    ),
+)
+def test_pyramid_midpoint_angle_supports_alternative_claims(
+    claim, measurements, angle, proof_phrase
+):
+    import sympy as sp
+
+    case = next(case for case in CASES if case["task"] == "507705")
+    ctx = deepcopy(case["context"])
+    section(ctx, "condition")["html"] = (
+        "<p>В правильной четырехугольной пирамиде SABCD точка S — вершина. "
+        "Точка M — середина ребра SA, точка K — середина ребра SC. "
+        f"{claim} Найдите угол между плоскостями BMK и ABC, если {measurements}.</p>"
+    )
+    expected = sp.atan(sp.sqrt(angle) / 8)
+    m = read(ctx)
+    assert m.answer == expected
+    html = solution_html(plan(case, ctx))
+    assert proof_phrase in html
+    assert verify(html, m) == expected

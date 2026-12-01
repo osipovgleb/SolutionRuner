@@ -7,6 +7,9 @@ from itertools import combinations
 import pytest
 from lxml import etree
 
+from solution_runner.pipelines.solids.orthogonal_element_dimensions import (
+    place_dimensions,
+)
 from solution_runner.pipelines.solids.orthogonal_element_figures import (
     STYLED,
     original_source,
@@ -42,16 +45,35 @@ def test_tangent_projection_highlights_only_the_part_of_the_base_edge_in_the_tri
     expected = [(62, 122), (122, 152)]
     for svg, strokes in [(condition, [False, False]), (solution, [False, True])]:
         base = etree.fromstring(svg.encode()).findall(f"{{{SVG}}}line")[:2]
-        assert [(float(edge.get("x1")), float(edge.get("x2"))) for edge in base] == expected
+        assert [
+            (float(edge.get("x1")), float(edge.get("x2"))) for edge in base
+        ] == expected
         assert [edge.get("stroke") == HELPER for edge in base] == strokes
 
 
 def test_shared_condition_diagram_keeps_both_reviewed_constructions():
-    first, second = (LAYOUTS["layouts"][task]["problem"] for task in ("275599", "275661"))
+    first, second = (
+        LAYOUTS["layouts"][task]["problem"] for task in ("275599", "275661")
+    )
     condition = STYLED[first[0]]["condition"]
     assert STYLED[second[0]]["condition"] == condition
     for source, mode, requested in (first, second):
         assert original_source(condition, mode, requested) == source
+
+
+def test_width_label_stays_by_its_edge_when_another_edge_is_closer():
+    layout = {"frame": "step", "dimension_labels": {"width": (58, 47)}}
+    points = {"A": (10, 80), "B": (110, 80)}
+    width = (points["A"], points["B"])
+    other = ((10, 45), (110, 45))
+    numbers, boxes = place_dimensions(
+        layout, {"width": "6"}, points, (width, other), 10
+    )
+    assert [text for text, _ in numbers] == ["6"]
+    ((left, _top, right, bottom),) = boxes
+    assert 10 < left < right < 110
+    assert 0 < 80 - bottom <= 9
+    assert not intersects_edge(boxes[0], *other)
 
 
 @pytest.mark.parametrize("task", LAYOUTS["layouts"])
@@ -86,7 +108,13 @@ def test_common_style_keeps_frame_and_matches_published_assets(task):
             text += "_" + label[0].text
         position = tuple(float(label.get(axis)) for axis in ("x", "y"))
         boxes.append(
-            label_box(text, position, float(label.get("font-size")), vertex=vertex)
+            label_box(
+                text,
+                position,
+                float(label.get("font-size")),
+                vertex=vertex,
+                ascent=layout.get("vertex_label_ascents", {}).get(text, 0.84),
+            )
         )
     assert not any(overlap(a, b) for a, b in combinations(boxes, 2))
     for edge in proof:

@@ -221,8 +221,20 @@ def source_bytes(source):
 def review_parent(rule, primary, html, assets):
     from . import source_assets
 
+    published = spatial_distance_sources.PUBLISHED_PARENTS.get(rule)
+    parents = PARENTS
+    if (
+        published
+        and isinstance(assets, (list, tuple))
+        and all(isinstance(asset, dict) for asset in assets)
+    ):
+        roles = tuple(
+            (asset.get("asset_key"), asset.get("source_asset_id")) for asset in assets
+        )
+        if roles == published[1]:
+            parents = {rule: published}
     return source_assets.review_parent(
-        rule, primary, html, assets, parents=PARENTS, sources=SOURCES
+        rule, primary, html, assets, parents=parents, sources=SOURCES
     )
 
 

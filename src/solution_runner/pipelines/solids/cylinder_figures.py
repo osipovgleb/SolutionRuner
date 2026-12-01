@@ -8,7 +8,7 @@ from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import condition_changes
 from .cylinder_model import read_question
-from .cylinder_sources import MODE_SOURCES, PARENTS, source_bytes
+from .cylinder_sources import CORRECTIONS, MODE_SOURCES, PARENTS, source_bytes
 
 
 def selection(context, *, rule):
@@ -41,6 +41,7 @@ def prepare(context, generated, *, rule):
     if role is None:
         return m, (), "", ()
     source = current.get("asset_id", PARENTS[rule][0])
+    source = CORRECTIONS.get(source, source)
     source_bytes(source)
     if role == "condition":
         changes = condition_changes(

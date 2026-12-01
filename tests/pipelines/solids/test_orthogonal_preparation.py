@@ -7,6 +7,7 @@ from midpoint_source_cases import replay, section
 from orthogonal_formula_oracle import verify
 from orthogonal_source_cases import CASES, GROUPS, arguments, expected, plan, read
 from sphere_formula_oracle import PiParser
+from test_orthogonal_figures import assert_condition_assets, swap_source
 from test_orthogonal_geometry import voxel_measures
 
 from solution_runner.pipelines.core.errors import ContentPlanError
@@ -29,9 +30,12 @@ def test_native_answer_exact_volume_and_immutable_context(case):
     assert m.solid.surface == surface
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
+    source = before["normalized_content"]["assets"][0]["asset_id"]
+    if replacement := DATA["condition_svg"].get(source):
+        swap_source(before, replacement)
     for role in ("condition", "source"):
         assert section(ctx, role) == section(before, role)
-    assert ctx["normalized_content"]["assets"] == before["normalized_content"]["assets"]
+    assert_condition_assets(ctx, before, replacement)
 
 
 @pytest.mark.parametrize("group", GROUPS)

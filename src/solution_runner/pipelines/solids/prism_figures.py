@@ -11,7 +11,7 @@ from . import prism_metric_figures, prism_region_figures
 from .prism_metric_model import KINDS as METRIC_KINDS
 from .prism_model import read_question
 from .prism_region import KIND as REGION_KIND
-from .prism_sources import DEFAULTS, RULES, compatible
+from .prism_sources import DATA, DEFAULTS, RULES, compatible
 from .prism_water_input import correction
 
 
@@ -57,6 +57,9 @@ def prepare(context, generated, *, rule):
     if generated:
         raise ContentPlanError("reviewed prism drawings need no generated copies")
     changes = []
+    correction_changes = correction(condition) if m.kind == "immersion" else ()
+    if correction_changes:
+        condition = {**condition, "html": correction_changes[0]["value"]["html"]}
     pictures = {}
     keys = []
     for key, (default_role, default_source) in DEFAULTS[m.kind].items():
@@ -65,6 +68,12 @@ def prepare(context, generated, *, rule):
         role = owners.get(key, default_role)
         compatible(m, key, source, role)
         if role == "condition":
+            replacement = DATA["figures"][source].get("condition_replacement")
+            if replacement is not None:
+                compatible(m, key, replacement, role)
+                source = replacement
+            if current.get("asset_id") == source:
+                continue
             changes.extend(
                 condition_changes(
                     context,
@@ -83,8 +92,10 @@ def prepare(context, generated, *, rule):
             changes.extend(attached)
             pictures[key] = image
             keys.append(key)
-    if m.kind == "immersion":
-        changes.extend(correction(condition))
+    if correction_changes:
+        target = correction_changes[0]["transformation_target_id"]
+        if not any(change["transformation_target_id"] == target for change in changes):
+            changes.extend(correction_changes)
     return m, tuple(changes), pictures, tuple(keys)
 
 

@@ -118,7 +118,7 @@ def make_question(kind, match):
     values = {
         k: scalar(v.replace(" ", ""))
         for k, v in match.groupdict().items()
-        if k not in ["formula", "short"]
+        if k not in ["formula", "short", "strict"]
     }
     for key, value in values.items():
         if (
@@ -149,6 +149,8 @@ def make_question(kind, match):
     relation = (
         "eq" if equal or kind == "sonar" else "le" if kind == "short_circuit" else "ge"
     )
+    if match.groupdict().get("strict"):
+        relation = "gt"
     return Question(
         kind,
         expression,

@@ -90,20 +90,24 @@ def _incidence(m, pictures):
 
 def _first_face(m):
     q = m.q
+    point = m.names[0]
+    intersection = "E" + point
     return (
-        "<p>Прямая A₁D₁ перпендикулярна плоскости AA₁B₁. Опустим из A₁ перпендикуляр A₁H на EQ — линию пересечения плоскостей. По теореме о трёх перпендикулярах D₁H ⟂ EQ, поэтому ∠A₁HD₁ — линейный угол искомого двугранного угла.</p>"
-        + "<p>В трапеции EA₁B₁Q опустим QL ⟂ EA₁. Тогда QL = AB, а EL = QB₁. Дважды выразим площадь треугольника EQA₁:</p>"
+        f"<p>Прямая A₁D₁ перпендикулярна плоскости AA₁B₁. Опустим из A₁ перпендикуляр A₁H на {intersection} — линию пересечения плоскостей. По теореме о трёх перпендикулярах D₁H ⟂ {intersection}, поэтому ∠A₁HD₁ — линейный угол искомого двугранного угла.</p>"
+        + f"<p>В трапеции EA₁B₁{point} опустим {point}L ⟂ EA₁. Тогда {point}L = AB, а EL = {point}B₁. Дважды выразим площадь треугольника {intersection}A₁:</p>"
         + line(
-            r"EQ=\sqrt{QL^2+EL^2}=\sqrt{"
+            rf"{intersection}=\sqrt{{{point}L^2+EL^2}}=\sqrt{{"
             + bracket(q["a"])
             + "^2+"
             + bracket(q["B1F"])
             + "^2}="
             + value(q["EQ"])
         )
-        + line(r"\frac{A_1E\cdot QL}{2}=\frac{EQ\cdot A_1H}{2}")
         + line(
-            r"A_1H=\frac{A_1E\cdot QL}{EQ}=\frac{"
+            rf"\frac{{A_1E\cdot {point}L}}{{2}}=\frac{{{intersection}\cdot A_1H}}{{2}}"
+        )
+        + line(
+            rf"A_1H=\frac{{A_1E\cdot {point}L}}{{{intersection}}}=\frac{{"
             + bracket(q["d"])
             + r"\cdot "
             + bracket(q["a"])
@@ -167,7 +171,11 @@ def _second_face(m):
 
 
 def render(m, pictures):
+    first_face = (
+        m.mode.endswith("ratio_angle")
+        or m.symbols.get("scene_family") == "box_transverse_first_face"
+    )
     return parts(
         _incidence(m, pictures),
-        _first_face(m) if m.mode.endswith("ratio_angle") else _second_face(m),
+        _first_face(m) if first_face else _second_face(m),
     )

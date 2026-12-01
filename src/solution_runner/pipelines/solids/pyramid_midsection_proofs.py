@@ -78,20 +78,54 @@ def vertical(m, pictures):
             + "}{2}="
             + value(q["section_height"])
         )
-        + line("S_{MN" + right + left + r"}=\frac{MN+" + base + r"}{2}\cdot " + height)
-        + line(
-            "S_{MN"
+    )
+    if m.mode.endswith("perimeter"):
+        second += (
+            pictures.get("image_2", "")
+            + "<p>Плоскость SCE — плоскость симметрии трапеции, поэтому её боковые стороны равны. Опустим из N перпендикуляр NH на "
+            + base
+            + ". По симметрии отрезок H"
             + right
-            + left
-            + r"}=\frac{"
-            + value(q["upper"])
-            + "+"
-            + value(q["lower"])
-            + r"}{2}\cdot "
-            + bracket(q["section_height"])
-            + "="
-            + value(m.answer)
+            + " равен половине разности оснований:</p>"
+            + line("H" + right + r"=\frac{" + base + r"-MN}{2}=" + value(q["offset"]))
+            + line("NH=" + height + "=" + value(q["section_height"]))
+            + line(
+                "M"
+                + left
+                + "=N"
+                + right
+                + r"=\sqrt{NH^2+H"
+                + right
+                + "^2}="
+                + value(q["leg"])
+            )
+            + line(
+                "P_{MN"
+                + right
+                + left
+                + "}=MN+"
+                + base
+                + "+2N"
+                + right
+                + "="
+                + value(m.answer)
+            )
         )
+        return picture(pictures) + parts(first, second)
+    second += line(
+        "S_{MN" + right + left + r"}=\frac{MN+" + base + r"}{2}\cdot " + height
+    ) + line(
+        "S_{MN"
+        + right
+        + left
+        + r"}=\frac{"
+        + value(q["upper"])
+        + "+"
+        + value(q["lower"])
+        + r"}{2}\cdot "
+        + bracket(q["section_height"])
+        + "="
+        + value(m.answer)
     )
     return picture(pictures) + parts(first, second)
 
@@ -104,6 +138,7 @@ def _median_construction(m):
     f = m.symbols.get("on_MA", "F")
     g = m.symbols.get("on_MC", "G")
     cross = m.symbols.get("cross_line", f + g)
+    a, b, c, d = m.symbols.get("base_order", "ABCD")
     if m.names[0] == "point":
         return (
             "<p>Через данную точку N проведём "
@@ -121,15 +156,15 @@ def _median_construction(m):
             + "<p>Следовательно, P — точка пересечения медиан треугольника MBD. Прямая BP пересекает MD в его середине E.</p>"
         )
     return (
-        "<p>Пусть E — середина MD, O — центр основания. В треугольнике MBD отрезки BE и MO — медианы. Их пересечение P делит MO в отношении 2 : 1 от вершины M. Проведём через P отрезок "
+        f"<p>Пусть E — середина M{d}, O — центр основания. В треугольнике M{b}{d} отрезки {b}E и MO — медианы. Их пересечение P делит MO в отношении 2 : 1 от вершины M. Проведём через P отрезок "
         + cross
-        + ", параллельный AC, где "
+        + f", параллельный {a}{c}, где "
         + f
-        + " лежит на MA, а "
+        + f" лежит на M{a}, а "
         + g
-        + " — на MC.</p>"
+        + f" — на M{c}.</p>"
         + line(r"\frac{MP}{PO}=2")
-        + line(r"\frac{M" + g + "}{" + g + r"C}=\frac{MP}{PO}=2")
+        + line(r"\frac{M" + g + "}{" + g + c + r"}=\frac{MP}{PO}=2")
     )
 
 
@@ -138,39 +173,47 @@ def median(m, pictures):
     cross = m.symbols.get("cross_line", "FG")
     f = m.symbols.get("on_MA", "F")
     g = m.symbols.get("on_MC", "G")
-    boundary = "B" + (g + "E" + f if m.names[0] == "point" else f + "E" + g)
+    a, b, c, d = m.symbols.get("base_order", "ABCD")
+    diagonal, parallel = b + d, a + c
+    side, median_edge = a + b, b + "E"
+    boundary = b + (g + "E" + f if m.names[0] == "point" else f + "E" + g)
     construction = _median_construction(m)
     first = (
         _perpendicular_claim()
         if m.names[1] == "perpendicular"
-        else construction + "<p>Это и доказывает требуемое отношение на MC.</p>"
+        else construction + f"<p>Это и доказывает требуемое отношение на M{c}.</p>"
     )
     second = (construction if m.names[1] == "perpendicular" else "") + (
         "<p>Четырёхугольник "
         + boundary
-        + " — искомое сечение. По подобию в треугольнике MAC:</p>"
+        + f" — искомое сечение. По подобию в треугольнике M{a}{c}:</p>"
         + line(
             cross
-            + r"=\frac{2}{3}AC=\frac{2\sqrt{2}}{3}\cdot AB=\frac{2\sqrt{2}}{3}\cdot "
+            + rf"=\frac{{2}}{{3}}{parallel}=\frac{{2\sqrt{{2}}}}{{3}}\cdot {side}=\frac{{2\sqrt{{2}}}}{{3}}\cdot "
             + bracket(q["a"])
             + "="
             + value(q["FG"])
         )
-        + "<p>BE — медиана треугольника MBD. Найдём её длину по формуле медианы:</p>"
-        + line(r"BD=AB\sqrt{2}=" + value(q["diagonal"]))
-        + line(r"BE=\frac{\sqrt{2BD^2+2MB^2-MD^2}}{2}=\frac{\sqrt{4AB^2+MB^2}}{2}")
+        + f"<p>{median_edge} — медиана треугольника M{b}{d}. Найдём её длину по формуле медианы:</p>"
+        + line(diagonal + "=" + side + r"\sqrt{2}=" + value(q["diagonal"]))
         + line(
-            r"BE=\frac{\sqrt{4\cdot "
+            rf"{median_edge}=\frac{{\sqrt{{2{diagonal}^2+2M{b}^2-M{d}^2}}}}{{2}}=\frac{{\sqrt{{4{side}^2+M{b}^2}}}}{{2}}"
+        )
+        + line(
+            median_edge
+            + r"=\frac{\sqrt{4\cdot "
             + bracket(q["a"])
             + "^2+"
             + bracket(q["e"])
             + "^2}}{2}="
             + value(q["BE"])
         )
-        + "<p>AC перпендикулярна BD и MO, поэтому AC перпендикулярна плоскости MBD. Следовательно, диагональ "
+        + f"<p>{parallel} перпендикулярна {diagonal} и MO, поэтому {parallel} перпендикулярна плоскости M{b}{d}. Следовательно, диагональ "
         + cross
-        + ", параллельная AC, перпендикулярна диагонали BE сечения. Площадь четырёхугольника равна половине произведения этих диагоналей:</p>"
-        + line("S_{" + boundary + r"}=\frac{BE\cdot " + cross + "}{2}")
+        + f", параллельная {parallel}, перпендикулярна диагонали {median_edge} сечения. Площадь четырёхугольника равна половине произведения этих диагоналей:</p>"
+        + line(
+            "S_{" + boundary + r"}=\frac{" + median_edge + r"\cdot " + cross + "}{2}"
+        )
         + line(
             "S_{"
             + boundary
@@ -188,6 +231,6 @@ def median(m, pictures):
 def render(m, pictures):
     return (
         vertical(m, pictures)
-        if m.mode == "triangle_vertical_section_area"
+        if m.mode.startswith("triangle_vertical_section_")
         else median(m, pictures)
     )

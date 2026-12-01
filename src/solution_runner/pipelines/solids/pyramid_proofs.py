@@ -22,6 +22,8 @@ RATIOS = {
     "midline_cut",
     "edge_cut",
     "box_tetrahedron",
+    "box_from_tetrahedron",
+    "reduced_lateral_area",
     "cube_center",
     "tetra_section",
     "square_section",

@@ -65,8 +65,9 @@ def test_flight_can_be_vertical_while_explicitly_acute_angles_cannot_reach_ninet
     assert vertical.question.domain.right_open is sp.S.false
     with pytest.raises(ValueError, match="no physical"):
         changed("27999", "меньше 0,75", "меньше 1,5")
+    assert changed("28008", "1600 нм", "800 нм").result == 90
     with pytest.raises(ValueError, match="no physical"):
-        changed("28008", "1600 нм", "800 нм")
+        changed("28008", "1600 нм", "799 нм")
 
 
 def test_collision_returns_the_full_angle_and_allows_head_on_motion():
@@ -286,3 +287,61 @@ def test_malformed_power_units_are_repaired_locally_without_changing_the_law(tas
 def test_power_law_units_and_acute_endpoints_are_checked(old, new, error):
     with pytest.raises(ValueError, match=error):
         changed("28007", old, new)
+
+
+def test_collision_accepts_the_singular_energy_unit():
+    assert changed("28009", "50 джоулей", "50 джоуля").result == 60
+
+
+def test_collision_with_exact_energy_reports_the_full_angle():
+    text = (
+        r"Два тела, массой m=9 кг каждое, движутся с одинаковой скоростью v=6 м/c "
+        r"под углом 2\alpha друг к другу. Энергия(в Дж), выделяющаяся при их абсолютно "
+        r"неупругом соударении, вычисляется по формуле Q=m v^{2}\sin^{2} \alpha, "
+        r"где m — масса(в кг), v — скорость(в м/с). Найдите, под каким углом 2\alpha "
+        "должны двигаться тела, чтобы в результате соударения выделилась энергия, "
+        "равная 81 Дж. Ответ дайте в градусах."
+    )
+    a = model.analyze(angle_questions.parse(text))
+    assert a.question.relation == "eq"
+    assert a.angle == 30 and a.result == 60
+    assert r"2\alpha=2\cdot" in model.angle_proof.proof(a)
+
+
+def test_diffraction_numeric_order_and_ninety_degrees_without_acute_constraint():
+    condition = (
+        r"При нормальном падении света с длиной волны \lambda=450 нм на дифракционную решетку с периодом d нм наблюдают серию дифракционных максимумов. "
+        r"При этом угол \varphi(отсчитываемый от перпендикуляра к решетке), под которым наблюдается максимум, и номер максимума k связаны соотношением d\sin \varphi=k\lambda. "
+        r"Под каким минимальным углом \varphi(в градусах)можно наблюдать 2-й максимум на решетке с периодом, не превосходящим 900 нм?"
+    )
+    assert model.analyze(angle_questions.parse(condition)).result == 90
+    with pytest.raises(ValueError, match="no physical"):
+        model.analyze(
+            angle_questions.parse(
+                condition.replace("При этом угол", "При этом острый угол")
+            )
+        )
+
+
+def test_diffraction_accepts_math_unit_and_latin_preposition():
+    condition = (
+        r"При нормальном падении света c длиной волны \lambda=640\,\mathrm{нм} на дифракционную решетку с периодом d нм наблюдают серию дифракционных максимумов. "
+        r"При этом угол \varphi(отсчитываемый от перпендикуляра к решетке), под которым наблюдается максимум, и номер максимума k связаны соотношением d\sin \varphi=k\lambda. "
+        r"Под каким минимальным углом \varphi(в градусах)можно наблюдать третий максимум на решетке с периодом, не превосходящим 3840 нм?"
+    )
+    assert model.analyze(angle_questions.parse(condition)).result == 30
+
+
+def test_power_unit_latex_variants_are_rewritten_in_the_stored_condition():
+    from solution_runner.pipelines.applied import power_units
+
+    source = r"\frac{K\,\text{Н·м}}{\text{с}}"
+    normalized = angle_questions.normalize(source)
+    html = f'<p><span data-inline-latex="{source}"></span>).</p>'
+    assert power_units.needs_repair(normalized + ").")
+    assert (
+        BeautifulSoup(power_units.repaired(html), "html.parser").span[
+            "data-inline-latex"
+        ]
+        == power_units.UNIT
+    )

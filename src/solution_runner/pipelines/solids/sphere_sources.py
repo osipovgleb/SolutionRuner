@@ -19,7 +19,10 @@ PARENTS = {
     "solid-sphere-surface-from-radius-ratio": (
         "1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",
         (),
-        "b185fe73e72ee682826a482127170db825d915203a163ad743bd7dc1d7572e0e",
+        (
+            "b185fe73e72ee682826a482127170db825d915203a163ad743bd7dc1d7572e0e",
+            "6172eb4bdf96806da05380755c3c448521467d061a4bd6323f9a91c0417355be",
+        ),
     ),
     "solid-sphere-volume-factor": (
         "ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",
@@ -34,12 +37,18 @@ PARENTS = {
     "solid-sphere-surface-from-volume-ratio": (
         "1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",
         (),
-        "ffd353627b04b5a99f54a9e781bb9d2f4cf590dcf3f89b710ec6b426c311513b",
+        (
+            "ffd353627b04b5a99f54a9e781bb9d2f4cf590dcf3f89b710ec6b426c311513b",
+            "b4ba1508ba50872cf0bc51e2a08fc339f96628b92874a7b8f82a97f46da570df",
+        ),
     ),
     "solid-sphere-sum-surfaces-radius": (
         "f8eb4e81-eee1-450b-a1c5-330b78ebb1fd",
         (),
-        "ac54e79f77418e97c7ac2e7bda567e794212be05b73341c01590e8bfb874e101",
+        (
+            "ac54e79f77418e97c7ac2e7bda567e794212be05b73341c01590e8bfb874e101",
+            "32991d8192eefe81c632e933ce2c6deca44cc67fc523fc97f6bacecf10f3e575",
+        ),
     ),
     "solid-sphere-surface-from-pi-volume": (
         "ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",
@@ -62,6 +71,10 @@ SOURCES = {
         "1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",
         "8296981046b6909e8180590c380421515040ee706cb1a3f9c39841bff96ed1e2",
     ),
+    "eb7a733d-3758-4ccf-b91c-2393fd8b3d9b": (
+        "eb7a733d-3758-4ccf-b91c-2393fd8b3d9b.png",
+        "5f26a711134d770e86ccea43ae08e0bbe256518a97f40a517805310e48cac93c",
+    ),
     "d95b4646-f780-4918-a15e-d51589cb18c4": (
         "d95b4646-f780-4918-a15e-d51589cb18c4",
         "170592d82ad35e4516882e18210443cb5528726976049c8d44f105a991ea291b",
@@ -82,7 +95,10 @@ SOURCES = {
 MODE_SOURCES = {
     "great_circle_from_surface": ("ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",),
     "great_circle_surface": ("d95b4646-f780-4918-a15e-d51589cb18c4",),
-    "surface_factor": ("1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",),
+    "surface_factor": (
+        "1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",
+        "eb7a733d-3758-4ccf-b91c-2393fd8b3d9b",
+    ),
     "volume_factor": ("ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",),
     "combined_radius_volume": (),
     "combined_radius_area": (
@@ -90,6 +106,10 @@ MODE_SOURCES = {
         "14103aaf-178e-4060-b49c-dadde8b6f6b5",
     ),
     "surface_over_pi": ("ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",),
+}
+CORRECTIONS = {
+    "eb7a733d-3758-4ccf-b91c-2393fd8b3d9b": "1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",
+    "14103aaf-178e-4060-b49c-dadde8b6f6b5": "f8eb4e81-eee1-450b-a1c5-330b78ebb1fd",
 }
 
 

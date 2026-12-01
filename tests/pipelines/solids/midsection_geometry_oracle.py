@@ -92,11 +92,9 @@ def median(m):
     assert sp.simplify((E - B).dot(G - F)) == 0
     f = m.symbols.get("on_MA", "F")
     g = m.symbols.get("on_MC", "G")
+    vertices = m.symbols.get("base_order", "ABCD")
     points = {
-        "A": A,
-        "B": B,
-        "C": C,
-        "D": D,
+        **dict(zip(vertices, (A, B, C, D), strict=True)),
         "M": M,
         "E": E,
         "P": P,
@@ -105,7 +103,7 @@ def median(m):
         g: G,
     }
     answer = area(B, F, E) + area(B, E, G)
-    boundary = "B" + (g + "E" + f if m.names[0] == "point" else f + "E" + g)
+    boundary = vertices[1] + (g + "E" + f if m.names[0] == "point" else f + "E" + g)
     return points, {"S_{" + boundary + "}": answer}, answer
 
 

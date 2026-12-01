@@ -30,6 +30,7 @@ ALIASES = {
         "upper_width": "D_2C_2",
         "upper_depth": "A_2D_2",
         "depth": "AF",
+        "rise": "G_1A_2",
     },
 }
 

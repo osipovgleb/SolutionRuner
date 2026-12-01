@@ -95,6 +95,7 @@ def regular(m):
         "square_edge": ("H", "V"),
         "hex_volume_edge": ("a", "e"),
         "hex_edge": ("V", "a"),
+        "regular_height": ("e", "a"),
         "triangle_lateral": ("a", "l"),
         "triangle_apothem": ("a", "L"),
         "triangle_side": ("l", "L"),
@@ -137,6 +138,8 @@ def regular(m):
         expected = lateral
     elif m.kind in {"square_edge", "hex_edge"}:
         expected = edge
+    elif m.kind == "regular_height":
+        expected = h
     else:
         expected = v
     if m.kind == "hex_face_angle":

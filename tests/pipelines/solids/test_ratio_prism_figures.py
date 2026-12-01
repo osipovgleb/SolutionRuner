@@ -56,6 +56,15 @@ def test_known_answer_picture_duplicate_is_read_only_and_removed_even_for_matchi
     soup = BeautifulSoup(answer["html"], "html.parser")
     image = str(soup.img)
     answer["html"] = "<p>8</p>" + image
+    ctx["transformations"] = {
+        "items": [
+            {
+                "transformation_target_id": "asset:image_1",
+                "operation": "rewrite",
+                "value": {"parent_target_id": "section:answer:1", "position": 0},
+            }
+        ]
+    }
     before = deepcopy(ctx)
     clean = clean_context(ctx)
     assert ctx == before and clean is not ctx
@@ -63,6 +72,13 @@ def test_known_answer_picture_duplicate_is_read_only_and_removed_even_for_matchi
         "img"
     )
     result = plan(case, ctx)
+    moved = next(
+        item["value"]
+        for item in result.transformations
+        if item["transformation_target_id"] == "asset:image_1"
+    )
+    assert moved["parent_target_id"] == "section:solution:1"
+    assert moved["position"] == 1
     replay(ctx, result.transformations)
     assert section(ctx, "answer")["asset_keys"] == []
     assert not BeautifulSoup(section(ctx, "answer")["html"], "html.parser").find("img")
