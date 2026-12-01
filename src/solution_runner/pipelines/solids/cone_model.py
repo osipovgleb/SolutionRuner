@@ -78,6 +78,7 @@ def _from_height_slant(h, l):
 
 DIMENSIONS = {
     "height_slant": _from_height_slant,
+    "radius_slant": _from_radius_slant,
     "height_diameter": lambda h, d: _from_radius_height(d / 2, h),
     "diameter_slant": lambda d, l: _from_radius_slant(d / 2, l),
     "radius_height": _from_radius_height,
@@ -93,6 +94,7 @@ DIMENSIONS = {
 
 TARGETS = {
     "height_slant": {"volume", "total", "diameter", "axial"},
+    "radius_slant": {"axial"},
     "height_diameter": {"slant"},
     "diameter_slant": {"height", "axial"},
     "radius_height": {"total"},
@@ -133,13 +135,53 @@ def geometry(input_kind, given, target):
 
 def _special(raw):
     match = re.fullmatch(
+        r"Шар вписан в конус\. Радиус основания конуса равен\s+(.+?)\s*, а образующая равна\s+(.+?)\s*\. Найдите площадь поверхности шара, деленную на\s+\\pi\s*\.",
+        raw,
+    )
+    if match:
+        r, l = map(positive, match.groups())
+        if l <= r:
+            raise ContentPlanError("the cone slant must exceed the base radius")
+        _, h, _ = _from_radius_slant(r, l)
+        insphere = r * h / (r + l)
+        return ConeQuantity(
+            "insphere",
+            "surface_over_pi",
+            (r, l),
+            sp.simplify(4 * insphere**2),
+            radius=r,
+            height=h,
+            slant=l,
+            ratio=insphere,
+        )
+    match = re.fullmatch(
+        r"Найдите площадь осевого сечения конуса, радиус основания которого равен\s+(.+?)\s*, а образующая равна\s+(.+?)\s*\.",
+        raw,
+    )
+    if match:
+        return geometry("radius_slant", match.groups(), "axial")
+    match = re.fullmatch(
+        r"Площадь боковой поверхности конуса в\s+(.+?)\s+раза? больше площади основания\. Найдите угол между образующей конуса и плоскостью основания\. Ответ дайте в градусах\.",
+        raw,
+    )
+    if match:
+        factor = positive("2" if match[1] == "два" else match[1])
+        if factor <= 1:
+            raise ContentPlanError("the cone slant must exceed the base radius")
+        angle = sp.simplify(180 * sp.acos(1 / factor) / sp.pi)
+        if angle.is_Rational is not True:
+            raise ContentPlanError(
+                "the slant angle needs an exact rational degree measure"
+            )
+        return ConeQuantity("angle", "slant_base", (factor,), angle, ratio=1 / factor)
+    match = re.fullmatch(
         r"Найдите объем V конуса, образующая которого равна\s+(.+?)\s+и наклонена к плоскости основания под углом\s*(.+?)°\. В ответе укажите\s+\\frac\{V\}\{\\pi\}\s*\.",
         raw,
     )
     if match:
         return geometry("slant_angle", match.groups(), "volume")
     match = re.fullmatch(
-        r"Диаметр основания конуса равен\s+(.+?)\s*, а угол при вершине осевого сечения равен\s*(.+?)°\. Вычислите объем конуса, деленный на\s+\\pi\s*\.",
+        r"Диаметр основания конуса равен\s+(.+?)\s*, а угол при вершине осевого сечения равен\s*(.+?)°\s*\. Вычислите объем конуса, деленный на\s+\\pi\s*\.",
         raw,
     )
     if match:

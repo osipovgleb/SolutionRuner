@@ -9,6 +9,27 @@ from ..word_problems.common import UnsupportedCondition
 from .exam_trigonometric_compile import C, S, T, U
 
 
+def parent_with_corrected_circle(parent_html):
+    if "exam_trig_circle" not in parent_html:
+        return parent_html
+    from .exam_trigonometric_circle import KEY, SOURCES
+
+    soup = BeautifulSoup(parent_html, "html.parser")
+    for image in soup.select(f'img[data-asset-key="{KEY}"]'):
+        center = image.parent
+        if center.name != "center":
+            continue
+        figures = center.find_all("img", recursive=False)
+        if len(figures) != 2:
+            continue
+        original = next(figure for figure in figures if figure is not image)
+        if original.get("data-asset-key") == "image_1" and SOURCES.get(
+            original.get("data-asset-id"), {}
+        ).get("corrected_file"):
+            original.decompose()
+    return str(soup)
+
+
 def parent_style(parent_html, *, formula=""):
     from .exam_trigonometric_log_style import style as log_style
 
@@ -199,7 +220,7 @@ def preference(parent_html):
     matches = []
     for formula in formulas:
         for match in re.finditer(
-            r"\(?\\(sin|cos|tg|ctg)(?:\^\{?(\d+)\}?)?(?:(\d*)(\\pi)?x|\\frac\{(\d*)x\}\{(\d+)\})\)?&?=",
+            r"(?P<wrapped>\()?\\(sin|cos|tg|ctg)(?:\^\{?(\d+)\}?)?(?:(\d*)(\\pi)?x|\\frac\{(\d*)x\}\{(\d+)\})(?(wrapped)\))&?=",
             formula,
         ):
             right = re.split(
@@ -209,7 +230,7 @@ def preference(parent_html):
             )[0]
             if not re.search(r"\\(?:sin|cos|tg)", right):
                 function, power, multiple, pi_unit, numerator, denominator = (
-                    match.groups()
+                    match.groups()[1:]
                 )
                 scale = (
                     sp.Rational(numerator or 1, denominator)
@@ -220,6 +241,12 @@ def preference(parent_html):
                     scale *= sp.pi
                 matches.append((bool(power), function, scale))
     if not matches:
+        from .exam_trigonometric_sum_product import compile_reciprocal
+
+        if "Применим формулу суммы и разности синусов" in parent_html and any(
+            compile_reciprocal(formula) is not None for formula in formulas
+        ):
+            return "sin", sp.S.One
         from .exam_trigonometric_radical_style import kind as radical_kind
 
         if radical_kind(parent_html):

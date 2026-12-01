@@ -20,6 +20,30 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "676923",
+            "ccea8391-4b39-43ad-a555-a1a31676ed5e",
+            28,
+            "solid-cone-insphere-surface",
+        ),
+        (
+            "27160",
+            "8394b8ef-0ab7-4f66-95ab-d56df82105a7",
+            11,
+            "solid-cone-slant-base-angle-from-area-ratio",
+        ),
+        (
+            "501878",
+            "3d533f97-5692-45c0-ae1b-2d4846654b7f",
+            26,
+            "solid-cone-axial-from-radius-slant",
+        ),
+        (
+            "525721",
+            "bc6ab9dc-0ec1-48a5-a966-bc7bdf5e875f",
+            27,
+            "solid-cone-parallel-section-area",
+        ),
+        (
             "27052",
             "c0a31d74-99c4-4512-a509-f617c6e46cb3",
             0,

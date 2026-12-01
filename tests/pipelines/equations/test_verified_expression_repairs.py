@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import tomllib
 from copy import deepcopy
 from pathlib import Path
@@ -24,6 +25,8 @@ ALL_ENTRIES = json.loads(DATA_PATH.read_text())["entries"]
 ENTRIES = [
     e for e in ALL_ENTRIES if e.get("condition_kind", "expression") == "expression"
 ]
+LOGARITHM_RATIOS = [e for e in ALL_ENTRIES if e.get("condition_kind") == "logarithm_ratio"]
+LOGARITHM_SVG = [e for e in ALL_ENTRIES if e.get("condition_kind") == "logarithm_svg"]
 
 
 def condition(context):
@@ -67,7 +70,9 @@ def test_altered_or_augmented_conditions_have_no_transcription(entry):
 
 def test_transcription_records_change_only_the_reviewed_formula_and_are_packaged():
     hashes = {e["condition_sha256"] for e in ALL_ENTRIES}
-    assert len(hashes) == len(ALL_ENTRIES) == 26 and len(ENTRIES) == 16
+    assert len(hashes) == len(ALL_ENTRIES)
+    assert len(ALL_ENTRIES) == 26 + len(LOGARITHM_RATIOS) + len(LOGARITHM_SVG)
+    assert len(ENTRIES) == 16
     for e in ALL_ENTRIES:
         assert (
             hashlib.sha256(e["before_html"].encode()).hexdigest()
@@ -121,3 +126,34 @@ def test_all_transcribed_values_follow_independent_exact_identities():
         assert parse_rational(
             plan(case, deepcopy(case["context"])).answer
         ) == sp.simplify(expression)
+
+
+@pytest.mark.parametrize("entry", LOGARITHM_RATIOS, ids=lambda e: e["source_problem_id"])
+def test_svg_logarithm_bases_are_preserved_and_yield_exact_answers(entry):
+    case = next(c for c in CASES if c["task"] == "26852")
+    context = deepcopy(case["context"])
+    condition(context)["html"] = entry["before_html"]
+    base, argument, lower_base, lower_argument = map(
+        int, re.findall(r"\d+", entry["transcription"])
+    )
+    assert argument == lower_argument
+    expected = next(k for k in range(2, 8) if base**k == lower_base)
+    result = plan(case, context)
+    assert parse_rational(result.answer) == expected
+    assert any(
+        change["transformation_target_id"].startswith("section:condition")
+        and change["value"]["html"] == entry["after_html"]
+        for change in result.transformations
+    )
+
+
+@pytest.mark.parametrize(
+    "task, expected",
+    [("68523", -1), ("68575", sp.Rational(-7, 2)), ("4515", 3), ("69159", 0), ("665313", 2)],
+)
+def test_svg_logarithm_transcription_handles_decimal_bases_and_powers(task, expected):
+    entry = next(e for e in LOGARITHM_SVG if e["source_problem_id"] == task)
+    case = next(c for c in CASES if c["task"] == "26852")
+    context = deepcopy(case["context"])
+    condition(context)["html"] = entry["before_html"]
+    assert parse_rational(plan(case, context).answer) == expected

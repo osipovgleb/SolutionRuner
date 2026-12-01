@@ -16,7 +16,7 @@ def read(html, source, *, quantity="volume"):
     angles = r"двугранные углы (?:многогранника )?прямые"
     if not re.fullmatch(
         rf"Найдите {target} многогранника, изображенного на рисунке"
-        rf"(?: \(все {angles}\)|\. Все {angles})\.",
+        rf"(?: \(все {angles}\)|\. Все {angles}|, все двугранные углы которого прямые)\.",
         raw,
     ):
         raise ContentPlanError(

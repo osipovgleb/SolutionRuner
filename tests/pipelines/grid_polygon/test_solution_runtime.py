@@ -664,7 +664,17 @@ def test_solution_section_uses_its_canonical_transformation_target(tmp_path: Pat
         if item["transformation_target_id"].startswith("section:")
     }
     assert result.status == "applied"
-    assert targets == {"section:solution", "section:answer:1"}
+    assert targets == {"section:solution:1", "section:answer:1"}
+
+
+def test_solution_comparison_accepts_repaired_void_image_markup():
+    from solution_runner.pipelines.grid_polygon.solution_plan import _html_semantically_equal
+
+    native = '<p><img src="/assets/native" data-asset-key="image_2"/> Пояснение.</p>'
+    planned = '<center><img src="/assets/generated"></center>' + native
+    rendered = '<center><img src="/assets/generated"/></center>' + native
+    assert _html_semantically_equal(rendered, planned)
+    assert not _html_semantically_equal(rendered.replace("Пояснение", "Ответ"), planned)
 
 
 def test_successful_write_requires_answer_readback_match(tmp_path: Path) -> None:
@@ -756,7 +766,7 @@ def test_new_solution_asset_uses_the_existing_section_target(tmp_path: Path) -> 
         for item in gateway.applied_transformations["problem-5089"]
         if item["transformation_target_id"] == "asset:generated_solution_diagram"
     )
-    assert asset["value"]["parent_target_id"] == "section:solution"
+    assert asset["value"]["parent_target_id"] == "section:solution:1"
 
 
 def test_existing_transformation_added_asset_preserves_add_operation(

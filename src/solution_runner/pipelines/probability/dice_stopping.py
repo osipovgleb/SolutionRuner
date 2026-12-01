@@ -374,6 +374,8 @@ def _render_exceed(content, threshold, throws, generated):
             generated=generated,
         )
         keys.append(key)
+        for change in added:
+            change["value"]["position"] = index
         changes.extend(added)
         if index == 0:
             html += figure

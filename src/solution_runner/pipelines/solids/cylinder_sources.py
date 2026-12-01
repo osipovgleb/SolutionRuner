@@ -4,6 +4,14 @@ from . import source_assets
 from .cylinder_cut import DATA as CUT_DATA
 
 PARENTS = {
+    "solid-cylinder-cup-volume-ratio": (
+        "8917e165-ae0d-488d-b209-41e7cc16db57",
+        (),
+        (
+            "6fd4d13def35de6975099a97a48df1d3bd6f6c2beee90698971552a17057807c",
+            "7d6af606ee3617e96e0bb0ad32218b46324626df2d11898aa10fa3af275db1dd",
+        ),
+    ),
     "solid-cylinder-immersed-displacement": (
         "6a9b9977-189d-4517-beba-1c2a0a82e51c",
         (),
@@ -51,6 +59,7 @@ PARENTS = {
     ),
 }
 RULES = {
+    "solid-cylinder-cup-volume-ratio": "cup_ratio",
     "solid-cylinder-immersed-displacement": "displacement",
     "solid-cylinder-liquid-transfer": "transfer",
     "solid-cylinder-volume-scaling": "volume_ratio",
@@ -62,6 +71,10 @@ RULES = {
     "solid-cylinder-diameter-from-lateral": "diameter",
 }
 SOURCES = {
+    "8917e165-ae0d-488d-b209-41e7cc16db57": (
+        "8917e165-ae0d-488d-b209-41e7cc16db57",
+        "2be11f6997020fcd41cb6596e96a94552ad068c4bd4367bc1b213ca4832f6818",
+    ),
     "6a9b9977-189d-4517-beba-1c2a0a82e51c": (
         "6a9b9977-189d-4517-beba-1c2a0a82e51c",
         "be0e07b1a47108c0d2f09165e217199133ae2e32c957e9efe4f25a7231077e60",
@@ -107,6 +120,7 @@ BASIC = (
     "f421f999-42e5-497b-8387-9b0a26dcf645",
 )
 MODE_SOURCES = {
+    "cup_ratio": ("8917e165-ae0d-488d-b209-41e7cc16db57",),
     "displacement": ("6a9b9977-189d-4517-beba-1c2a0a82e51c",),
     "transfer": (
         "a8b286be-6a64-4748-be89-9768c4cb8de9",

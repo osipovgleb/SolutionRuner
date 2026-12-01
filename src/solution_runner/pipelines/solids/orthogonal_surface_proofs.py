@@ -9,6 +9,8 @@ def methods(m, style):
     kind = style["method"]
     if kind in {"reduced_xy", "reduced_xz", "reduced_yz"}:
         return (bbox.reduced(m, kind),)
+    if kind == "step_faces":
+        return (bbox.step_faces(m),)
     if kind == "corner_grouped":
         return bbox.unchanged(m), bbox.grouped(m)
     if kind == "corner_nine":

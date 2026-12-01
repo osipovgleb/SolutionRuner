@@ -108,10 +108,20 @@ def _normalized_quadratic_formula(a: int, b: int, c: int) -> str:
     return f"{leading}{b_term}{c_term}=0"
 
 
+def discriminant_work(a, b, c, *, latex_number=_latex_number):
+    """Return the discriminant, its substitution and the resulting arithmetic."""
+    four_ac = 4 * a * c
+    discriminant = b * b - four_ac
+    sign = "-" if four_ac >= 0 else "+"
+    radicand = f"{latex_number(b * b)}{sign}{latex_number(abs(four_ac))}"
+    substitution = f"{latex_number(b, squared=True)}-4\\cdot{latex_number(a)}\\cdot{latex_number(c)}"
+    return discriminant, substitution, radicand
+
+
 def _solution_html(
     formula: str, a: int, b: int, c: int, roots: list[Fraction], normalize: bool
 ) -> str:
-    discriminant = b * b - 4 * a * c
+    discriminant, discriminant_substitution, root_radicand = discriminant_work(a, b, c)
     normalization_html = ""
     equation_steps = formula
     if normalize:
@@ -122,8 +132,6 @@ def _solution_html(
         )
         equation_steps = normalized_formula
     numerator, denominator = str(-b), str(2 * a)
-    four_ac = 4 * a * c
-    root_radicand = f"{b * b}{'-' if four_ac >= 0 else '+'}{abs(four_ac)}"
     root_rows = "\\\\".join(
         f"x=\\frac{{{numerator}{'+' if sign > 0 else '-'}\\sqrt{{{root_radicand}}}}}{{{denominator}}}"
         for sign in (1, -1)
@@ -131,7 +139,6 @@ def _solution_html(
     value_rows = "\\\\".join(
         f"x={_number(value).replace(',', '{,}')}" for value in (roots[1], roots[0])
     )
-    discriminant_substitution = f"{_latex_number(b, squared=True)}-4\\cdot{_latex_number(a)}\\cdot{_latex_number(c)}"
     expected_solution = vertical_derivation(
         normalization_html + "<p>Вос­поль­зу­ем­ся фор­му­лой дис­кри­ми­нан­та:</p>"
         f'<center><p><span data-inline-latex="D=b^2-4ac={discriminant_substitution}={discriminant}"></span>.</p></center>'

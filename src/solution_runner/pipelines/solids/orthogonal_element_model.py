@@ -134,12 +134,14 @@ def read(source, mode, requested, method):
         right = "K"
         a, b = (vertices[n] for n in names[:2])
         parameter = (vertices["K"] - b).dot(a - b) / (a - b).dot(a - b)
-        if not 0 < parameter < 1 or not perpendicular(
+        if not 0 < parameter <= 1 or not perpendicular(
             vertices, names[1], "K", names[2]
         ):
             raise ContentPlanError(
                 "the tangent projection must lie inside the base segment"
             )
+        if parameter == 1:
+            right = names[0]
     elif method in {"face_tangent", "isosceles"}:
         right = angle_right(vertices, names)
     elif method != "equilateral":

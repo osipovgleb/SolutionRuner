@@ -53,6 +53,10 @@ def selection(context):
         raise ContentPlanError("one cube condition image is supported")
     source = images[0].get("data-asset-id") if images else None
     m = read_question(condition["html"], source)
+    if m.mode == "face_pyramid_volume" and not source:
+        raise ContentPlanError(
+            "the area and height of the inscribed pyramid depend on the drawing"
+        )
     if len(assets) > 1:
         raise ContentPlanError("one cube image role is supported")
     for key, a in assets.items():

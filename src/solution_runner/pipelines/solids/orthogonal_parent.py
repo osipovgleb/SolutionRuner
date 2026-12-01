@@ -4,7 +4,7 @@ from ..core.errors import ContentPlanError
 from ..quadrilaterals.quantity_repair import repair_quantity
 from . import orthogonal_element_parent, orthogonal_proofs, orthogonal_surface_proofs
 from .orthogonal_element_sources import PARENTS as ELEMENTS
-from .orthogonal_figures import selection
+from .orthogonal_figures import condition_svg, selection
 from .orthogonal_sources import DATA, review_parent
 
 
@@ -35,6 +35,7 @@ def prepare(
     if generated_solution_assets:
         raise ContentPlanError("the exact numerical condition drawings must be reused")
     model = selection(context, content_rule_key)
+    changes = condition_svg(context)
     if DATA["quantities"][content_rule_key] == "surface":
         return repair_quantity(
             context,
@@ -42,9 +43,11 @@ def prepare(
             orthogonal_surface_proofs.render(
                 model, DATA["surface_styles"][content_rule_key]
             ),
+            changes=changes,
         )
     return repair_quantity(
         context,
         model.answer,
         orthogonal_proofs.render(model, DATA["orders"][content_rule_key]),
+        changes=changes,
     )

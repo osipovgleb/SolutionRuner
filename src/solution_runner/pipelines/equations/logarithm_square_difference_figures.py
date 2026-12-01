@@ -137,5 +137,7 @@ def charts(context, a, generated, *, chart_keys=KEYS, selector=selection, alt=AL
         )
         html.append(markup)
         keys.append(asset_key)
+        for update in updates:
+            update["value"]["position"] = index
         changes.extend(updates)
     return tuple(html), tuple(keys), tuple(changes)

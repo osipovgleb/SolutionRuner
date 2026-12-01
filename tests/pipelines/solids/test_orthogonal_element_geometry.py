@@ -16,11 +16,23 @@ from solution_runner.pipelines.solids.orthogonal_element_geometry import (
     squared,
 )
 from solution_runner.pipelines.solids.orthogonal_element_input import read
+from solution_runner.pipelines.solids.orthogonal_element_model import read as read_model
 from solution_runner.pipelines.solids.orthogonal_element_sources import (
     DATA,
     points,
     source_bytes,
 )
+
+
+def test_projected_tangent_reuses_the_endpoint_when_it_is_the_right_vertex(monkeypatch):
+    source = next(key.split(":")[0] for key in DATA["proofs"] if key.endswith(":tangent:ABB_3"))
+    monkeypatch.setitem(
+        DATA["proofs"], f"{source}:tangent:CDC_1",
+        {"method": "projected_tangent", "projection": "line"},
+    )
+    model = read_model(source, "tangent", "CDC_1", "projected_tangent")
+    assert model.right == "C"
+    assert model.value == sp.Rational(1, 3)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

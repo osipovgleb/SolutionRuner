@@ -74,6 +74,10 @@ def _read(raw):
         return _ratio(match)
     for pattern, mode in (
         (GREAT_CIRCLE, "great_circle_surface"),
+        (
+            r"Площадь поверхности шара равна\s+(.+?)\s*\. Найдите площадь большого круга шара\.",
+            "great_circle_from_surface",
+        ),
         (INCREASE, "volume_factor"),
         (VOLUME_PI, "surface_over_pi"),
     ):
@@ -85,6 +89,7 @@ def _read(raw):
             raise ContentPlanError("a sphere increase factor must exceed one")
         answer = {
             "great_circle_surface": 4 * amount,
+            "great_circle_from_surface": amount / 4,
             "volume_factor": amount**3,
             "surface_over_pi": 4 * (3 * amount / 4) ** sp.Rational(2, 3),
         }[mode]

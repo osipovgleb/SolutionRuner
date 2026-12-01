@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from solution_runner.pipelines.applied import common
 from solution_runner.pipelines.applied import physical_polynomials as model
-from solution_runner.pipelines.applied.physical_questions import Question
+from solution_runner.pipelines.applied.physical_questions import Question, parse
 from solution_runner.pipelines.calculus.common import T
 from solution_runner.pipelines.core.content_runtime import _with_required_assets
 from solution_runner.pipelines.core.group_profiles import get_group_profile
@@ -222,3 +222,14 @@ def test_unit_changes_and_ambiguous_mathematical_markup_are_refused():
     condition["html"] += '<p><sub class="value">0</sub></p>'
     with pytest.raises(ValueError, match="subscripts"):
         plan(case, context)
+
+
+@pytest.mark.parametrize("variant", ["implicit_time_unit", "latex_units"])
+def test_coverage_time_uses_hours_from_the_stated_speed_and_acceleration(variant):
+    _, _, _, text = common.read(sample("27964")["context"])
+    if variant == "implicit_time_unit":
+        text = text.replace(", где t — время в часах", "")
+    else:
+        text = text.replace(" км/ч", r"\,\mathrm{км}/\mathrm{ч}")
+    result = model.analyze(parse(text))
+    assert result.result == model.calculate(sample("27964")["context"])[1].result

@@ -159,6 +159,33 @@ def _scaling(m):
     )
 
 
+def _diagonal_from_surface(m):
+    surface = value(m.given[0])
+    return (
+        "<p>Для куба с ребром a выразим площадь поверхности и квадрат диагонали:</p>"
+        + line(r"S=6a^2,\qquad d^2=3a^2")
+        + line(r"d^2=\frac{S}{2}=\frac{" + surface + "}{2}=" + value(m.given[0] / 2))
+        + line(r"d=\sqrt{" + value(m.given[0] / 2) + "}=" + value(m.answer))
+    )
+
+
+def _cut_volume(m):
+    if m.mode == "face_pyramid_volume":
+        return (
+            "<p>По рисунку основание пирамиды совпадает с гранью куба, а вершина лежит в плоскости противоположной грани. Поэтому площадь основания равна квадрату ребра, а высота — ребру куба:</p>"
+            + line(r"V=\frac{1}{3}S_{\mathrm{осн}}h=\frac{a^3}{3}")
+            + line(r"V=\frac{" + bracket(m.given[0]) + "^3}{3}=" + value(m.answer))
+        )
+    return (
+        "<p>В основании отсекаемой призмы прямоугольный треугольник с катетами, равными половине ребра куба. Высота призмы равна ребру куба, поскольку секущая плоскость параллельна третьему ребру.</p>"
+        + line(
+            r"S_{\mathrm{осн}}=\frac{1}{2}\cdot\frac{a}{2}\cdot\frac{a}{2}=\frac{a^2}{8}"
+        )
+        + line(r"V=S_{\mathrm{осн}}\cdot a=\frac{a^3}{8}")
+        + line(r"V=\frac{" + bracket(m.given[0]) + "^3}{8}=" + value(m.answer))
+    )
+
+
 def render(m, pictures):
     if m.mode == "midpoint_section_angle":
         return cube_section_proof.render(m, pictures)
@@ -166,6 +193,10 @@ def render(m, pictures):
         return cube_increase_proofs.render(m)
     if m.mode in {"surface_from_volume", "volume_from_surface"}:
         return _surface_volume(m)
+    if m.mode == "diagonal_from_surface":
+        return _diagonal_from_surface(m)
+    if m.mode in {"midpoint_prism_volume", "face_pyramid_volume"}:
+        return _cut_volume(m)
     if m.mode in {
         "diagonal_from_volume",
         "volume_from_diagonal",

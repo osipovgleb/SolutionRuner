@@ -7,6 +7,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from html import escape
 from itertools import permutations
+from math import hypot
 from typing import Protocol
 from xml.etree import ElementTree
 
@@ -139,6 +140,19 @@ def _candidate_polygons(
             continue
         if is_closed:
             deduped.pop()
+        if vertex_count == 3 and len(deduped) == 4:
+            redundant = []
+            for index, (px, py) in enumerate(deduped):
+                ax, ay = deduped[index - 1]
+                bx, by = deduped[(index + 1) % len(deduped)]
+                dx, dy = bx - ax, by - ay
+                length = hypot(dx, dy)
+                dot = (px - ax) * dx + (py - ay) * dy
+                cross = (px - ax) * dy - (py - ay) * dx
+                if 0 < dot < length**2 and abs(cross) <= 0.1 * length:
+                    redundant.append(index)
+            if len(redundant) == 1:
+                deduped.pop(redundant[0])
         if len(deduped) == vertex_count:
             candidates.append(deduped)
     if not candidates:

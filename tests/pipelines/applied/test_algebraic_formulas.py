@@ -184,6 +184,23 @@ def test_inertia_uses_only_nonnegative_radial_addition():
         model.analyze(replace(a.question, target=sp.Integer(499)))
 
 
+def test_star_surface_unit_may_follow_the_number_without_text_spacing():
+    context = sample("27969")["context"]
+    text = common.read(context)[3].replace(r" м^{2}, а мощность", r"\,м^{2}, а мощность")
+    assert model.analyze(formula_questions.parse(text)).result == model.calculate(context)[1].result
+
+
+@pytest.mark.parametrize(
+    "unit", [r"кг \cdot C M^2", r"кг \cdot\text{см}^2", r"кг \cdot CM^2)"]
+)
+def test_inertia_accepts_equivalent_square_centimeter_markup(unit):
+    context = sample("27966")["context"]
+    text = common.read(context)[3].replace(
+        r"\mathrm{кг}\cdot \mathrm{см}^{2}, дается", unit + ", дается"
+    )
+    assert model.analyze(formula_questions.parse(text)).result == 5
+
+
 @pytest.mark.parametrize(
     "task,expected",
     [

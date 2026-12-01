@@ -234,6 +234,12 @@ def test_missing_parent_figures_request_exact_reviewed_sources_instead_of_new_di
 def test_daughter_requires_two_fresh_diagrams_and_stale_parent_diagrams_are_rejected():
     row = ROWS[1]
     assert len(handler().diagram_specs(row["context"])) == 2
+    positions = [
+        change["value"]["position"]
+        for change in plan(row).transformations
+        if change["transformation_target_id"].startswith("asset:")
+    ]
+    assert positions == [0, 1]
     ctx = deepcopy(row["context"])
     ctx["normalized_content"]["assets"] = deepcopy(
         ROWS[0]["context"]["normalized_content"]["assets"]

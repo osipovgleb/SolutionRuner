@@ -13,6 +13,7 @@ def text(html, source=None):
             _text(html, source, labels="ABCOShlrdVRH")
             .replace("ё", "е")
             .replace("π", r"\pi")
+            .replace(r"^{\circ}", "°")
             .replace("B ответе", "В ответе")
             .replace("B сосуд", "В сосуд")
         )

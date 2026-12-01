@@ -34,11 +34,13 @@ def test_exact_numeric_svg_or_png_revision(source):
         == SOURCES[source][1]
         == DATA["figures"][source]["sha256"]
     )
-    assert (
-        raw.startswith(b"\x89PNG")
-        if SOURCES[source][0].endswith(".png")
-        else b"<svg" in raw
-    )
+    filename = SOURCES[source][0]
+    if filename.endswith(".png"):
+        assert raw.startswith(b"\x89PNG")
+    elif filename.endswith(".jpg"):
+        assert raw.startswith(b"\xff\xd8\xff")
+    else:
+        assert b"<svg" in raw
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

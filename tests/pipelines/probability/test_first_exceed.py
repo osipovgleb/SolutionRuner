@@ -70,6 +70,12 @@ def test_all_three_parent_methods_remain_in_each_prepared_solution(task):
     plan = _plan(case, case["context"])
     assert all(f"Способ {i}" in plan.solution_html for i in (1, 2, 3))
     assert plan.solution_html.count("<img") == 2
+    if task in {"508798", "508800"}:
+        table = next(
+            change for change in plan.transformations
+            if change["transformation_target_id"] == "asset:generated_first_exceed_table"
+        )
+        assert table["value"]["position"] == 1
     assert (
         plan.solution_html.index("Способ 1")
         < plan.solution_html.index("Способ 2")

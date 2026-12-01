@@ -23,6 +23,17 @@ def _similar(kind, given, ratio):
 
 
 def _scale(raw):
+    height_change = re.fullmatch(
+        r"Во сколько раз изменится объем конуса, если его высота "
+        r"(уменьшится|увеличится) в\s+(.+?)\s+раза?, а радиус основания не изменился[.?]",
+        raw,
+    )
+    if height_change:
+        direction, factor = height_change.groups()
+        raw = (
+            f"Во сколько раз {direction} объем конуса, если его высота "
+            f"{direction} в {factor} раза, а радиус основания останется прежним?"
+        )
     match = re.fullmatch(
         r"Во сколько раз (уменьшится|увеличится) (объем|площадь боковой поверхности) конуса, если (его высота|радиус (?:его )?основания|его образующая) (уменьшится|увеличится|уменьшить|увеличить) в\s+(.+?)\s+раза?, а (радиус основания|высота|образующая) останется прежн(?:им|ей)\?",
         raw,
@@ -65,7 +76,9 @@ def read(raw, source):
     if m:
         return m
     match = re.fullmatch(
-        r"Объем конуса равен\s+(.+?)\s*\. Через середину высоты параллельно основанию конуса проведено сечение, которое является основанием меньшего конуса с той же вершиной\. Найдите объем меньшего конуса\.",
+        r"Объем конуса равен\s+(.+?)\s*\. (?:"
+        r"Через середину высоты параллельно основанию конуса проведено сечение, которое является основанием меньшего конуса с той же вершиной\. Найдите объем меньшего конуса\."
+        r"|Параллельно основанию конуса проведено сечение, делящее высоту пополам\. Найдите объем отсеченного конуса\.)",
         raw,
     )
     if match:
@@ -98,8 +111,13 @@ def read(raw, source):
         if not match:
             return None
         amount, ratio = positive(match[1]), sp.Rational(1, 2)
-    from .cone_sources import LIQUID
+    from .cone_sources import DATA, LIQUID
 
     if source not in LIQUID:
         raise ContentPlanError("a reviewed vertex-down vessel diagram is required")
+    captioned_ratio = DATA["reviewed_liquid_levels"].get(source)
+    if captioned_ratio and ratio != sp.Rational(captioned_ratio):
+        raise ContentPlanError(
+            "the liquid level in the reviewed diagram differs from the question"
+        )
     return _similar("liquid", (amount,), ratio)

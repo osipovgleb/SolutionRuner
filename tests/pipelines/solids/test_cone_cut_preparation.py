@@ -7,6 +7,7 @@ import sympy as sp
 from bs4 import BeautifulSoup
 from cone_cut_formula_oracle import verify
 from cone_cut_source_cases import CASES, GROUPS, arguments, plan, read, saved_answer
+from cone_source_cases import assert_condition_preserved
 from midpoint_source_cases import replay, section
 from sphere_formula_oracle import PiParser
 
@@ -33,9 +34,11 @@ def test_native_answer_and_each_equality_preserve_all_inputs_and_assets(case):
     verify(result, m)
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
-    assert section(ctx, "condition") == section(before, "condition")
+    assert_condition_preserved(before, ctx)
     assert section(ctx, "source") == section(before, "source")
-    assert ctx["normalized_content"]["assets"] == before["normalized_content"]["assets"]
+    assert len(ctx["normalized_content"]["assets"]) == len(
+        before["normalized_content"]["assets"]
+    )
     assert get_handler(GROUPS[case["group"]]["rule"]).diagram_specs(ctx) == ()
 
 

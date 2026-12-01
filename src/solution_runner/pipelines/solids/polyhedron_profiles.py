@@ -20,6 +20,18 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "660710",
+            "de907f54-e00a-499e-93c3-b11927d62bde",
+            31,
+            "solid-polyhedron-vertical-prism-volume",
+        ),
+        (
+            "639741",
+            "b3295698-0b2a-4be5-9bd4-07e76e7a1fb1",
+            30,
+            "solid-polyhedron-face-pyramid",
+        ),
+        (
             "27209",
             "2033b5b7-71f9-42a0-ac2f-4cffea82dd99",
             13,

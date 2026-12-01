@@ -451,6 +451,14 @@
     "fe2e5b5c-7cb4-4edd-8ad0-b6df94b99367": [
       "fe2e5b5c-7cb4-4edd-8ad0-b6df94b99367.png",
       "c7811574a5f700b3f12db4294ff89277298fdd7de7edb79a8f7321efaeab0274"
+    ],
+    "ab0470af-2d24-4ef5-88aa-0ec3dd341461": [
+      "ab0470af-2d24-4ef5-88aa-0ec3dd341461",
+      "d556bb85f663b33ac80944db20fc4ab2207d08576b9c5717a6bf8b078e403293"
+    ],
+    "aec4eaf7-16b7-4adc-836a-66e5bef92dd4": [
+      "aec4eaf7-16b7-4adc-836a-66e5bef92dd4.jpg",
+      "bcd31ae872fcaf92ae4ac25a9846bbcb84bd327eb0b8dfca030f79f55504d7df"
     ]
   },
   "parents": {
@@ -607,6 +615,14 @@
       "54d924dc-41aa-4fbc-8612-055fa8b9b83f",
       [],
       "087644f44760b4517d500e1b44f12b25f5725058437c3c65759745f7f1022888"
+    ],
+    "solid-orthogonal-surface-step-faces": [
+      "ab0470af-2d24-4ef5-88aa-0ec3dd341461",
+      [],
+      [
+        "407d79fedc752b8c49f7b8742bfb121c5bfe69f2f6bb37fb5caf280038ef2e93",
+        "d01b040e00bf26c1e2331baf66bbe07958f69ab9e2f2096e0ec86ee8345ff426"
+      ]
     ]
   },
   "rules": {
@@ -638,7 +654,8 @@
     "solid-orthogonal-surface-glued-two-pedestal": "pedestal",
     "solid-orthogonal-surface-glued-two-side-boxes": "side_boxes",
     "solid-orthogonal-surface-glued-three": "right_wing",
-    "solid-orthogonal-surface-cancel-central": "left_wing"
+    "solid-orthogonal-surface-cancel-central": "left_wing",
+    "solid-orthogonal-surface-step-faces": "step_rise"
   },
   "orders": {
     "solid-orthogonal-volume-step-width": [
@@ -2142,6 +2159,28 @@
         "2"
       ],
       "sha256": "c7811574a5f700b3f12db4294ff89277298fdd7de7edb79a8f7321efaeab0274"
+    },
+    "ab0470af-2d24-4ef5-88aa-0ec3dd341461": {
+      "shape": "step_rise",
+      "given": [
+        "2",
+        "1",
+        "2",
+        "1",
+        "1"
+      ],
+      "sha256": "d556bb85f663b33ac80944db20fc4ab2207d08576b9c5717a6bf8b078e403293"
+    },
+    "aec4eaf7-16b7-4adc-836a-66e5bef92dd4": {
+      "shape": "step_rise",
+      "given": [
+        "2",
+        "1",
+        "2",
+        "1",
+        "1"
+      ],
+      "sha256": "bcd31ae872fcaf92ae4ac25a9846bbcb84bd327eb0b8dfca030f79f55504d7df"
     }
   },
   "quantities": {
@@ -2173,7 +2212,8 @@
     "solid-orthogonal-surface-glued-two-pedestal": "surface",
     "solid-orthogonal-surface-glued-two-side-boxes": "surface",
     "solid-orthogonal-surface-glued-three": "surface",
-    "solid-orthogonal-surface-cancel-central": "surface"
+    "solid-orthogonal-surface-cancel-central": "surface",
+    "solid-orthogonal-surface-step-faces": "surface"
   },
   "surface_styles": {
     "solid-orthogonal-surface-reduced-xz": {
@@ -2307,11 +2347,18 @@
           2
         ]
       ]
+    },
+    "solid-orthogonal-surface-step-faces": {
+      "method": "step_faces",
+      "orders": []
     }
   },
   "alternate_topologies": {
     "solid-orthogonal-surface-corner-nine": [
       "upper_corner_right"
     ]
+  },
+  "condition_svg": {
+    "aec4eaf7-16b7-4adc-836a-66e5bef92dd4": "ab0470af-2d24-4ef5-88aa-0ec3dd341461"
   }
 }

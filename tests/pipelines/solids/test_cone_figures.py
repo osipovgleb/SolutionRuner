@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 from bs4 import BeautifulSoup
-from cone_source_cases import CASES, GROUPS, plan
+from cone_source_cases import CASES, GROUPS, assert_condition_preserved, plan
 from midpoint_source_cases import replay, section
 
 from solution_runner.pipelines.core.errors import ContentPlanError
@@ -17,11 +17,13 @@ from solution_runner.pipelines.solids.cone_sources import SOURCES, source_bytes
 def test_reviewed_source_bytes(source):
     raw = source_bytes(source)
     assert hashlib.sha256(raw).hexdigest() == SOURCES[source][1]
-    assert (
-        raw.startswith(b"\x89PNG\r\n\x1a\n")
-        if SOURCES[source][0].endswith(".png")
-        else b"<svg" in raw and b"<image" not in raw
-    )
+    filename = SOURCES[source][0]
+    if filename.endswith(".png"):
+        assert raw.startswith(b"\x89PNG\r\n\x1a\n")
+    elif filename.endswith(".jpg"):
+        assert raw.startswith(b"\xff\xd8\xff")
+    else:
+        assert b"<svg" in raw and b"<image" not in raw
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
@@ -32,15 +34,13 @@ def test_original_figure_ids_and_roles_are_preserved(case):
     replay(ctx, plan(case, ctx).transformations)
     after = ctx["normalized_content"]
     for asset in before["assets"]:
-        assert asset in after["assets"]
         role = next(
             s["key"]
             for s in before["sections"]
             if asset["asset_key"] in s["asset_keys"]
         )
         assert asset["asset_key"] in section(ctx, role)["asset_keys"]
-        if role == "condition":
-            assert section(ctx, "condition") == section(case["context"], "condition")
+    assert_condition_preserved(case["context"], ctx)
     assert len(after["assets"]) == 1
 
 
@@ -99,3 +99,66 @@ def test_numbered_slant_figure_cannot_silently_keep_wrong_labels():
     s["html"] = s["html"].replace("44", "42")
     with pytest.raises(ContentPlanError):
         plan(c, ctx)
+
+
+@pytest.mark.parametrize(
+    ("source", "condition", "answer"),
+    [
+        (
+            "f8980019-ddf2-42ce-bbd7-ae58026aaa38",
+            (
+                "Объем конуса равен 168. Через середину высоты параллельно основанию "
+                "конуса проведено сечение, которое является основанием меньшего конуса "
+                "с той же вершиной. Найдите объем меньшего конуса."
+            ),
+            "21",
+        ),
+        (
+            "d43a4e80-7e02-4e3c-979b-e4ab6ec191e4",
+            (
+                "Объем конуса равен 12. Параллельно основанию конуса проведено сечение, "
+                "делящее высоту пополам. Найдите объем отсеченного конуса."
+            ),
+            "1,5",
+        ),
+    ],
+)
+def test_half_height_raster_is_replaced_by_parent_svg(source, condition, answer):
+    case = next(c for c in CASES if c["task"] == "27052")
+    ctx = deepcopy(case["context"])
+    asset = ctx["normalized_content"]["assets"][0]
+    parent = asset["asset_id"]
+    asset.update(asset_id=source, url="/assets/" + source)
+    original = BeautifulSoup(section(ctx, "condition")["html"], "html.parser").img
+    original["src"] = asset["url"]
+    original["data-asset-id"] = source
+    section(ctx, "condition")["html"] = f"<p>{condition}</p>{original}"
+
+    result = plan(case, ctx)
+    assert result.answer == answer
+    replay(ctx, result.transformations)
+    assert ctx["normalized_content"]["assets"][0]["asset_id"] == parent
+    updated = BeautifulSoup(section(ctx, "condition")["html"], "html.parser")
+    assert updated.img["data-asset-id"] == parent
+    assert updated.get_text(strip=True) == condition
+    assert not plan(case, ctx).transformations
+
+
+def test_sector_replacements_keep_parent_geometry_and_checked_dimensions():
+    from solution_runner.pipelines.solids.cone_sector_svg import LABEL_GROUPS, render
+    from solution_runner.pipelines.solids.cone_sources import DATA
+
+    sectors = DATA["sectors"]
+    replacements = DATA["condition_raster_replacements"]
+    for source, replacement in replacements.items():
+        if source not in sectors:
+            continue
+        assert sectors[source] == sectors[replacement]
+        kind, angle = sectors[source]["kind"], sectors[source]["given"][2]
+        template = next(
+            key
+            for key in LABEL_GROUPS
+            if sectors[key]["kind"] == kind and sectors[key]["given"][2] == angle
+        )
+        if replacement != template:
+            assert render(source, template).encode() == source_bytes(replacement)

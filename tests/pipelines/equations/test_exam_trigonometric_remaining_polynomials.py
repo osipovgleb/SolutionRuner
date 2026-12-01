@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import math
+import re
 from copy import deepcopy
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -241,12 +242,34 @@ def test_native_correction_translates_only_one_marker_and_its_matching_outline(t
         gzip.decompress((DIRECTORY / (aid + ".svgz")).read_bytes())
     )
     fixed = ET.fromstring((DIRECTORY / e["corrected_file"]).read_bytes())
-    old = list(original.iter())
-    new = list(fixed.iter())
-    assert len(old) == len(new)
     (bad,) = (p for p in e["green_markers"] if p.get("inaccurate"))
     correction = bad["corrected_marker"]
     pairs = correction["paths"]
+    if task == "627637":
+        css = original.find("{*}style")
+        rules = dict(re.findall(r"\.(st\d+)\{([^{}]+)\}", css.text))
+
+        def presentation(attrs):
+            attrs = dict(attrs)
+            css_class = attrs.pop("class", None)
+            inline = attrs.pop("style", "")
+            for rule in (rules.get(css_class, ""), inline):
+                for declaration in rule.split(";"):
+                    if declaration.strip():
+                        key, value = map(str.strip, declaration.split(":", 1))
+                        if key != "enable-background":
+                            attrs[key] = value
+            return attrs
+
+        original.remove(css)
+        for node in original.iter():
+            attrs = presentation(node.attrib)
+            node.attrib.clear()
+            node.attrib.update(attrs)
+        pairs = [{key: presentation(attrs) for key, attrs in pair.items()} for pair in pairs]
+    old = list(original.iter())
+    new = list(fixed.iter())
+    assert len(old) == len(new)
     changed = []
     for a, b in zip(old, new, strict=True):
         assert a.tag == b.tag

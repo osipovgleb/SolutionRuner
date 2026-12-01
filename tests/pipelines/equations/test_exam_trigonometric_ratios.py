@@ -321,6 +321,19 @@ def test_only_the_nonroot_boundary_label_changes_color():
             assert a.attrib == b.attrib
 
 
+def test_child_accepts_a_published_replacement_next_to_its_original_circle():
+    c = case("549031")
+    source = case("548478")["context"]["normalized_content"]["assets"][0]["asset_id"]
+    parent_html = (
+        r'<p><span data-inline-latex="(\sin x)=0"></span></p>'
+        '<p>Отберём корни на тригонометрической окружности.</p>'
+        '<center><img data-asset-key="exam_trig_circle" src="/assets/generated">'
+        f'<img data-asset-key="image_1" data-asset-id="{source}" src="/assets/{source}"></center>'
+    )
+    _, formula, interval, bounds = read(c["context"])
+    assert analyze(formula, interval, bounds, parent_html).selected == analysis(c).selected
+
+
 def test_wrong_sixth_turn_marker_is_moved_to_the_quarter_turn_with_its_outline():
     c = case("556445")
     entry = CIRCLES[c["context"]["normalized_content"]["assets"][0]["asset_id"]]

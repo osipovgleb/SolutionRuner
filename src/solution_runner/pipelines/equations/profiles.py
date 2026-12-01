@@ -17,8 +17,9 @@ from .exam_trigonometric_selection_profiles import (
     PROFILES as _EXAM_TRIGONOMETRIC_SELECTION_PROFILES,
 )
 from .numeric_expression_profiles import PROFILES as _NUMERIC_EXPRESSION_PROFILES
+from .oge_equation_profiles import PROFILES as _OGE_EQUATION_PROFILES
 
-PROFILES = _BASE_EXPRESSION_PROFILES
+PROFILES = _BASE_EXPRESSION_PROFILES + _OGE_EQUATION_PROFILES
 
 PROFILES += (
     _profile(

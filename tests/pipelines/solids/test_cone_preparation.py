@@ -5,7 +5,15 @@ from copy import deepcopy
 import pytest
 import sympy as sp
 from cone_formula_oracle import verify
-from cone_source_cases import CASES, GROUPS, arguments, plan, read, saved_answer
+from cone_source_cases import (
+    CASES,
+    GROUPS,
+    arguments,
+    assert_condition_preserved,
+    plan,
+    read,
+    saved_answer,
+)
 from midpoint_source_cases import replay, section
 from sphere_formula_oracle import PiParser
 
@@ -31,11 +39,7 @@ def test_native_answers_and_every_equality_without_saved_answer_lookup(case):
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
     assert section(ctx, "source") == section(before, "source")
-    if section(before, "condition")["asset_keys"]:
-        assert section(ctx, "condition") == section(before, "condition")
-    assert {a["asset_id"] for a in before["normalized_content"]["assets"]} <= {
-        a["asset_id"] for a in ctx["normalized_content"]["assets"]
-    }
+    assert_condition_preserved(before, ctx)
 
 
 @pytest.mark.parametrize("group", GROUPS)

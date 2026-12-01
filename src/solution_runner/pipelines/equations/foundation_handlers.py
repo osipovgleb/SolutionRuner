@@ -4,6 +4,13 @@ from solution_runner.pipelines.core.handlers import HandlerSpec
 
 HANDLERS = (
     HandlerSpec(
+        "oge-task-9-equation",
+        "solution_runner.pipelines.equations.oge_equations:build_context_repair_plan",
+        requires_parent_condition_asset=False,
+        inputs=(("parent_solution_html", "parent_solution_html"),),
+        verify_content_readback=True,
+    ),
+    HandlerSpec(
         "quadratic-single-interval-choices",
         "solution_runner.pipelines.equations.quadratic_interval_choices:build_context_repair_plan",
         requires_parent_condition_asset=False,

@@ -34,6 +34,30 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "27055",
+            "922fdee1-93de-4ae4-b1f4-2c719636fd96",
+            0,
+            "solid-cube-diagonal-from-surface",
+        ),
+        (
+            "501533",
+            "f66b6381-4277-45d6-8d6b-b44c9c8d4711",
+            12,
+            "solid-cube-midpoint-prism-volume",
+        ),
+        (
+            "639619",
+            "d8c33061-9091-44e7-9aa1-dd93821cabe9",
+            13,
+            "solid-cube-face-pyramid-volume",
+        ),
+        (
+            "670262",
+            "352b9672-2f55-459a-8cdb-75ddad69807a",
+            14,
+            "solid-cube-diagonal-from-surface",
+        ),
+        (
             "27056",
             "fb3806a5-38b0-4e7a-8bae-e68958101a7d",
             1,

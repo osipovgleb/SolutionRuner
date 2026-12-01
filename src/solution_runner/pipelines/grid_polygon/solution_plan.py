@@ -98,7 +98,7 @@ def _section_transformation(
     """Build one exact section add/rewrite transformation."""
 
     target_id = f"section:{key}"
-    if section is not None and key != "solution":
+    if section is not None:
         exact_target_id = str(section.get("transformation_target_id") or "")
         section_id = str(section.get("section_id") or "")
         if exact_target_id:
@@ -208,8 +208,9 @@ def _solution_transformations(
         if asset_key not in seen_keys
     )
     transformations = [*removals, section_transformation]
+    section_target = section_transformation["transformation_target_id"]
     transformations.extend(
-        _asset_transformation(content, item) for item in diagram_items
+        _asset_transformation(content, item, section_target) for item in diagram_items
     )
     return transformations, solution_html, tuple(asset_target_ids)
 
@@ -217,6 +218,7 @@ def _solution_transformations(
 def _asset_transformation(
     content: dict[str, Any],
     uploaded: dict[str, Any],
+    section_target: str,
 ) -> dict[str, Any]:
     """Upsert the pipeline-owned asset through its original add operation."""
 
@@ -235,7 +237,7 @@ def _asset_transformation(
         "transformation_target_id": f"asset:{asset_key}",
         "operation": "add",
         "value": {
-            "parent_target_id": "section:solution",
+            "parent_target_id": section_target,
             "position": int(uploaded.get("asset_position") or 0),
             "asset_key": asset_key,
             "asset_id": source_asset_id,
@@ -353,9 +355,9 @@ def content_matches_plan(content: dict[str, Any], plan: SolutionPlan) -> bool:
 def _html_semantically_equal(actual: str, expected: str) -> bool:
     """Compare HTML after parser-level canonicalization."""
 
-    return BeautifulSoup(actual, "html.parser").decode(
+    return BeautifulSoup(actual, "lxml").decode(
         formatter="minimal"
-    ) == BeautifulSoup(expected, "html.parser").decode(formatter="minimal")
+    ) == BeautifulSoup(expected, "lxml").decode(formatter="minimal")
 
 
 def existing_solution_asset(

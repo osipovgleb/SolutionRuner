@@ -23,14 +23,20 @@ def prepare(
     m, changes, picture, keys = polyhedron_figures.prepare(
         context, generated_solution_assets, rule=content_rule_key
     )
+    style = STYLES[content_rule_key]
+    figure = ""
+    if picture and style.get("center_solution_figure"):
+        figure = "<center>" + picture + "</center>"
+        picture = ""
     return repair_quantity(
         context,
         m.answer,
-        polyhedron_proofs.render(
+        figure
+        + polyhedron_proofs.render(
             m,
             picture,
-            note=STYLES[content_rule_key]["note"],
-            relative=STYLES[content_rule_key].get("relative", False),
+            note=style["note"],
+            relative=style.get("relative", False),
         ),
         keys,
         changes,

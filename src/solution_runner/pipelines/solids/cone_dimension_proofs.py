@@ -19,9 +19,10 @@ def _pythagoras(m, name):
 
 
 def _right(m):
+    dimension = {"height_slant": "r", "radius_height": "l", "radius_slant": "h"}
     return (
         "<p>Радиус основания, высота и образующая конуса образуют прямоугольный треугольник. Применим теорему Пифагора:</p>"
-        + _pythagoras(m, "r" if m.input_kind == "height_slant" else "l")
+        + _pythagoras(m, dimension[m.input_kind])
     )
 
 
@@ -79,6 +80,7 @@ def _rotation(m):
 
 METHODS = {
     "height_slant": _right,
+    "radius_slant": _right,
     "radius_height": _right,
     "height_diameter": _diameter,
     "diameter_slant": _diameter,

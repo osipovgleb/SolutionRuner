@@ -28,6 +28,16 @@ def _great_circle(m):
     )
 
 
+def _great_circle_from_surface(m):
+    return (
+        "<p>Большой круг имеет тот же радиус R, что и шар. Его площадь и площадь поверхности шара равны:</p>"
+        + line(r"S_0=\pi R^2,\qquad S=4\pi R^2")
+        + line(
+            r"S_0=\frac{S}{4}=\frac{" + value(m.given[0]) + "}{4}=" + value(m.answer)
+        )
+    )
+
+
 def _surface_factor(m):
     large, small = m.large, m.small
     rratio = _ratio("R", large, small)
@@ -195,6 +205,7 @@ def _surface_over_pi(m):
 def render(m):
     return {
         "great_circle_surface": _great_circle,
+        "great_circle_from_surface": _great_circle_from_surface,
         "surface_factor": _surface_factor,
         "volume_factor": _volume_factor,
         "combined_radius": _combined_radius,

@@ -3,8 +3,21 @@
 from . import source_assets
 
 MEASUREMENTS = {}
+GROUP_SOLUTION_SOURCES = {
+    "2fac8e11-7ff1-4746-aad7-4240e92d828c": "solid-polyhedron-vertical-prism-volume",
+    "db90c4d4-8df7-47eb-a64d-97640dc74bd2": "solid-polyhedron-vertical-prism-volume",
+}
 
 PARENTS = {
+    "solid-polyhedron-vertical-prism-volume": (
+        "2fac8e11-7ff1-4746-aad7-4240e92d828c",
+        (("image_1", "2fac8e11-7ff1-4746-aad7-4240e92d828c"),),
+        (
+            "ad043dad471e0b090f2a683ed416bc2fad36913ad9765fe89adabf1bc4d70ae0",
+            "b6c2305fe0a8354540dbe0fd72aedadacb67f49214ca9993c6e60546342aeb97",
+            "3d1fd3a1af8a62d0302de9099d896d19a4c69f5b3cad72f5d8aefb89c6e0460a",
+        ),
+    ),
     "solid-polyhedron-central-tetrahedron": (
         "db2954d3-3f3c-483c-973b-700456fa212c",
         (),
@@ -37,10 +50,21 @@ PARENTS = {
     "solid-polyhedron-face-pyramid": (
         "d6f29e5b-eab2-4eea-8703-8790f819b778",
         (),
-        "588c7eb7d658edcad016b1cb8786897ac3265258689ebfb4340fbd2ad24f83f1",
+        (
+            "588c7eb7d658edcad016b1cb8786897ac3265258689ebfb4340fbd2ad24f83f1",
+            "b5692cc08e0acb370798f1317955a6fde0c9ac0b3bf26c06e6177c08e981f990",
+            "c2ab5982888fc3371f1d2ca3dd7251b5b69109ec8247c56bef9ba0f8d5695c1c",
+        ),
     ),
 }
 STYLES = {
+    "solid-polyhedron-vertical-prism-volume": {
+        "center_solution_figure": True,
+        "native_roles": True,
+        "note": False,
+        "preferred_axis": 2,
+        "roles": (("solution", "solid", "2fac8e11-7ff1-4746-aad7-4240e92d828c"),),
+    },
     "solid-polyhedron-central-tetrahedron": {
         "roles": (("condition", "solid", "db2954d3-3f3c-483c-973b-700456fa212c"),),
         "note": False,
@@ -77,6 +101,14 @@ STYLES = {
     },
 }
 SOURCES = {
+    "2fac8e11-7ff1-4746-aad7-4240e92d828c": (
+        "2fac8e11-7ff1-4746-aad7-4240e92d828c",
+        "5781273cd3a8be0dc8a26cb0d5fbbd2e0470c94d09970eeadeba1e0882754e0d",
+    ),
+    "db90c4d4-8df7-47eb-a64d-97640dc74bd2": (
+        "db90c4d4-8df7-47eb-a64d-97640dc74bd2",
+        "b968d0f2a059a71e8f6423de38e4876d04612823c6197e110a303cba42e669c5",
+    ),
     "a17abb43-9293-4cfa-ab1e-e8ae10843a8e": (
         "a17abb43-9293-4cfa-ab1e-e8ae10843a8e",
         "57b439252333856a0c4340d697fab9821a2d587ac26c4b88a5c1509c03a9f1d3",
@@ -179,6 +211,8 @@ SOURCES = {
     ),
 }
 SOLIDS = {
+    "2fac8e11-7ff1-4746-aad7-4240e92d828c": ("A", "B", "C", "A_1", "B_1", "C_1"),
+    "db90c4d4-8df7-47eb-a64d-97640dc74bd2": ("A", "B", "D", "A_1", "B_1", "D_1"),
     "a17abb43-9293-4cfa-ab1e-e8ae10843a8e": ("A", "B", "C", "D", "A_1", "B_1"),
     "687e669b-f47e-46d0-b495-de3f98b3f60f": None,
     "c1113ded-4855-42fe-9e1c-e18846ab47e9": ("A", "C", "D", "D_1"),

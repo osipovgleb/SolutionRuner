@@ -20,6 +20,12 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "27118",
+            "5675655f-9723-4ab9-b050-93278fc8cb48",
+            5,
+            "solid-cylinder-cup-volume-ratio",
+        ),
+        (
             "27045",
             "0425aa28-ab86-4ed5-aadc-d32003b332ac",
             0,

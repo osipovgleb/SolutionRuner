@@ -3,6 +3,14 @@
 from . import source_assets
 
 PARENTS = {
+    "solid-sphere-great-circle-from-surface": (
+        "ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",
+        (),
+        (
+            "156ff5ef7ba030e4a94b3884c936c865e6958cd4f848ddfbeabad700715da08d",
+            "20752089c021e00778b2f0e8611532dd3322eff4cdb805cfc20518a5681dee85",
+        ),
+    ),
     "solid-sphere-great-circle-surface": (
         "d95b4646-f780-4918-a15e-d51589cb18c4",
         (),
@@ -40,6 +48,7 @@ PARENTS = {
     ),
 }
 RULES = {
+    "solid-sphere-great-circle-from-surface": "great_circle_from_surface",
     "solid-sphere-great-circle-surface": "great_circle_surface",
     "solid-sphere-surface-from-radius-ratio": "surface_factor",
     "solid-sphere-volume-factor": "volume_factor",
@@ -71,6 +80,7 @@ SOURCES = {
     ),
 }
 MODE_SOURCES = {
+    "great_circle_from_surface": ("ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",),
     "great_circle_surface": ("d95b4646-f780-4918-a15e-d51589cb18c4",),
     "surface_factor": ("1f9a7a72-15ca-4ec5-856e-88f6ad7c7f65",),
     "volume_factor": ("ef77deff-825b-435b-a9f9-3a5f5cbc3a5d",),

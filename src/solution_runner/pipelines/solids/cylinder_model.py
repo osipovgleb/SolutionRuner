@@ -15,6 +15,11 @@ PI_END = r"(, деленную на\s+\\pi)?\s*\."
 VOLUME_UNIT = r"(см\^3|куб\.\s*см|литров|литра|литр|литрах|л)"
 PATTERNS = (
     (
+        "cup_ratio",
+        "",
+        r"Одна цилиндрическая кружка (вдвое|втрое|в\s+.+?\s+раза?) выше второй, зато вторая в\s+(.+?)\s+раза? шире\. Найдите отношение объема второй кружки к объему первой\.",
+    ),
+    (
         "displacement",
         "",
         r"В цилиндрический сосуд налили\s+(.+?)\s+см\^3 воды\.\s*Уровень воды при этом достигает высоты\s+(.+?)\s+см\.\s*В жидкость полностью погрузили деталь\.\s*При этом уровень жидкости в сосуде поднялся на\s+(.+?)\s+см\.\s*Чему равен объем детали\?\s*Ответ выразите в\s+см\^3\s*\.",
@@ -100,6 +105,13 @@ def _scale(raw, direction):
 
 
 def _solve(mode, kind, groups):
+    if mode == "cup_ratio":
+        comparison, width = groups
+        height = {"вдвое": sp.Integer(2), "втрое": sp.Integer(3)}.get(comparison)
+        if height is None:
+            height = _scale(comparison.split(" ", 1)[1].rsplit(" ", 1)[0], "больше")
+        radius = _scale("1,5" if width == "полтора" else width, "больше")
+        return CylinderQuantity(mode, (height, radius), sp.simplify(radius**2 / height))
     if mode == "displacement" and kind == "factor":
         volume, first, raw_factor, last = groups
         unit = "л" if first.startswith("л") else "см^3"

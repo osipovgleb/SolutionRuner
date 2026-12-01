@@ -71,6 +71,34 @@ def unchanged(m):
     )
 
 
+def step_faces(m):
+    outer, cut = bounding(m), missing_box(m)
+    x, y, z = outer.dimensions
+    w, d, h = cut.dimensions
+    face = x * z - w * h
+    perimeter = 2 * (x + z)
+    surface = 2 * face + perimeter * y
+    if y != d or surface != m.solid.surface:
+        raise ContentPlanError("the step must pass through the full depth")
+    return (
+        "<p>Передняя и задняя грани имеют форму ступеньки. Их площадь найдём как площадь внешнего прямоугольника за вычетом выреза:</p>"
+        + line("A=" + product(x, z) + "-" + product(w, h) + "=" + value(face))
+        + "<p>Остальные грани — прямоугольники. Сумма их площадей равна произведению периметра ступеньки на глубину тела. Сумма горизонтальных участков периметра равна удвоенной ширине, а вертикальных — удвоенной высоте:</p>"
+        + line(
+            r"P=2\left(" + value(x) + "+" + value(z) + r"\right)=" + value(perimeter)
+        )
+        + line(r"S=2A+P\cdot " + value(y))
+        + line(
+            r"S=2\cdot "
+            + value(face)
+            + "+"
+            + product(perimeter, y)
+            + "="
+            + value(surface)
+        )
+    )
+
+
 def grouped(m):
     box, _cut = corner(m)
     x, y, z = box.dimensions

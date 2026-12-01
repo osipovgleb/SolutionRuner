@@ -1,6 +1,9 @@
 """Pinned cube parent methods and byte-identical original diagram aliases."""
 
 RULES = {
+    "solid-cube-diagonal-from-surface": "diagonal_from_surface",
+    "solid-cube-midpoint-prism-volume": "midpoint_prism_volume",
+    "solid-cube-face-pyramid-volume": "face_pyramid_volume",
     "solid-cube-surface-from-volume": "surface_from_volume",
     "solid-cube-edge-from-surface-increase": "edge_from_surface_increase",
     "solid-cube-volume-factor": "volume_factor",
@@ -15,6 +18,30 @@ RULES = {
 }
 
 PARENTS = {
+    "solid-cube-diagonal-from-surface": (
+        "211136e1-2696-442b-b772-700b4c8a4311",
+        (),
+        (
+            "887d49ad4090941a18eb0d886b351b3a375df5ff49ecfcfefe0308d62697297a",
+            "9bfe454b88911f0e567b289db5b7ceee0840440f2e78f2a4ce869129e41615dc",
+        ),
+    ),
+    "solid-cube-midpoint-prism-volume": (
+        "e4f84483-5b25-44bb-bc8f-cd7f5c26edd2",
+        (),
+        (
+            "6155ce8ed8e9558e9689ee7c59d5caa2409fd2acdfd9f9bb6972ddba334df035",
+            "8dac741bd0498de5ba43e2fa9e373513c98eb08378818f445a0dc0145fc37d08",
+        ),
+    ),
+    "solid-cube-face-pyramid-volume": (
+        "0804bda3-3cd0-4cb5-8348-44f77a96509c",
+        (),
+        (
+            "92d5f83e641d68638c590043a25be290de8f523b9c268ef1f4fc12bc969a7d5f",
+            "6bd10e29fe2d83bc9f06d79f5598f13ca17f489424b380679de95a3c057c8fc7",
+        ),
+    ),
     "solid-cube-surface-from-volume": (
         "211136e1-2696-442b-b772-700b4c8a4311",
         (),
@@ -114,6 +141,18 @@ PARENTS = {
 }
 
 SOURCES = {
+    "e4f84483-5b25-44bb-bc8f-cd7f5c26edd2": (
+        "e4f84483-5b25-44bb-bc8f-cd7f5c26edd2",
+        "9b6e6b051d620cfe105f0e2f033e8185c89afa28f4c9f849c86e87c6c0eb2b83",
+    ),
+    "0804bda3-3cd0-4cb5-8348-44f77a96509c": (
+        "0804bda3-3cd0-4cb5-8348-44f77a96509c",
+        "894f5ef9a9f3edcf2920c8f084e124f150b2d9ea6d2b79eb222a70d0fdcbc737",
+    ),
+    "d541471b-065b-4300-88ae-a7cf673424b3": (
+        "d541471b-065b-4300-88ae-a7cf673424b3",
+        "e64d33592ab85b39df2b8fac51f394d5b654affa53b7c9a5bc45159ba0e6719b",
+    ),
     "1a2dd07c-416a-40f6-b040-1a754d502b46": (
         "1a2dd07c-416a-40f6-b040-1a754d502b46",
         "510461a0380f2a3fb85e24da6ae4b49e0a0590d528cebc0118bc0953d9458cdf",
@@ -177,6 +216,12 @@ SOURCES = {
 }
 
 MODE_SOURCES = {
+    "diagonal_from_surface": (
+        "211136e1-2696-442b-b772-700b4c8a4311",
+        "d541471b-065b-4300-88ae-a7cf673424b3",
+    ),
+    "midpoint_prism_volume": ("e4f84483-5b25-44bb-bc8f-cd7f5c26edd2",),
+    "face_pyramid_volume": ("0804bda3-3cd0-4cb5-8348-44f77a96509c",),
     "surface_from_volume": (
         "211136e1-2696-442b-b772-700b4c8a4311",
         "616eaf24-3197-47d7-bb8e-a5cca0379dd3",
@@ -246,6 +291,18 @@ MODE_SOURCES = {
 }
 
 
+ADDITIONAL_PARENTS = {
+    ("solid-cube-diagonal-from-surface", "d541471b-065b-4300-88ae-a7cf673424b3"): (
+        "d541471b-065b-4300-88ae-a7cf673424b3",
+        (),
+        (
+            "3d6287c0a4b08d491740f320c930ba01aa9544ee024681144f307e98419544a1",
+            "07bedd838aa21f1716aa53c194ea52cb863b180a5ecbbd8af2b0b234c6b2359b",
+        ),
+    )
+}
+
+
 def source_bytes(source):
     from . import source_assets
 
@@ -255,6 +312,8 @@ def source_bytes(source):
 def review_parent(rule, primary, html, assets):
     from . import source_assets
 
+    alternate = ADDITIONAL_PARENTS.get((rule, primary))
+    parents = PARENTS if alternate is None else {**PARENTS, rule: alternate}
     return source_assets.review_parent(
-        rule, primary, html, assets, parents=PARENTS, sources=SOURCES
+        rule, primary, html, assets, parents=parents, sources=SOURCES
     )

@@ -219,6 +219,25 @@ def _diameter(m, picture):
     )
 
 
+def _cup_ratio(m):
+    height, radius = m.given
+    return (
+        "<p>Высота первой кружки больше, поэтому отношение высоты второй к высоте первой равно:</p>"
+        + line(r"\frac{h_2}{h_1}=\frac{1}{" + value(height) + "}")
+        + "<p>Отношение радиусов равно отношению диаметров. Подставим оба отношения в формулу объёма цилиндра:</p>"
+        + line(r"\frac{r_2}{r_1}=" + value(radius))
+        + line(r"\frac{V_2}{V_1}=\left(\frac{r_2}{r_1}\right)^2\frac{h_2}{h_1}")
+        + line(
+            r"\frac{V_2}{V_1}="
+            + bracket(radius)
+            + r"^2\cdot\frac{1}{"
+            + value(height)
+            + "}="
+            + value(m.answer)
+        )
+    )
+
+
 def render(m, picture=""):
     if m.mode == "height":
         return _height(m, picture)
@@ -231,6 +250,7 @@ def render(m, picture=""):
         "displacement": _displacement,
         "transfer": _transfer,
         "volume_ratio": _volume_ratio,
+        "cup_ratio": _cup_ratio,
         "lateral": _lateral,
         "axial_lateral": _axial,
     }[m.mode](m)

@@ -280,6 +280,12 @@ def test_reciprocal_sine_sum_preserves_domain_sum_difference_and_included_series
     assert "Включённую серию" in html and "D=" not in html
 
 
+def test_published_reciprocal_sum_remains_a_valid_parent():
+    c = case("671985")
+    _, formula, interval, bounds = read(c["context"])
+    assert analyze(formula, interval, bounds, plan(c).solution_html).selected == analysis(c).selected
+
+
 def test_scaled_tangent_square_keeps_original_cosine_denominator_and_both_signs():
     a = analysis(case("672509"))
     assert a.scale == 5 and a.poles == (C,) and a.cleared_denominator == C**2

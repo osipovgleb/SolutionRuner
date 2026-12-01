@@ -8,7 +8,7 @@ from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import condition_changes
 from .cone_model import read_question
-from .cone_sources import BASIC, PARENTS, compatible
+from .cone_sources import BASIC, DATA, PARENTS, compatible, source_bytes
 
 
 def selection(context, *, rule):
@@ -36,16 +36,34 @@ def selection(context, *, rule):
         and (m.mode != "geometry" or current and current["asset_id"] not in BASIC)
     ):
         raise ContentPlanError("the cone drawing has an unreviewed section role")
-    compatible(m, current.get("asset_id", PARENTS[rule][0]))
-    return m, condition, current, role
+    source = current.get("asset_id", PARENTS[rule][0])
+    if source is None and m.mode == "insphere":
+        return m, condition, current, role, source
+    replacement = DATA["condition_raster_replacements"].get(source)
+    sectors = DATA["sectors"]
+    same_sector = m.mode == "sector" and sectors.get(source) == sectors.get(replacement)
+    if (
+        role == "condition"
+        and replacement
+        and (replacement == PARENTS[rule][0] or same_sector)
+    ):
+        source_bytes(source)
+        source = replacement
+    compatible(m, source)
+    return m, condition, current, role, source
 
 
 def prepare(context, generated, *, rule):
     if generated:
         raise ContentPlanError("reviewed cone figures need no generated copies")
-    m, condition, current, role = selection(context, rule=rule)
-    source = current.get("asset_id", PARENTS[rule][0])
+    m, condition, current, role, source = selection(context, rule=rule)
+    if source is None:
+        return m, (), "", ()
     if role == "condition":
+        if current and source != current["asset_id"]:
+            markup = BeautifulSoup(condition["html"], "html.parser")
+            markup.img["data-transformation-target-id"] = "asset:image_1"
+            condition = {**condition, "html": str(markup)}
         changes = condition_changes(
             context, condition, current, "image_1", source, "/assets/" + source
         )

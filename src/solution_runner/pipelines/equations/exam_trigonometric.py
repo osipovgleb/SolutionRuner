@@ -146,6 +146,7 @@ def analyze(formula, interval, bounds, parent_html):
     from .exam_trigonometric_four_methods import split as split_four
     from .exam_trigonometric_radical_style import split as split_radical
 
+    parent_html = exam_trigonometric_style.parent_with_corrected_circle(parent_html)
     parent_html, radical_notes = split_radical(parent_html, formula)
     parent_html, four_methods = split_four(parent_html)
     parent_html, auxiliary_notes = split(parent_html)

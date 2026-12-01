@@ -62,6 +62,7 @@ HANDLERS = tuple(
             {
                 "solid-polyhedron-central-tetrahedron": "solution_runner.pipelines.solids.polyhedron_figures:central_specs",
                 "solid-polyhedron-half-box": "solution_runner.pipelines.solids.polyhedron_figures:prism_specs",
+                "solid-polyhedron-vertical-prism-volume": "solution_runner.pipelines.solids.polyhedron_figures:prism_base_specs",
                 "solid-polyhedron-pyramid-with-note": "solution_runner.pipelines.solids.polyhedron_figures:note_specs",
                 "solid-polyhedron-triangle-pyramid": "solution_runner.pipelines.solids.polyhedron_figures:triangle_specs",
                 "solid-polyhedron-face-pyramid": "solution_runner.pipelines.solids.polyhedron_figures:face_specs",

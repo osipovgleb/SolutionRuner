@@ -165,6 +165,24 @@ def build(layout, frames):
         if model.mode in {"distance", "distance_squared"}
         else model.names
     )
+    edges = (*frames[layout["frame"]], *layout.get("extra_edges", ()))
+    if model.method == "projected_tangent" and model.right == "K":
+        a, b, c = model.names
+        triangle = ("K", b, c)
+        indices = [i for i, (u, v, _) in enumerate(edges) if {u, v} == {a, b}]
+        ak = dist(points[a], points["K"])
+        kb = dist(points["K"], points[b])
+        ab = dist(points[a], points[b])
+        if len(indices) != 1 or min(ak, kb) <= 0.001 or abs(ak + kb - ab) > 0.001:
+            raise ContentPlanError("the tangent projection must split one base edge")
+        index = indices[0]
+        start, end, dashed = edges[index]
+        edges = (
+            *edges[:index],
+            (start, "K", dashed),
+            ("K", end, dashed),
+            *edges[index + 1 :],
+        )
     if sides != {frozenset(side) for side in combinations(triangle, 2)}:
         raise ContentPlanError("the styled helpers must show the reviewed triangle")
     numbers = [
@@ -172,7 +190,6 @@ def build(layout, frames):
         for key, position in layout["dimension_labels"].items()
     ]
     numbers.extend(layout.get("additional_labels", ()))
-    edges = (*frames[layout["frame"]], *layout.get("extra_edges", ()))
     vertices = layout["vertex_labels"]
     helper_labels = layout.get("helper_labels", {})
     canvas = layout["canvas"]

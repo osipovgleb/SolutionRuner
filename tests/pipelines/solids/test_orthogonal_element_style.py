@@ -26,6 +26,26 @@ LAYOUTS = json.loads(
 )
 
 
+def test_tangent_projection_highlights_only_the_part_of_the_base_edge_in_the_triangle():
+    layout = {
+        "problem": ["e34e7730-0744-4c38-8deb-3e29e283c874", "tangent", "ABB_3"],
+        "frame": "ridge",
+        "origin": [20, 120],
+        "axes": [[30, 0], [14, -10], [0, -27]],
+        "canvas": [250, 180],
+        "helpers": [["K", "B", True], ["B", "B_3", False], ["B_3", "K", True]],
+        "vertex_labels": {"A": [68, 96], "B": [160, 96]},
+        "helper_labels": {"K": [94, 107]},
+        "dimension_labels": {},
+    }
+    condition, solution = build(layout, {"ridge": [("A", "B", True)]})
+    expected = [(62, 122), (122, 152)]
+    for svg, strokes in [(condition, [False, False]), (solution, [False, True])]:
+        base = etree.fromstring(svg.encode()).findall(f"{{{SVG}}}line")[:2]
+        assert [(float(edge.get("x1")), float(edge.get("x2"))) for edge in base] == expected
+        assert [edge.get("stroke") == HELPER for edge in base] == strokes
+
+
 def test_shared_condition_diagram_keeps_both_reviewed_constructions():
     first, second = (LAYOUTS["layouts"][task]["problem"] for task in ("275599", "275661"))
     condition = STYLED[first[0]]["condition"]

@@ -20,6 +20,12 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "525372",
+            "cb9e170a-30d5-480b-aa16-6ac68505cc40",
+            7,
+            "solid-sphere-great-circle-from-surface",
+        ),
+        (
             "27059",
             "649a0bf3-cbb6-48d8-8908-99bd8ecfc589",
             0,

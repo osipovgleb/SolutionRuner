@@ -5,8 +5,9 @@ from bs4 import BeautifulSoup
 from ..core.errors import ContentPlanError
 from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
+from ..triangles.isosceles.side_altitude_figures import condition_changes
 from .orthogonal_reader import read
-from .orthogonal_sources import DATA, RULES
+from .orthogonal_sources import DATA, RULES, source_bytes
 
 
 def selection(context, rule):
@@ -28,3 +29,29 @@ def selection(context, rule):
             "the diagram differs from the parent's reviewed solid topology"
         )
     return model
+
+
+def condition_svg(context):
+    content = context["normalized_content"]
+    asset = content["assets"][0]
+    source = asset["asset_id"]
+    replacement = DATA.get("condition_svg", {}).get(source)
+    if replacement is None:
+        return ()
+    figures = DATA["figures"]
+    if any(
+        figures[source][key] != figures[replacement][key] for key in ("shape", "given")
+    ):
+        raise ContentPlanError("the SVG must depict the same solid and dimensions")
+    source_bytes(replacement)
+    condition = _section(content, "condition")
+    markup = BeautifulSoup(condition["html"], "html.parser")
+    markup.img["data-transformation-target-id"] = "asset:image_1"
+    return condition_changes(
+        context,
+        {**condition, "html": str(markup)},
+        asset,
+        "image_1",
+        replacement,
+        "/assets/" + replacement,
+    )

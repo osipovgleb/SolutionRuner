@@ -12,7 +12,13 @@ from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import _identity
 from .distance_figures import _condition_change
 from .polyhedron_model import read_question
-from .polyhedron_sources import MEASUREMENTS, SOLIDS, STYLES, source_bytes
+from .polyhedron_sources import (
+    GROUP_SOLUTION_SOURCES,
+    MEASUREMENTS,
+    SOLIDS,
+    STYLES,
+    source_bytes,
+)
 from .polyhedron_svg import figure_svg
 
 CONDITION = "box_polyhedron_condition"
@@ -76,7 +82,15 @@ def selection(context, *, rule):
             + [base]
             + list(SOLIDS)
         )
-        source = next((s for s in candidates if compatible(m, s, expected)), None)
+        source = next(
+            (
+                source
+                for source in candidates
+                if GROUP_SOLUTION_SOURCES.get(source, rule) == rule
+                and compatible(m, source, expected)
+            ),
+            None,
+        )
         key = (
             ("image_1" if role == "condition" else "image_2")
             if source
@@ -102,6 +116,7 @@ def diagram_specs(context, *, rule):
 
 central_specs = partial(diagram_specs, rule="solid-polyhedron-central-tetrahedron")
 prism_specs = partial(diagram_specs, rule="solid-polyhedron-half-box")
+prism_base_specs = partial(diagram_specs, rule="solid-polyhedron-vertical-prism-volume")
 note_specs = partial(diagram_specs, rule="solid-polyhedron-pyramid-with-note")
 triangle_specs = partial(diagram_specs, rule="solid-polyhedron-triangle-pyramid")
 face_specs = partial(diagram_specs, rule="solid-polyhedron-face-pyramid")

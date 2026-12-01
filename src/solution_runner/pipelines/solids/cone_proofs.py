@@ -88,10 +88,51 @@ def _geometry(m):
     )
 
 
+def _slant_base_angle(m):
+    factor = value(m.given[0])
+    return (
+        "<p>Выразим отношение площади боковой поверхности к площади основания через образующую и радиус:</p>"
+        + line(
+            r"\frac{S_{\mathrm{бок}}}{S_{\mathrm{осн}}}=\frac{\pi rl}{\pi r^2}=\frac{l}{r}="
+            + factor
+        )
+        + "<p>Радиус основания лежит в плоскости основания и является проекцией образующей. Поэтому для угла между образующей и плоскостью основания получаем</p>"
+        + line(r"\cos\alpha=\frac{r}{l}=\frac{1}{" + factor + "}=" + value(m.ratio))
+        + line(r"\alpha=" + value(m.answer) + r"^\circ")
+    )
+
+
+def _insphere_surface(m):
+    r, h, l, radius = map(value, (m.radius, m.height, m.slant, m.ratio))
+    return (
+        "<p>Осевое сечение конуса — равнобедренный треугольник. Найдём его высоту по теореме Пифагора:</p>"
+        + line(r"H=\sqrt{l^2-r^2}=\sqrt{" + l + "^2-" + r + "^2}=" + h)
+        + "<p>В осевом сечении шар даёт вписанную окружность. Площадь треугольника равна произведению её радиуса на полупериметр:</p>"
+        + line(r"rH=R(l+r)")
+        + line(
+            r"R=\frac{rH}{l+r}=\frac{"
+            + r
+            + r"\cdot "
+            + h
+            + "}{"
+            + l
+            + "+"
+            + r
+            + "}="
+            + radius
+        )
+        + line(
+            r"\frac{S}{\pi}=4R^2=4\cdot " + bracket(m.ratio) + "^2=" + value(m.answer)
+        )
+    )
+
+
 def render(m, picture=""):
     return ("<p>" + picture + "</p>" if picture else "") + (
         {
             "geometry": _geometry,
+            "angle": _slant_base_angle,
+            "insphere": _insphere_surface,
             "scale": similar,
             "similarity": similar,
             "sector": sector,
