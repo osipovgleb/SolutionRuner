@@ -17,6 +17,16 @@ from ..triangles.isosceles.planner import _normalized_content, _section
 X, T = sp.symbols("x t", real=True)
 
 
+def product_rule_step(formula):
+    """Differentiate a squared affine factor times a second affine factor."""
+    m = re.fullmatch(r'y=\(x([+-]\d+)\)\^\{2\}\(x([+-]\d+)\)(?:[+-]\d+)?', formula)
+    if not m:
+        return None
+    first=r'\left(x'+m[1]+r'\right)'
+    second=r'\left(x'+m[2]+r'\right)'
+    return '2'+first+second+'+'+first+'^{2}'
+
+
 def read(context):
     content = _normalized_content(context)
     condition = _section(content, "condition")
