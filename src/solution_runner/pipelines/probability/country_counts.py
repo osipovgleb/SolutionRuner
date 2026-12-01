@@ -9,13 +9,17 @@ from .positions import ORDINAL, rank
 
 _COUNTRY = r"[А-Я][А-Яа-я ]*"
 _SHOT = re.compile(
-    rf"В соревнованиях по толканию ядра участвуют (?P<items>.+)\. Порядок, в котором выступают спортсмены, определяется жребием\. Найдите вероятность того, что спортсмен, который выступает (?P<rank>{ORDINAL}), окажется из (?P<target>{_COUNTRY})\."
+    rf"В соревнованиях по толканию ядра участвуют (?:спортсмены из четырех стран: )?(?P<items>.+)\. Порядок, в котором выступают спортсмены, определяется жребием\. Найдите вероятность того, что спортсмен, (?:который выступает|выступающий) (?P<rank>{ORDINAL}), окажется из (?P<target>{_COUNTRY})\."
 )
 _SPEAKERS = re.compile(
     rf"На конференцию приехали (?P<items>.+)\. Каждый из них делает на конференции один доклад\. Порядок докладов определяется жеребьевкой\. Найдите вероятность того, что (?P<rank>{ORDINAL}) окажется доклад ученого из (?P<target>{_COUNTRY})\."
 )
 _GYMNASTS = re.compile(
-    rf"В чемпионате по гимнастике участвуют (?P<n>\d+) спортсменок: (?P<a>\d+) из (?P<ca>{_COUNTRY}), (?P<b>\d+) из (?P<cb>{_COUNTRY}), остальные(?: —)? из (?P<cc>{_COUNTRY})\. Порядок, в котором выступают гимнастки, определяется жребием\. Найдите вероятность того, что спортсменка, выступа(?:ющая|вшая) (?P<rank>{ORDINAL}), окажется из (?P<target>{_COUNTRY})\."
+    rf"В чемпионате по гимнастике участвуют (?P<n>\d+) спортсмен(?:ок|ки): (?P<a>\d+) из (?P<ca>{_COUNTRY}), (?P<b>\d+) из (?P<cb>{_COUNTRY}), остальные(?: —)? из (?P<cc>{_COUNTRY})\. Порядок, в котором выступают гимнастки, определяется жребием\. Найдите вероятность того, что спортсменка, выступа(?:ющая|вшая) (?P<rank>{ORDINAL}), окажется из (?P<target>{_COUNTRY})\."
+)
+_SKI = re.compile(
+    rf"В лыжных гонках участвуют (?P<n>\d+) спортсменов; (?P<a>\d+) из них — из (?P<ca>{_COUNTRY}), (?P<b>\d+) — из (?P<cb>{_COUNTRY}), оставшиеся — из (?P<cc>{_COUNTRY})\. "
+    rf"Найдите вероятность того, что (?P<rank>{ORDINAL}) будет выступать спортсмен из (?P<target>{_COUNTRY})\."
 )
 _DIVERS = re.compile(
     rf"На чемпионате по прыжкам в воду выступают (?P<n>\d+) спортсменов, среди них (?P<a>\d+) (?:прыгун|спортсмен)(?:ов|а)? из (?P<ca>{_COUNTRY}) и (?P<b>\d+) (?:прыгун|спортсмен)(?:ов|а)? из (?P<cb>{_COUNTRY})\. Порядок выступлений определяется жеребьевкой\. Найдите вероятность того, что (?P<rank>{ORDINAL}) будет выступать (?:прыгун|спортсмен) из (?P<target>{_COUNTRY})\."
@@ -39,7 +43,7 @@ def _counts(items, expected):
     numbers = []
     for row in rows:
         match = re.fullmatch(
-            rf"(?P<n>\d+)(?: спортсмен(?:а|ов)?| учен(?:ых|ый|ого))?(?: —)? из (?P<country>{_COUNTRY})",
+            rf"(?P<n>\d+)(?: спортсмен(?:а|ов)?| учен(?:ых|ый|ого))?(?: —)?\s*из (?P<country>{_COUNTRY})",
             row,
         )
         if match is None:
@@ -79,7 +83,7 @@ def parse(text):
         total = sum(numbers)
         setup = line(r"N_{\mathrm{общ}}=" + "+".join(map(str, numbers)) + f"={total}")
         return _result(total, sizes, match["target"], match["rank"], setup)
-    if match := _GYMNASTS.fullmatch(text):
+    if match := _GYMNASTS.fullmatch(text) or _SKI.fullmatch(text):
         total, a, b = int(match["n"]), int(match["a"]), int(match["b"])
         if len({match["ca"], match["cb"], match["cc"]}) != 3:
             raise UnsupportedCondition("gymnast country categories must be distinct")

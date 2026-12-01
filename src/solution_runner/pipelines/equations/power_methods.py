@@ -16,10 +16,11 @@ def build_function_ratio_plan(context):
         context
     )
     definition = re.fullmatch(
-        r"g\(x\)=(?P<base>\d+(?:\.\d+)?)\^(?:\{x\}|x)", parameters.definition or ""
+        r"g\((?P<argument>[a-z])\)=(?P<base>\d+(?:\.\d+)?)\^(?:\{(?P=argument)\}|(?P=argument))",
+        parameters.definition or "",
     )
     query = re.fullmatch(
-        r"\\frac\{g\(x(?P<a>[+-]\d+)\)\}\{g\(x(?P<b>[+-]\d+)\)\}", clean(expression)
+        r"\\frac\{g\(x(?P<a>[+-]\d+)?\)\}\{g\(x(?P<b>[+-]\d+)?\)\}", clean(expression),
     )
     if (
         not definition
@@ -30,7 +31,9 @@ def build_function_ratio_plan(context):
     ):
         raise UnsupportedCondition("unsupported complete exponential function ratio")
     base = definition["base"]
-    expanded = rf"\frac{{{base}^{{x{query['a']}}}}}{{{base}^{{x{query['b']}}}}}"
+    numerator_shift = query["a"] or ""
+    denominator_shift = query["b"] or ""
+    expanded = rf"\frac{{{base}^{{x{numerator_shift}}}}}{{{base}^{{x{denominator_shift}}}}}"
     terms = PowerParser(expanded, ("x",)).parse()
     value, steps = _main_method(expanded, terms, {})
     html = (

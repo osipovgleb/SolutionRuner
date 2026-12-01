@@ -23,7 +23,7 @@ def _parameters(text):
     result = Parameters()
     if not text:
         return result
-    definition = re.fullmatch(r"g\(x\)=(.+)", clean(text))
+    definition = re.fullmatch(r"g\([a-z]\)=(.+)", clean(text))
     if definition:
         result.definition = clean(text)
         return result

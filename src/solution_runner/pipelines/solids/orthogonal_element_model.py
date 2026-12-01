@@ -56,7 +56,15 @@ def distance_right(vertices, names, method, kind):
     if method == "projected_distance":
         return "K"
     if method == "ledge_distance":
-        return "C_1"
+        corners = [
+            n
+            for n in ("A_1", "B_1", "C_1", "D_1")
+            if perpendicular(vertices, a, n, b)
+            and any(vertices[n][1:] == vertices[end][1:] for end in names)
+        ]
+        if len(corners) != 1:
+            raise ContentPlanError("the ledge right triangle needs one base corner")
+        return corners[0]
     if kind == "elbow":
         return "C"
     candidates = [

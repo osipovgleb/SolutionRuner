@@ -116,6 +116,7 @@ def figure(content, entry, *, svg=None, generated=(), replace_generated=False):
         if a["asset_key"]
         in next(s for s in content["sections"] if s["key"] == "condition")["asset_keys"]
     }
+    prepared = []
     if asset:
         allowed.add(asset["source_id"])
     elif svg is not None:
@@ -126,14 +127,50 @@ def figure(content, entry, *, svg=None, generated=(), replace_generated=False):
             if a.get("asset_key") == key and a.get("sha256") == checksum
         ]
         allowed.update(prepared)
-        if replace_generated and prepared:
-            allowed.update(
-                a["asset_id"] for a in content["assets"] if a["asset_key"] == key
-            )
+    if replace_generated and (asset or prepared):
+        allowed.update(
+            a["asset_id"] for a in content["assets"] if a["asset_key"] == key
+        )
     if any(a["asset_id"] not in allowed for a in content["assets"]):
         raise UnsupportedCondition("an unrelated graph solution asset is present")
     if not asset and svg is None:
         return "", None, ()
+    current = next((a for a in content["assets"] if a["asset_key"] == key), None)
+    if (
+        replace_generated
+        and asset
+        and current
+        and current["asset_id"] != asset["source_id"]
+    ):
+        replacement = next(
+            a for a in content["assets"] if a["asset_id"] == asset["source_id"]
+        )
+        condition_keys = next(
+            s for s in content["sections"] if s["key"] == "condition"
+        )["asset_keys"]
+        if replacement["asset_key"] in condition_keys:
+            raise UnsupportedCondition("the replacement triangle must have its own solution asset")
+        html, actual_key, changes = solution_diagrams.image(
+            content,
+            key,
+            entry.get("solution_alt", ALT),
+            svg=(ASSETS / (asset["source_id"] + ".svg")).read_text(),
+            generated=(
+                {
+                    "asset_key": key,
+                    "source_asset_id": asset["source_id"],
+                    "sha256": asset["sha256"],
+                    "url": replacement.get("url") or "/assets/" + asset["source_id"],
+                },
+            ),
+        )
+        changes.append(
+            {
+                "transformation_target_id": "asset:" + replacement["asset_key"],
+                "operation": "remove",
+            }
+        )
+        return html, actual_key, changes
     return solution_diagrams.image(
         content,
         key,

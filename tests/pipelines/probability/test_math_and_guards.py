@@ -282,3 +282,39 @@ def test_festival_orders_use_distinct_labels_even_for_equal_country_initials():
     assert "1 — группа из Китая" in html and "2 — группа из Канады" in html
     with pytest.raises(ValueError):
         parse(text.replace("из Канады", "из Китая"))
+
+
+def test_ticket_topic_must_match_the_requested_event_after_wording_variants():
+    text = (
+        'В сборнике билетов по химии всего 40 билетов, в 20 из них встречается вопрос теме "Соли". '
+        'Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику '
+        'достанется вопрос по теме "Соли".'
+    )
+    assert solve_counting(text)[0] == "0,5"
+    with pytest.raises(ValueError):
+        solve_counting(text.replace('достанется вопрос по теме "Соли"', 'достанется вопрос по теме "Кислоты"'))
+
+
+@pytest.mark.parametrize("target, expected", [("второй", "0,22"), ("первый", "0,34"), ("последний", "0,22")])
+def test_conference_all_remaining_days_share_the_remainder(target, expected):
+    text = (
+        "Научная конференция проводится в 4 дня. Всего запланировано 50 докладов — "
+        "в первый день 17 докладов, остальные распределены поровну. "
+        "Порядок докладов определяется жеребьевкой. Какова вероятность, что доклад "
+        f"профессора М. окажется запланированным на {target} день конференции?"
+    )
+    assert solve_counting(text)[0] == expected
+    with pytest.raises(ValueError):
+        solve_counting(text.replace("50 докладов", "51 докладов"))
+
+
+def test_solution_readback_escaping_does_not_trigger_an_identical_rewrite():
+    from bs4 import BeautifulSoup
+    from solution_runner.pipelines.probability.common import finish
+
+    html = '<center><span data-inline-latex="f&#x27;(x)=1"></span></center>'
+    solution = {"key": "solution", "html": str(BeautifulSoup(html, "html.parser"))}
+    answer = {"key": "answer", "html": "<p>1</p>"}
+    assert finish({"html": "<p>Condition</p>"}, answer, solution, "1", html).transformations == ()
+    changed = finish({"html": "<p>Condition</p>"}, answer, solution, "1", html.replace("=1", "=2"))
+    assert len(changed.transformations) == 1

@@ -187,7 +187,9 @@ def finish(
     condition, answer_section, solution_section, answer: str, html: str
 ) -> RepairPlan:
     changes = []
-    if solution_section is None or solution_section.get("html") != html:
+    if solution_section is None or str(
+        BeautifulSoup(str(solution_section.get("html") or ""), "html.parser")
+    ) != str(BeautifulSoup(html, "html.parser")):
         changes.append(rewrite(solution_section, "solution", "Решение", html))
     if not answer_matches(answer_section, answer):
         changes.append(

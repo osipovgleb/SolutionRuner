@@ -84,3 +84,30 @@ def test_local_svg_colors_and_probability_text_are_valid(svg):
                 "fill"
             ].startswith("#")
     assert "0,1" in svg or "0,1344" in svg
+
+
+def test_gum_automata_table_uses_correct_product_and_inconsistent_product_fails():
+    text = (
+        "В торговом центре два одинаковых автомата продают жвачку. "
+        "Вероятность того, что к концу дня в автомате закончится жвачка, равна 0,25. "
+        "Вероятность того, что жвачка закончится в обоих автоматах, равна 0,16. "
+        "Найдите вероятность того, что к концу дня жвачка останется в обоих автоматах."
+    )
+    context = {
+        "normalized_content": {
+            "format": "teacherhelper-normalized",
+            "schema_version": 3,
+            "sections": [{"key": "condition", "html": f"<p>{text}</p>"}],
+            "assets": [],
+        }
+    }
+    *_, cells, one, item = joint_events._input(context)
+    assert cells == (F(33, 50), F(9, 100), F(9, 100), F(4, 25))
+    assert not one
+    svg = joint_events.render_svg(F(1, 4), F(4, 25), item)
+    assert "Жвачка закончилась" in svg
+    assert "Кофе" not in svg
+    wrong = text.replace("закончится жвачка", "закончится кофе", 1)
+    context["normalized_content"]["sections"][0]["html"] = f"<p>{wrong}</p>"
+    with pytest.raises(ValueError):
+        joint_events._input(context)

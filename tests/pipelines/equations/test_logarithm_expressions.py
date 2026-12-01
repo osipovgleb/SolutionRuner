@@ -187,3 +187,17 @@ def test_a_zero_given_logarithm_cannot_be_inverted():
     )
     with pytest.raises(ValueError, match="cannot be inverted"):
         plan(case, context)
+
+
+@pytest.mark.parametrize(
+    "formula, expected",
+    [(r"\lg 250-\lg 2{,}5", 2), (r"2\lg(100)", 4), (r"\lg^{2}100", 4)],
+)
+def test_decimal_logarithm_uses_base_ten_and_keeps_argument_and_power_scope(formula, expected):
+    assert LogarithmParser(formula).parse().value == expected
+
+
+@pytest.mark.parametrize("formula", [r"\lg(-1)", r"\lg0", r"\lgamma100"])
+def test_decimal_logarithm_rejects_invalid_arguments_and_unknown_commands(formula):
+    with pytest.raises(ValueError):
+        LogarithmParser(formula).parse()

@@ -4469,7 +4469,9 @@
           }
         }
       },
-      "pending_reason": "Старый PNG не даёт однозначной полной привязки ширины и высоты верхнего блока; требуется дополнительная проверка исходных подписей. Число 27 из ответа не используется для восстановления длин."
+      "geometry_answer": "30",
+      "expected_answer": "30",
+      "correction_reason": "The PNG is pixel-identical to reviewed source 67b86daf-2de6-4682-a317-382a9d8ad6ff. Its upper width 2, depth 5 and rise 1 give 4+25+1=30; the stored answer 27 is not used to infer lengths."
     },
     {
       "group": "245377",

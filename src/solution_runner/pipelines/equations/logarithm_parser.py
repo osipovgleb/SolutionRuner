@@ -46,6 +46,7 @@ def combined(kind, left, right):
 
 class LogarithmParser:
     def __init__(self, text, depth=0):
+        text = re.sub(r"\\lg(?![a-zA-Z])", lambda _: r"\log_{10}", text)
         text = re.sub(r"\\log_([2-9])(?=\s)", r"\\log_{\1}", text)
         self.text = clean(text)
         self.index = 0

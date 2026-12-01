@@ -170,3 +170,32 @@ def test_source_assets_are_exact_reused_bytes_and_generated_triangle_keeps_sourc
             assert list(after)[-1].attrib["data-runner-diagram"] == "tangent_triangle"
             with pytest.raises(ValueError, match="prepared figure"):
                 plan(case, case["context"], generated=())
+
+
+def test_managed_triangle_can_be_replaced_by_reviewed_source_while_unrelated_assets_are_refused():
+    case = next(case for case in CASES if case['group'] == '510384')
+    context = deepcopy(case['context'])
+    expected = plan(case, context).answer
+    content = context['normalized_content']
+    content['assets'].append({
+        'asset_key': 'tangent_triangle',
+        'asset_id': 'old-managed-triangle',
+        'kind': 'ordinary_image',
+        'url': '/assets/old-managed-triangle',
+    })
+    refreshed = plan(case, context)
+    assert refreshed.answer == expected
+    assert any(
+        change['transformation_target_id'] == 'asset:tangent_triangle'
+        and change['operation'] == 'add'
+        and change['value']['asset_id'] != 'old-managed-triangle'
+        for change in refreshed.transformations
+    )
+    content['assets'].append({
+        'asset_key': 'unrelated',
+        'asset_id': 'unrelated-image',
+        'kind': 'ordinary_image',
+        'url': '/assets/unrelated-image',
+    })
+    with pytest.raises(ValueError, match='unrelated graph solution asset'):
+        plan(case, context)

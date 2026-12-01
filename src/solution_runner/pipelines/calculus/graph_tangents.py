@@ -177,6 +177,7 @@ def build_context_repair_plan(
         entry,
         svg=None if entry.get("solution_asset") else render_svg(entry, source),
         generated=generated_solution_assets,
+        replace_generated=True,
     )
     return solution_diagrams.repair(
         condition, ans, solution, result, figure + html, (key,), changes

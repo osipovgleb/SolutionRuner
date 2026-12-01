@@ -143,6 +143,61 @@ def test_unsupported_or_detached_vertex_indices_are_not_normalized(markup):
 
 
 def test_pending_and_repaired_cases_remain_explicit():
-    assert len(CASES) == 60 and len(BOUND) == 57 and len(PENDING) == 3
-    assert {c["task"] for c in PENDING} == {"277871", "279871", "280371"}
-    assert {c["task"] for c in BOUND if "expected_answer" in c} == {"275871", "279371"}
+    assert len(CASES) == 60 and len(BOUND) == 58 and len(PENDING) == 2
+    assert {c["task"] for c in PENDING} == {"279871", "280371"}
+    assert {c["task"] for c in BOUND if "expected_answer" in c} == {"275871", "277871", "279371"}
+
+
+@pytest.mark.parametrize(
+    "names,expected",
+    [
+        (("B", "D_2"), 29),
+        (("A", "C_2"), 45),
+        (("C", "A_2"), 29),
+        (("D", "B_2"), 45),
+    ],
+)
+def test_ledge_distance_uses_a_right_triangle_for_each_base_vertex(names, expected):
+    from solution_runner.pipelines.solids.orthogonal_element_model import (
+        distance_right,
+        perpendicular,
+    )
+
+    vertices = frame(
+        "ridge",
+        dict(width="6", depth="4", base_height="2", rise="3", upper_width="2", right_ledge="1"),
+    )
+    corner = distance_right(vertices, names, "ledge_distance", "ridge")
+    assert perpendicular(vertices, names[0], corner, names[1])
+    assert (
+        squared(vertices, names[0] + corner) + squared(vertices, corner + names[1])
+        == expected
+    )
+
+
+def test_recovered_277871_reuses_pixel_identical_reviewed_measurements():
+    from io import BytesIO
+    from PIL import Image
+
+    source = next(c["source"] for c in CASES if c["task"] == "277871")
+    reviewed = "67b86daf-2de6-4682-a317-382a9d8ad6ff"
+    first, second = (
+        Image.open(BytesIO(source_bytes(key))).convert("RGBA")
+        for key in (source, reviewed)
+    )
+    assert first.size == second.size and first.tobytes() == second.tobytes()
+    assert DATA["figures"][source]["given"] == DATA["figures"][reviewed]["given"]
+    assert answer(points(source), "distance_squared", "C_2A_3") == 30
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param('3d3f40c4-7de0-458f-b1ae-eeff3e76b721', id='279583'),
+        pytest.param('2f698068-afe0-4318-85c1-4c03cdf418e0', id='279789'),
+    ],
+)
+def test_overlapping_ridge_png_measurements_remain_unbound(source):
+    assert source in DATA["pending"] and source not in DATA["figures"]
+    with pytest.raises(ContentPlanError, match="PNG"):
+        points(source)

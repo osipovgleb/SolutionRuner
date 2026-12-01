@@ -13,10 +13,20 @@ from .bernoulli import checked, fmt, result
 from .common import NUMBER, UnsupportedCondition, line, normalize
 
 _BASIC = re.compile(
-    rf"В торговом центре два одинаковых автомата продают кофе\. Вероятность того, что к концу дня в автомате закончится кофе, равна (?P<p>{NUMBER})\. Вероятность того, что кофе закончится в обоих автоматах, равна (?P<j>{NUMBER})\. Найдите вероятность того, что к концу дня кофе останется в обоих автоматах\."
+    rf"В (?:торговом|тоговом) центре два одинаковых автомата продают (?P<item>кофе|чай|жвачку)\. "
+    rf"Вероятность того, что к концу дня в автомате закончится (?P<stock>кофе|чай|жвачка), равна (?P<p>{NUMBER})\. "
+    rf"Вероятность того, что (?P=stock) закончится в обоих автоматах, равна (?P<j>{NUMBER})\. "
+    r"Найдите вероятность того, что к концу дня (?P=stock) останется в обоих автоматах\."
+)
+_REPEATED = re.compile(
+    rf"В (?:торговом центре|аэропорту) два одинаковых автомата продают (?P<item>кофе|чай)\. "
+    rf"Вероятность того, что к концу дня в первом автомате закончится (?P<stock>кофе|чай), равна (?P<p>{NUMBER})\. "
+    r"(?:Такова же вероятность, что (?P=stock) закончится во втором автомате|Вероятность того, что (?P=stock) закончится во втором автомате, такая же)\. "
+    rf"Вероятность того, что (?P=stock) закончится в (?P<both>обоих|двух) автоматах, равна (?P<j>{NUMBER})\. "
+    r"Найдите вероятность того, что к концу дня (?P=stock) останется в (?P=both) автоматах\."
 )
 _EVENING = re.compile(
-    rf"В торговом центре два одинаковых автомата продают кофе\. Обслуживание автоматов происходит по вечерам после закрытия центра\. Известно, что вероятность события «К вечеру в первом автомате закончится кофе» равна (?P<p>{NUMBER})\. Такая же вероятность события «К вечеру во втором автомате закончится кофе»\. Вероятность того, что кофе к вечеру закончится в обоих автоматах, равна (?P<j>{NUMBER})\. Найдите вероятность того, что к вечеру кофе останется в обоих автоматах\."
+    rf"В торговом центре два одинаковых автомата продают кофе\. Обслуживание автоматов происходит по вечерам после закрытия центра\. Известно, что вероятность события «К вечеру в первом автомате закончится кофе» равна (?P<p>{NUMBER})\. Такая же вероятность события «К вечеру во втором автомате закончится кофе»\. Вероятность того, что кофе к вечеру закончится в обоих автоматах, равна (?P<j>{NUMBER})\. Найдите вероятность того, что к вечеру(?: дня)? кофе останется в обоих автоматах\."
 )
 _EXACTLY_ONE = re.compile(
     rf"В (?P<place>аэропорту|торговом центре) два одинаковых автомата продают (?P<drink>чай|кофе)\. Вероятность того, что к концу дня в первом автомате закончится (?P=drink), равна (?P<p>{NUMBER})\. Такова же вероятность, что (?P=drink) закончится во втором автомате\. Вероятность того, что (?P=drink) закончится в обоих автоматах, равна (?P<j>{NUMBER})\. Найдите вероятность того, что к концу дня (?:(?:в одном из автоматов (?P=drink) закончится, а в другом — нет)|(?:(?P=drink) останется только в одном из автоматов))\."
@@ -46,6 +56,7 @@ def _input(context):
     text = normalize(text)
     match = (
         _BASIC.fullmatch(text)
+        or _REPEATED.fullmatch(text)
         or _EVENING.fullmatch(text)
         or _EXACTLY_ONE.fullmatch(text)
     )
@@ -53,13 +64,18 @@ def _input(context):
         raise UnsupportedCondition("unsupported complete joint-event condition")
     p, j = parse_rational(match["p"]), parse_rational(match["j"])
     cells = joint_distribution(p, p, j)
-    one = "drink" in match.re.groupindex
-    return content, condition, answer, solution, p, j, cells, one
+    one = match.re is _EXACTLY_ONE
+    item = match.groupdict().get("item", "кофе")
+    if "stock" in match.re.groupindex:
+        expected = {"кофе": "кофе", "чай": "чай", "жвачку": "жвачка"}[item]
+        if match["stock"] != expected:
+            raise UnsupportedCondition("the automata must sell the stated product")
+    return content, condition, answer, solution, p, j, cells, one, item
 
 
 def required_assets(context):
-    *_, p, j, _cells, one = _input(context)
-    source = _REUSE.get((p, j)) if not one else None
+    *_, p, j, _cells, one, item = _input(context)
+    source = _REUSE.get((p, j)) if not one and item == "кофе" else None
     return (
         ({"source_asset_id": source, "section_id": "solution:1", "alt_text": _ALT},)
         if source
@@ -67,8 +83,14 @@ def required_assets(context):
     )
 
 
-def render_svg(p, j):
+def render_svg(p, j, item="кофе"):
     cells = joint_distribution(p, p, j)
+    noun, remaining, finished = {
+        "кофе": ("Кофе", "остался", "закончился"),
+        "чай": ("Чай", "остался", "закончился"),
+        "жвачку": ("Жвачка", "осталась", "закончилась"),
+    }[item]
+    titles = (f"{noun} {remaining}", f"{noun} {finished}")
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="285" viewBox="0 0 720 285">',
         '<g font-family="Times New Roman,serif" font-size="15" fill="#111">',
@@ -85,14 +107,14 @@ def render_svg(p, j):
         w = 116
         h = 75
         text(x + w, 23, "Первый автомат", size=18)
-        for col, title in enumerate(("Кофе остался", "Кофе закончился")):
-            text(x + w * (col + 0.5), 63, title)
+        for col, title in enumerate(titles):
+            text(x + w * (col + 0.5), 63, title, size=13 if item == "жвачку" else 15)
         parts.append(
             f'<text x="{25 + offset}" y="167" transform="rotate(-90 {25 + offset} 167)" text-anchor="middle">Второй автомат</text>'
         )
-        for row, title in enumerate(("Кофе остался", "Кофе закончился")):
+        for row, title in enumerate(titles):
             parts.append(
-                f'<text transform="translate({50 + offset} {y + h * (row + 0.5)}) rotate(-90)" text-anchor="middle" font-size="13"><tspan x="0" y="-6">Кофе</tspan><tspan x="0" y="9">{title.split()[1]}</tspan></text>'
+                f'<text transform="translate({50 + offset} {y + h * (row + 0.5)}) rotate(-90)" text-anchor="middle" font-size="13"><tspan x="0" y="-6">{noun}</tspan><tspan x="0" y="9">{title.split()[1]}</tspan></text>'
             )
         parts.append(
             f'<rect x="{x}" y="{y}" width="{2 * w}" height="{2 * h}" fill="none" stroke="#111"/>'
@@ -127,8 +149,8 @@ def render_svg(p, j):
 
 
 def diagram_specs(context):
-    *_, p, j, _cells, one = _input(context)
-    return () if one or (p, j) in _REUSE else (diagrams.spec(_KEY, render_svg(p, j)),)
+    *_, p, j, _cells, one, item = _input(context)
+    return () if one or (item == "кофе" and (p, j) in _REUSE) else (diagrams.spec(_KEY, render_svg(p, j, item)),)
 
 
 def _neither(p, j, complement_first):
@@ -158,7 +180,7 @@ def _neither(p, j, complement_first):
 def build_context_repair_plan(
     context, *, parent_solution_html="", generated_solution_assets=()
 ):
-    content, condition, answer_section, solution, p, j, cells, one = _input(context)
+    content, condition, answer_section, solution, p, j, cells, one, item = _input(context)
     if one:
         html = (
             "<p>Сначала найдём вероятность того, что содержимое закончится хотя бы в одном автомате. События совместны:</p>"
@@ -182,6 +204,12 @@ def build_context_repair_plan(
     )
     complement_first = readable.startswith("Вероятность того, что кофе останется")
     value, html = _neither(p, j, complement_first)
+    if item != "кофе":
+        html = (
+            html.replace("кофе закончился", "содержимое закончилось")
+            .replace("Кофе останется", "Содержимое останется")
+            .replace("остатка кофе", "остатка содержимого")
+        )
     if j != p * p:
         html += (
             "<p>События не независимы: данная вероятность их пересечения отличается от произведения вероятностей:</p>"
@@ -191,8 +219,8 @@ def build_context_repair_plan(
         content,
         _KEY,
         _ALT,
-        source_id=_REUSE.get((p, j)),
-        svg=render_svg(p, j),
+        source_id=_REUSE.get((p, j)) if item == "кофе" else None,
+        svg=render_svg(p, j, item),
         generated=generated_solution_assets,
     )
     html += "<p>Проверим расчёт в таблице совместных исходов:</p>" + figure

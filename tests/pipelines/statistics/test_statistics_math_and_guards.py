@@ -127,3 +127,23 @@ def test_measurement_units_must_belong_to_the_measured_quantity():
     text = "Средняя длина нити в мотке пряжи равна 600 м, а стандартное отклонение равно 30 г. При помощи неравенства Чебышева найдите верхнюю оценку вероятности события «длина нити в случайно выбранном мотке отличается от средней более чем на 50 г»."
     with pytest.raises(ValueError):
         solve(text, [])
+
+
+@pytest.mark.parametrize(
+    "size, model, valid",
+    [("пяти", "бинокля", True), ("шести", "бинокля", False), ("пяти", "карты", False)],
+)
+def test_price_sample_checks_observation_count_and_requested_product(size, model, valid):
+    from solution_runner.pipelines.statistics.estimates import solve
+
+    text = (
+        "С помощью выборочного исследования изучают цены на бинокли определенной модели. "
+        f"По данным из {size} независимых магазинов получена следующая выборка: "
+        "9200, 8800, 9200, 8800 и 8600 рублей. "
+        f"По этой выборке сделайте несмещенную оценку дисперсии цен на эту модель {model}."
+    )
+    if valid:
+        assert solve(text, [])[0] == "72000"
+    else:
+        with pytest.raises(ValueError):
+            solve(text, [])

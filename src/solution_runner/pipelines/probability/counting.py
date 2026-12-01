@@ -27,7 +27,7 @@ from .selection_counts import parse as selection_counts
 from .service_counts import parse as service_counts
 
 _BOOKS = re.compile(
-    rf'В сборнике билетов по [А-Яа-я ]+ всего (?P<n>\d+) билетов, в (?P<m>{COUNT}) из них встречается вопрос (?P<topic>о грибах|о Великой Отечественной войне|по теме «[^«»]+»|по теме "[^"]+")\. (?P<question>.+)'
+    rf'В сборнике (?:билетов по [А-Яа-я ]+ всего )?(?P<n>\d+) билетов, в (?P<m>{COUNT}|пятнадцати) из них встречается вопрос (?P<topic>о грибах|о Великой Отечественной войне|(?:по )?(?:теме|разделу) «[^«»]+»|(?:по )?(?:теме|разделу) "[^"]+"|по [А-Яа-я ]+)\. (?P<question>.+)'
 )
 _EXAM = re.compile(
     r"(?:На экзамен вынесено|На экзамене) (?P<n>\d+) (?P<kind>вопросов|билетов)[,.] [А-Я][а-я]+ не выучил (?P<m>\d+) из них\. Найдите вероятность того, что ему попадется выученный (?P<target>вопрос|билет)\."
@@ -84,7 +84,11 @@ def _books(text):
     match = _BOOKS.fullmatch(text)
     if match is None:
         return None
-    n, included, topic = int(match["n"]), count(match["m"]), match["topic"]
+    n = int(match["n"])
+    included = 15 if match["m"] == "пятнадцати" else count(match["m"])
+    topic = match["topic"]
+    if topic.startswith(("теме ", "разделу ")):
+        topic = "по " + topic
     question = match["question"].removeprefix(
         "На экзамене школьнику достается один случайно выбранный билет из этого сборника. "
     )

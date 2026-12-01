@@ -199,7 +199,7 @@ def preference(parent_html):
     matches = []
     for formula in formulas:
         for match in re.finditer(
-            r"\\(sin|cos|tg|ctg)(?:\^\{?(\d+)\}?)?(?:(\d*)(\\pi)?x|\\frac\{(\d*)x\}\{(\d+)\})&?=",
+            r"\(?\\(sin|cos|tg|ctg)(?:\^\{?(\d+)\}?)?(?:(\d*)(\\pi)?x|\\frac\{(\d*)x\}\{(\d+)\})\)?&?=",
             formula,
         ):
             right = re.split(

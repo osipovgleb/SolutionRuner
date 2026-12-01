@@ -311,3 +311,13 @@ def test_linear_function_fraction_preserves_its_original_pole_and_complete_roots
     branches = without_poles(solve_branches(compiled.raw, S)[1], compiled.poles)
     assert branches[0].values == (-sp.Rational(1, 2),)
     assert branches[0].residues == (sp.Rational(7, 6), sp.Rational(11, 6))
+
+
+@pytest.mark.parametrize("function", ["sin", "cos", "tg", "ctg"])
+def test_parent_method_recognizes_parenthesized_function_in_its_own_solution(function):
+    from solution_runner.pipelines.equations.exam_trigonometric_style import preference
+
+    html = f'<p><span data-inline-latex="(\\{function}x)=0"></span></p>'
+    actual_function, multiple = preference(html)
+    assert actual_function == function
+    assert multiple == 1

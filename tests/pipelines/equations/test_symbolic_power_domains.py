@@ -79,3 +79,32 @@ def test_wrong_saved_answer_is_corrected_using_an_independent_identity():
     case = next(c for c in CASES if c["task"] == "89487")
     assert Fraction(2 * 4**4, 2**10) == Fraction(1, 2)
     assert plan(case, deepcopy(case["context"])).answer == "0,5"
+
+
+@pytest.mark.parametrize(
+    "query, definition, expected",
+    [
+        (r"\frac{g(x+2)}{g(x)}", "g(x)=15^{x}", "225"),
+        (r"\frac{g(x)}{g(x+3)}", "g(t)=2^{t}", "0,125"),
+        (r"\frac{g(x+7)}{g(x+4)}", "g(t)=2^{t}", "8"),
+        (r"\frac{g(x)}{g(x)}", "g(t)=2^{t}", "1"),
+    ],
+)
+def test_exponential_ratio_allows_zero_shift_and_dummy_definition_argument(query, definition, expected):
+    from solution_runner.pipelines.equations.power_methods import build_function_ratio_plan
+
+    context = {
+        "normalized_content": {
+            "format": "teacherhelper-normalized",
+            "schema_version": 3,
+            "assets": [],
+            "sections": [{
+                "key": "condition",
+                "html": f'<p>Найдите значение выражения <span data-inline-latex="{query}"></span>, если <span data-inline-latex="{definition}"></span>.</p>',
+            }],
+        }
+    }
+    assert build_function_ratio_plan(context).answer == expected
+    context["normalized_content"]["sections"][0]["html"] = context["normalized_content"]["sections"][0]["html"].replace(definition, "g(t)=2^{x}")
+    with pytest.raises(ValueError):
+        build_function_ratio_plan(context)

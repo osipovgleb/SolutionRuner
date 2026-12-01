@@ -23,6 +23,19 @@ _SAMPLE = re.compile(
 _PHONE = re.compile(
     r"С помощью выборочного исследования изучают цены на смартфон определенной модели\. По данным из шести независимых салонов связи и интернет-магазинов получена следующая выборка значений: (?P<values>.+) рублей\. Сделайте по этой выборке несмещенную оценку дисперсии цен на эту модель смартфона\."
 )
+_PRICE_ITEMS = {
+    "стиральные машины": "стиральной машины",
+    "наушники": "наушников",
+    "умную колонку": "колонки",
+    "карты памяти": "карты",
+    "бинокли": "бинокля",
+}
+_PRICE_COUNTS = {"пяти": 5, "шести": 6, "одиннадцати": 11}
+_PRICES = re.compile(
+    r"С помощью выборочного исследования изучают цены на (?P<item>стиральные машины|наушники|умную колонку|карты памяти|бинокли) определенной модели\. "
+    r"По данным из (?P<size>пяти|шести|одиннадцати) независимых магазинов(?: бытовой техники)? получена следующая выборка: (?P<values>.+) рублей\. "
+    r"По этой выборке сделайте несмещенную оценку дисперсии цен на эту модель (?P<model>стиральной машины|наушников|колонки|карты|бинокля)\."
+)
 _CHEB = re.compile(
     rf"Про случайную величину X известно, что E(?:\(X\)| ?X)=(?P<e>{SIGNED}) и D(?:\(X\)| ?X)=(?P<d>{NUMBER})\. Найдите (?P<lower>нижнюю )?оценку вероятности события «(?P<event>.+)», которую дает неравенство Чебышева\."
 )
@@ -92,10 +105,14 @@ def solve(text, tables):
         raise UnsupportedCondition(
             "the sample/bound condition must not contain an unparsed table"
         )
-    match = _SAMPLE.fullmatch(text) or _PHONE.fullmatch(text)
+    match = _SAMPLE.fullmatch(text) or _PHONE.fullmatch(text) or _PRICES.fullmatch(text)
     if match:
         values = [number(x) for x in re.split(", | и ", match["values"])]
         expected = count(match["n"]) if "n" in match.re.groupindex else 6
+        if "item" in match.re.groupindex:
+            if _PRICE_ITEMS[match["item"]] != match["model"]:
+                raise UnsupportedCondition("the sample and requested product must agree")
+            expected = _PRICE_COUNTS[match["size"]]
         if len(values) != expected:
             raise UnsupportedCondition("the observation count disagrees with the list")
         return sample_variance(values)
