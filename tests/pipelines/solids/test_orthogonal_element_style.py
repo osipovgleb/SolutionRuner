@@ -1,0 +1,76 @@
+"""Check the shared grid renderer against the exact reviewed catalog assets."""
+
+import json
+from importlib.resources import files
+from itertools import combinations
+
+import pytest
+from lxml import etree
+
+from solution_runner.pipelines.solids.orthogonal_element_figures import (
+    STYLED,
+    original_source,
+)
+from solution_runner.pipelines.solids.orthogonal_element_label_layout import (
+    intersects_edge,
+    label_box,
+    overlap,
+)
+from solution_runner.pipelines.solids.orthogonal_element_sources import source_bytes
+from solution_runner.pipelines.solids.orthogonal_element_style import HELPER, SVG, build
+
+LAYOUTS = json.loads(
+    files("solution_runner.pipelines.solids")
+    .joinpath("assets/orthogonal_element_style_layouts.json")
+    .read_text()
+)
+
+
+def test_shared_condition_diagram_keeps_both_reviewed_constructions():
+    first, second = (LAYOUTS["layouts"][task]["problem"] for task in ("275599", "275661"))
+    condition = STYLED[first[0]]["condition"]
+    assert STYLED[second[0]]["condition"] == condition
+    for source, mode, requested in (first, second):
+        assert original_source(condition, mode, requested) == source
+
+
+@pytest.mark.parametrize("task", LAYOUTS["layouts"])
+def test_common_style_keeps_frame_and_matches_published_assets(task):
+    layout = LAYOUTS["layouts"][task]
+    condition, solution = build(layout, LAYOUTS["frames"])
+    archived = STYLED[layout["problem"][0]]
+    assert condition.encode() == source_bytes(archived["condition"])
+    assert solution.encode() == source_bytes(archived["solution"])
+    line = f"{{{SVG}}}line"
+    base = etree.fromstring(condition.encode()).findall(line)
+    proof = etree.fromstring(solution.encode()).findall(line)
+    coordinates = ("x1", "y1", "x2", "y2")
+    assert [tuple(edge.get(k) for k in coordinates) for edge in base] == [
+        tuple(edge.get(k) for k in coordinates) for edge in proof[: len(base)]
+    ]
+    assert any(edge.get("stroke") == HELPER for edge in proof)
+    assert all(edge.get("stroke") == HELPER for edge in proof[len(base) :])
+    edges = [
+        frozenset((edge.get("x" + i), edge.get("y" + i)) for i in ("1", "2"))
+        for edge in proof
+    ]
+    assert len(edges) == len(set(edges))
+    assert len({edge.get("stroke-width") for edge in proof}) == 1
+
+    root = etree.fromstring(solution.encode())
+    boxes = []
+    for label in root.findall(f"{{{SVG}}}text"):
+        text = label.text
+        vertex = label.get("font-style") == "italic"
+        if len(label):
+            text += "_" + label[0].text
+        position = tuple(float(label.get(axis)) for axis in ("x", "y"))
+        boxes.append(
+            label_box(text, position, float(label.get("font-size")), vertex=vertex)
+        )
+    assert not any(overlap(a, b) for a, b in combinations(boxes, 2))
+    for edge in proof:
+        start, end = [
+            tuple(float(edge.get(axis + str(i))) for axis in ("x", "y")) for i in (1, 2)
+        ]
+        assert not any(intersects_edge(box, start, end) for box in boxes)

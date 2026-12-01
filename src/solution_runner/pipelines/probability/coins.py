@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from html import escape
 from itertools import product
@@ -27,11 +27,23 @@ from .common import (
 _TOSSES = {"однажды": 1, "дважды": 2, "трижды": 3, "четырежды": 4}
 _COMPARISONS = {"exact": eq, "at-least": ge, "at-most": le, "majority": gt}
 _COIN = re.compile(
-    r"В случайном эксперименте симметричную монету бросают (?P<n>однажды|дважды|трижды|четырежды|\d+ раз(?:а)?)\. Найдите вероятность того, что (?P<event>.+)\."
+    rf"В случайном эксперименте симметричную монету бросают (?P<n>однажды|дважды|трижды|четырежды|{COUNT} раз(?:а)?)\. Найдите вероятность того, что (?P<event>.+)\."
 )
 _FOOTBALL = re.compile(
-    rf"Перед началом футбольного матча судья бросает монетку, чтобы определить, какая из команд начнет игру с мячом\. Команда «(?P<team>[^«»]+)» играет (?P<n>{COUNT}) матч(?:а|ей)? с разными командами\. Найдите вероятность того, что в этих (?:(?:играх «(?P=team)» выиграет жребий)|(?:матчах команда «(?P=team)» начнет игру с мячом)) (?P<event>.+)\."
+    rf"Перед началом футбольного матча судья бросает монетку, чтобы определить, какая из команд начнет игру с мячом\. Команда «(?P<team>[^«»]+)» играет (?P<n>{COUNT}) матч(?:а|ей)? с разными командами\. "
+    r"Найдите вероятность того, что в этих (?:играх|матчах) (?:команда )?«(?P=team)» "
+    r"(?:(?P<action>выиграет жребий|проиграет жребий|начнет игру с мячом) (?P<event>.+)|(?P<minimum>как минимум один раз начнет игру первой)|ни разу не начнет игру с мячом)\."
 )
+_VOLLEY = re.compile(
+    r"Перед началом волейбольного матча капитаны команд тянут (?:честный )?жребий, чтобы определить, какая из команд начнет игру с мячом\. "
+    r"Команда «(?P<team>[^«»]+)» по очереди играет с командами «(?P<a>[^«»]+)», «(?P<b>[^«»]+)» и «(?P<c>[^«»]+)»\. "
+    r"Найдите вероятность того, что «(?P=team)» будет начинать (?:с мячом )?только (?P<games>вторую и последнюю игры|вторую игру|последнюю игру)\."
+)
+_VOLLEY_SEQUENCES = {
+    "вторую и последнюю игры": (0, 1, 1),
+    "вторую игру": (0, 1, 0),
+    "последнюю игру": (0, 0, 1),
+}
 
 
 @dataclass(frozen=True)
@@ -87,7 +99,7 @@ def _event(event: str, n: int, team: str, places: int | None) -> CoinCase:
             n, "exact", count(match["k"]), int(match["side"] == "орел"), places=places
         )
     if match := re.fullmatch(
-        rf"(?P<side>орел|решка) выпадет (?:оба раза|все (?P<k>{COUNT}) раза)", event
+        rf"(?P<side>орел|решка) выпадет (?:оба раза|все (?P<k>{COUNT}) раз(?:а)?)", event
     ):
         if n == 2 if match["k"] is None else count(match["k"]) == n:
             return CoinCase(n, "exact", n, int(match["side"] == "орел"), places=places)
@@ -110,12 +122,10 @@ def _event(event: str, n: int, team: str, places: int | None) -> CoinCase:
         return CoinCase(n, "majority", 0, int(match["side"] == "орел"), places=places)
     if team and (
         match := re.fullmatch(
-            rf"(?P<kind>ровно|не более|не менее) (?P<k>{COUNT}) раз(?:а)?", event
+            rf"(?:(?P<kind>ровно|не более|не менее) )?(?P<k>{COUNT}) раз(?:а)?", event
         )
     ):
-        kind = {"ровно": "exact", "не более": "at-most", "не менее": "at-least"}[
-            match["kind"]
-        ]
+        kind = {"не более": "at-most", "не менее": "at-least"}.get(match["kind"], "exact")
         return CoinCase(n, kind, count(match["k"]), team=team, places=places)
     raise UnsupportedCondition("unsupported complete coin event")
 
@@ -123,10 +133,24 @@ def _event(event: str, n: int, team: str, places: int | None) -> CoinCase:
 def parse(text: str) -> CoinCase:
     text, places = rounding(normalize(text))
     if match := _COIN.fullmatch(text):
-        n = _TOSSES[match["n"]] if match["n"] in _TOSSES else int(match["n"].split()[0])
+        quantity = match["n"]
+        n = _TOSSES[quantity] if quantity in _TOSSES else count(quantity.rsplit(" ", 1)[0])
         return _event(match["event"], n, "", places)
     if match := _FOOTBALL.fullmatch(text):
-        return _event(match["event"], count(match["n"]), match["team"], places)
+        n, team = count(match["n"]), match["team"]
+        if event := match["event"]:
+            case = _event(event, n, team, places)
+            return replace(case, side=0) if match["action"] == "проиграет жребий" else case
+        if match["minimum"]:
+            return CoinCase(n, "at-least", 1, team=team, places=places)
+        return CoinCase(n, "exact", 0, team=team, places=places)
+    if match := _VOLLEY.fullmatch(text):
+        if len({match[k] for k in ("team", "a", "b", "c")}) != 4:
+            raise UnsupportedCondition("the teams in the three-match order must differ")
+        return CoinCase(
+            3, "sequence", 0, sequence=_VOLLEY_SEQUENCES[match["games"]],
+            team=match["team"], places=places,
+        )
     raise UnsupportedCondition("unsupported fair-coin experiment")
 
 

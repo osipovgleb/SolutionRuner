@@ -2,6 +2,11 @@
 
 from . import source_assets
 
+CONDITION_VARIANTS = {
+    "0bf55928-ff1e-4f61-87c4-8a3a67f6d35e",
+    "1193cdd0-3c84-405f-b609-da21ffede8df",
+}
+
 PARENTS = {
     "solid-box-angle-from-face-diagonal": (
         "50bc8b3b-c24f-48f2-bb1c-1a41f4f46e63",
@@ -11,10 +16,21 @@ PARENTS = {
     "solid-box-angle-from-base-diagonal": (
         "c6f82a07-d4e0-4232-a4ad-5fcb3ba5590b",
         (),
-        "6c013fe0c9d157a3938b301d178827da290234023ec48e32062a307828f3fe87",
+        (
+            "6c013fe0c9d157a3938b301d178827da290234023ec48e32062a307828f3fe87",
+            "a333f2a8f8683480dfc45185f7896c6cf2956cefce8fbd8e671f61b7c0f40331",
+        ),
     ),
 }
 SOURCES = {
+    "1193cdd0-3c84-405f-b609-da21ffede8df": (
+        "1193cdd0-3c84-405f-b609-da21ffede8df",
+        "346a5425a21fc94794e58817067e1e7fea258887f112a3bd0bcae7642e3a8f23",
+    ),
+    "0bf55928-ff1e-4f61-87c4-8a3a67f6d35e": (
+        "0bf55928-ff1e-4f61-87c4-8a3a67f6d35e",
+        "7aff90e99eab835ab12e41c50819c9687af691fba42cd7f372c789c4a1fdc29c",
+    ),
     "50bc8b3b-c24f-48f2-bb1c-1a41f4f46e63": (
         "50bc8b3b-c24f-48f2-bb1c-1a41f4f46e63",
         "c0a0887c48e06f6731afe7901092a8a09440d4be73d6bebee59647c922b781dc",
@@ -57,6 +73,18 @@ SOURCES = {
     ),
 }
 FIGURES = {
+    "1193cdd0-3c84-405f-b609-da21ffede8df": {
+        "dimensions": ("25", "16", "9"),
+        "helpers": (("A", "D_1"), ("B", "D_1")),
+        "angle": None,
+        "role": "condition",
+    },
+    "0bf55928-ff1e-4f61-87c4-8a3a67f6d35e": {
+        "dimensions": ("169", "25", "144"),
+        "helpers": (("A_1", "D"), ("B_1", "D")),
+        "angle": None,
+        "role": "condition",
+    },
     "50bc8b3b-c24f-48f2-bb1c-1a41f4f46e63": {
         "dimensions": None,
         "helpers": (),
@@ -128,6 +156,8 @@ MEMBERS = {
         "99e19cfb-6c2e-4878-bca3-73187eb1cfc0",
     ),
     "solid-box-angle-from-base-diagonal": (
+        "1193cdd0-3c84-405f-b609-da21ffede8df",
+        "0bf55928-ff1e-4f61-87c4-8a3a67f6d35e",
         "c6f82a07-d4e0-4232-a4ad-5fcb3ba5590b",
         "79867b1e-a6e6-4f80-a6e4-6c96d8b990c2",
         "da473b9b-129b-4a1c-9208-2ff6f71c1ecd",

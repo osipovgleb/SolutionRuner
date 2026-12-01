@@ -20,6 +20,7 @@ RENDERERS = {
     "cube_around_sphere_volume": cube.cube_around,
     "cube_around_sphere_surface": cube.cube_around,
     "cube_insphere_radius": cube.insphere_radius,
+    "cube_insphere_radius_from_area": cube.insphere_radius,
     "cube_insphere_volume": cube.sphere_volume,
     "cube_circumsphere_volume": cube.sphere_volume,
     "cube_in_sphere_volume": cube.cube_in_sphere,

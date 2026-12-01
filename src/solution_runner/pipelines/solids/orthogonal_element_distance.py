@@ -1,5 +1,6 @@
 """Preserve face, two-stage and projected Pythagorean distance methods."""
 
+from ..core.errors import ContentPlanError
 from ..probability.common import line
 from ..quadrilaterals.parallelogram.rectangle_proofs import value
 from .orthogonal_element_geometry import squared
@@ -18,6 +19,12 @@ def construction(m):
             + " на плоскость основания. "
         )
     parallel = next(n for n in m.names if m.points[n][1:] == k[1:])
+    for bottom, top in (("A", "A_2"), ("D", "D_2")):
+        first, last = m.points[bottom], m.points[top]
+        if first[:2] == last[:2] == k[:2] and first[2] < k[2] < last[2]:
+            break
+    else:
+        raise ContentPlanError("the horizontal projection needs a reviewed vertical edge")
     return (
         "Через вершину "
         + name(parallel)
@@ -26,7 +33,7 @@ def construction(m):
         + ", параллельный ребру "
         + name("AB")
         + ", до пересечения с ребром "
-        + name("AA_2")
+        + name(bottom + top)
         + " в точке K. "
     )
 

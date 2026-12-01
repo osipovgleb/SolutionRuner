@@ -20,6 +20,7 @@ from .common import (
 from .country_counts import parse as country_counts
 from .inventory_counts import parse as inventory_counts
 from .named_counts import parse as named_counts
+from .number_suffix_counts import parse as number_suffix_counts
 from .quality_counts import parse as quality_counts
 from .schedule_counts import parse as schedule_counts
 from .selection_counts import parse as selection_counts
@@ -142,6 +143,7 @@ def solve(text):
         selection_counts,
         inventory_counts,
         named_counts,
+        number_suffix_counts,
         service_counts,
         country_counts,
         schedule_counts,

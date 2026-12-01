@@ -11,6 +11,7 @@ from .regular_prism_geometry import cosine, degrees
 
 VERTEX = r"[A-G](?:_[123])?"
 POINT = rf"(?:{VERTEX}|K)"
+STEP_MEASUREMENTS = {"width", "depth", "height", "rise", "upper_width"}
 
 
 def rectangle(x0, x1, y0, y1, z, names):
@@ -101,22 +102,24 @@ def elbow(g):
     return elbow_points(g)
 
 
-def symbolic_points(kind, given):
-    frame(kind, given)
-    symbols = {k: sp.Symbol(k, positive=True) for k in given}
-    return {"step": step_points, "ridge": ridge_points, "elbow": elbow_points}[kind](
-        symbols
-    )
+def symbolic_points(kind, given, *, unmarked_step=False):
+    actual = frame(kind, given, unmarked_step=unmarked_step)
+    names = STEP_MEASUREMENTS if kind == "step" else given
+    symbols = {k: sp.Symbol(k, positive=True) for k in names}
+    vertices = {"step": step_points, "ridge": ridge_points, "elbow": elbow_points}[
+        kind
+    ](symbols)
+    return {name: point for name, point in vertices.items() if name in actual}
 
 
-def frame(kind, given):
+def frame(kind, given, *, unmarked_step=False):
     factories = {"step": step, "ridge": ridge, "elbow": elbow}
     if kind not in factories or not isinstance(given, dict):
         raise ContentPlanError(
             "an explicitly reviewed named orthogonal figure is required"
         )
     allowed = {
-        "step": {"width", "depth", "height", "rise", "upper_width"},
+        "step": STEP_MEASUREMENTS,
         "ridge": {
             "width",
             "depth",
@@ -128,6 +131,8 @@ def frame(kind, given):
         "elbow": {"width", "height", "upper_width", "upper_depth", "depth"},
     }[kind]
     required = allowed - ({"depth"} if kind == "elbow" else set())
+    if kind == "step" and unmarked_step:
+        required = {"width", "depth", "height"}
     if not required <= set(given) <= allowed:
         raise ContentPlanError(
             "the named figure dimensions are incomplete or unreviewed"
@@ -139,7 +144,18 @@ def frame(kind, given):
         raise ContentPlanError(
             "reviewed positive rational diagram lengths are required"
         )
-    return factories[kind]({k: sp.Rational(v) for k, v in given.items()})
+    lengths = {k: sp.Rational(v) for k, v in given.items()}
+    if kind == "step" and lengths.keys() != allowed:
+        for mark, whole in (("upper_width", "width"), ("rise", "height")):
+            if mark in lengths and lengths[mark] >= lengths[whole]:
+                raise ContentPlanError("the given step dimensions cannot form the solid")
+        unknown = {k: sp.Symbol(k) for k in allowed - lengths.keys()}
+        return {
+            name: point
+            for name, point in step_points({**lengths, **unknown}).items()
+            if not point.free_symbols
+        }
+    return factories[kind](lengths)
 
 
 def requested(points, raw, count):

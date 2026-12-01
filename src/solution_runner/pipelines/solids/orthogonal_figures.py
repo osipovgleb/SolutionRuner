@@ -22,7 +22,8 @@ def selection(context, rule):
     model, kind = read(
         condition["html"], images[0]["data-asset-id"], quantity=DATA["quantities"][rule]
     )
-    if RULES.get(rule) != kind:
+    accepted = {RULES[rule], *DATA.get("alternate_topologies", {}).get(rule, ())}
+    if kind not in accepted:
         raise ContentPlanError(
             "the diagram differs from the parent's reviewed solid topology"
         )

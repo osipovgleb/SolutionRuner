@@ -58,6 +58,7 @@ class SideAltitudeTriangle:
     requested: str
     given_angle: str
     given_height: tuple[sp.Expr, str] | None = None
+    given_projection: tuple[sp.Expr, str] | None = None
 
     @property
     def height_segment(self):
@@ -104,6 +105,15 @@ class SideAltitudeTriangle:
         }[self.requested_kind]
 
     def require_rule(self, rule):
+        if self.given_projection:
+            if (
+                rule != "isosceles-triangle-27331-cosine-from-altitude-and-base"
+                or self.requested_kind != "sin"
+            ):
+                raise ContentPlanError(
+                    "the projection variant differs from the registered rule"
+                )
+            return self
         function = None if self.given_kind == "base_height" else self.triangle.function
         if RULES.get(rule) != (self.given_kind, function, self.requested_kind):
             raise ContentPlanError(
@@ -157,10 +167,12 @@ def _facts(rest, side):
             height = match[1]
             rest = rest[match.end() :]
             if assigned_height:
+                if height in lengths:
+                    raise ContentPlanError("duplicate side-altitude length givens")
                 raw, rest = _value(rest)
                 lengths[height] = (_parse_positive_value(raw), raw)
             continue
-        assignment = re.match(r"(" + _SEGMENT + r")\s*=\s*", rest)
+        assignment = re.match(r"(" + _SEGMENT + r"|[ABC]H)\s*=\s*", rest)
         function = re.match(
             r"\\(sin|cos|tg)\s*(?:\\angle\s*)?([ABC]{1,3})\s*=\s*", rest
         )
@@ -203,7 +215,7 @@ def _angle(angle, vertices):
     raise ContentPlanError("the trigonometric angle must be one of the two base angles")
 
 
-def _triangle(lengths, trig, base, sides, height, angle):
+def _triangle(lengths, trig, base, sides, height, angle, given_projection):
     if trig:
         if len(lengths) != 1:
             raise ContentPlanError(
@@ -223,11 +235,16 @@ def _triangle(lengths, trig, base, sides, height, angle):
             kind,
             None,
         )
-    if set(lengths) != {base, height}:
+    if given_projection is None and set(lengths) != {base, height}:
         raise ContentPlanError(
             "the inverse question needs exactly the base and side-altitude lengths"
         )
-    (b, raw_b), (h, raw_h) = lengths[base], lengths[height]
+    h, raw_h = lengths[height]
+    if given_projection is None:
+        b, raw_b = lengths[base]
+    else:
+        b = sp.sqrt(h**2 + given_projection[0] ** 2)
+        raw_b = sp.latex(b)
     ratio = sp.simplify(h / b)
     if (1 - ratio).is_positive is not True:
         raise ContentPlanError("the side altitude must be shorter than the base")
@@ -279,15 +296,30 @@ def read_question(html, source):
             _angle(target, base_vertices)
         base = "".join(sorted(base_vertices))
         sides = {"".join(sorted((v, apex))) for v in base_vertices}
+        projection = other + "H"
+        given_projection = (
+            lengths[projection]
+            if not trig and set(lengths) == {height, projection}
+            else None
+        )
         triangle, given_kind, given_height = _triangle(
-            lengths, trig, base, sides, height, angle
+            lengths, trig, base, sides, height, angle, given_projection
         )
         if (given_kind == "base_height") != (kind in {"sin", "cos"}):
             raise ContentPlanError(
                 "the request must determine a new side-altitude quantity"
             )
         return SideAltitudeTriangle(
-            triangle, vertex, other, apex, given_kind, kind, target, angle, given_height
+            triangle,
+            vertex,
+            other,
+            apex,
+            given_kind,
+            kind,
+            target,
+            angle,
+            given_height,
+            given_projection,
         )
     except AltitudeSolveError as exc:
         raise ContentPlanError(str(exc)) from exc

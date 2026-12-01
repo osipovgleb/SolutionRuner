@@ -29,11 +29,23 @@ def cube_around(m):
 
 def insphere_radius(m):
     a = m.q["a"]
+    given = value(m.given[0])
+    if m.kind == "cube_insphere_radius_from_area":
+        edge = (
+            "<p>Поверхность куба состоит из шести равных квадратов. Найдём ребро куба:</p>"
+            + line("S=6a^2")
+            + line("S=" + given)
+            + line(r"a=\sqrt{\frac{" + given + "}{6}}=" + value(a))
+        )
+    else:
+        edge = (
+            "<p>Найдём ребро куба по его объёму:</p>"
+            + line("V=a^3")
+            + line("V=" + given)
+            + line(r"a=\sqrt[3]{" + given + "}=" + value(a))
+        )
     return (
-        "<p>Найдём ребро куба по его объёму:</p>"
-        + line("V=a^3")
-        + line("V=" + value(m.given[0]))
-        + line(r"a=\sqrt[3]{" + value(m.given[0]) + "}=" + value(a))
+        edge
         + "<p>Радиус вписанной сферы равен половине ребра куба:</p>"
         + line(r"r=\frac{a}{2}")
         + line(r"r=\frac{" + value(a) + "}{2}=" + value(m.answer))

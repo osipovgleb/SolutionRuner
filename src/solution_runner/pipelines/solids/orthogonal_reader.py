@@ -13,12 +13,11 @@ def read(html, source, *, quantity="volume"):
         raise ContentPlanError("an explicit reviewed solid quantity is required")
     target = "объем" if quantity == "volume" else "площадь поверхности"
     raw = text(html, source)
-    if (
-        re.fullmatch(
-            rf"Найдите {target} многогранника, изображенного на рисунке \(все двугранные углы (?:многогранника )?прямые\)\.",
-            raw,
-        )
-        is None
+    angles = r"двугранные углы (?:многогранника )?прямые"
+    if not re.fullmatch(
+        rf"Найдите {target} многогранника, изображенного на рисунке"
+        rf"(?: \(все {angles}\)|\. Все {angles})\.",
+        raw,
     ):
         raise ContentPlanError(
             "one complete reviewed orthogonal quantity question is required"

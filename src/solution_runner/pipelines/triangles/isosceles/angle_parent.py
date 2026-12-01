@@ -38,9 +38,9 @@ def prepare(
     generated_solution_assets=(),
     content_rule_key,
 ):
-    review_parent(parent_solution_html, content_rule_key)
+    rewritten_asset = review_parent(parent_solution_html, content_rule_key)
     if (
-        parent_condition_asset_id != _PARENTS[content_rule_key]
+        parent_condition_asset_id != (rewritten_asset or _PARENTS[content_rule_key])
         or parent_solution_assets
     ):
         raise ContentPlanError(

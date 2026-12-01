@@ -30,6 +30,8 @@ def _assets(context, model):
         raise ContentPlanError(
             "unreviewed or duplicate side-altitude assets are present"
         )
+    if not assets and model.given_kind == "base_height":
+        return {}, by_key
     primary = [a for k, a in by_key.items() if k != "image_2"]
     if len(primary) != 1:
         raise ContentPlanError("one primary side-altitude asset is required")
@@ -61,7 +63,7 @@ def _assets(context, model):
 def selection(context):
     model = read_context(context)
     asset, by_key = _assets(context, model)
-    mode, source = choose(model, seed(asset))
+    mode, source = choose(model, seed(asset) if asset else None)
     if "image_2" in by_key and (mode != "native" or source != asset["asset_id"]):
         attached = by_key["image_2"]["asset_id"]
         candidate_mode, candidate_source = choose(model, attached)
@@ -150,10 +152,20 @@ def condition_changes(
             soup.find("p").insert(0, image)
         else:
             soup.insert(0, image)
+        target = "asset:" + key
+        # The server replays from Parsed, where a previously added asset is absent.
+        stored_items = (context.get("transformations") or {}).get("items", [])
+        previously_added = any(
+            item.get("transformation_target_id") == target
+            and item.get("operation") == "add"
+            for item in stored_items
+        )
         changes.append(
             {
-                "transformation_target_id": "asset:" + key,
-                "operation": "rewrite" if key == old_key else "add",
+                "transformation_target_id": target,
+                "operation": "rewrite"
+                if key == old_key and not previously_added
+                else "add",
                 "value": {
                     "asset_key": key,
                     "asset_id": identifier,

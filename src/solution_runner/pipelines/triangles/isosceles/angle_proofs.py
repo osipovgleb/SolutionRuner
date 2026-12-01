@@ -20,11 +20,30 @@ _PARENTS = {
 }
 
 
+_REWRITTEN_PARENTS = {
+    "isosceles-triangle-27745-base-angle-from-vertex-angle": (
+        "c6f4bdfa54fa5183d3ce1268c94f61d95dba24e4680faba848b7b89a2f9fed5e",
+        "53d60821-5303-4fb4-a220-23a0833effe4",
+    ),
+    "isosceles-triangle-27744-vertex-angle-from-base-angle": (
+        "ed090c11562cde09b604c35ffead5f22c920a2d3df0ef8b23e5f8a9db97236d1",
+        "53d60821-5303-4fb4-a220-23a0833effe4",
+    ),
+    "isosceles-triangle-27750-smaller-angle-from-larger-angle": (
+        "7443f191366b4242b90a5621e97bdc6391071d14306995ef2f187d4d62bf1c4f",
+        "53d60821-5303-4fb4-a220-23a0833effe4",
+    ),
+}
+
+
 def review_parent(html, rule):
-    if not isinstance(html, str) or hashlib.sha256(
-        html.encode()
-    ).hexdigest() != _PARENTS.get(rule):
-        raise ContentPlanError("the full parent angle method must be reviewed")
+    digest = hashlib.sha256(html.encode()).hexdigest() if isinstance(html, str) else None
+    if digest and digest == _PARENTS.get(rule):
+        return None
+    rewritten = _REWRITTEN_PARENTS.get(rule)
+    if rewritten and digest == rewritten[0]:
+        return rewritten[1]
+    raise ContentPlanError("the full parent angle method must be reviewed")
 
 
 def degree(value):

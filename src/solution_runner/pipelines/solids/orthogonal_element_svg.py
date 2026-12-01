@@ -1,19 +1,21 @@
 """Keep exact numerical source art and add only reviewed parent helper constructions."""
 
-import base64
 import hashlib
 import json
+from collections import defaultdict
+from functools import lru_cache
 from importlib.resources import files
-from itertools import combinations
+from io import BytesIO
+from itertools import combinations, groupby, islice
 
 from lxml import etree
+from PIL import Image
 
 from ..core.errors import ContentPlanError
 from .orthogonal_element_sources import DATA as SOURCE_DATA
 from .orthogonal_element_sources import source_bytes
 
 SVG = "http://www.w3.org/2000/svg"
-XLINK = "http://www.w3.org/1999/xlink"
 DATA = json.loads(
     files(__package__).joinpath("assets/orthogonal_element_diagrams.json").read_text()
 )
@@ -64,6 +66,23 @@ def line(root, a, b, width, dashed):
     etree.SubElement(root, "{" + SVG + "}line", attributes)
 
 
+@lru_cache(maxsize=16)
+def pixel_paths(raw, width, height):
+    with Image.open(BytesIO(raw)) as source:
+        if source.size != (width, height):
+            raise ContentPlanError("the reviewed PNG canvas dimensions changed")
+        pixels = iter(source.convert("RGBA").getdata())
+        colors = defaultdict(list)
+        for y in range(height):
+            x = 0
+            for color, run in groupby(islice(pixels, width)):
+                span = sum(1 for _ in run)
+                if color[3]:
+                    colors[color].append(f"M{x} {y}h{span}v1h-{span}z")
+                x += span
+    return tuple((color, "".join(paths)) for color, paths in sorted(colors.items()))
+
+
 def canvas(review, raw):
     if review["format"] == "svg":
         root = etree.fromstring(
@@ -82,21 +101,18 @@ def canvas(review, raw):
     w, h = review["canvas"]
     root = etree.Element(
         "{" + SVG + "}svg",
-        nsmap={None: SVG, "xlink": XLINK},
+        nsmap={None: SVG},
         width=str(w),
         height=str(h),
         viewBox=f"0 0 {w} {h}",
     )
-    etree.SubElement(
-        root,
-        "{" + SVG + "}image",
-        {
-            "width": str(w),
-            "height": str(h),
-            "{" + XLINK + "}href": "data:image/png;base64,"
-            + base64.b64encode(raw).decode("ascii"),
-        },
-    )
+    # Catalog SVGs cannot contain embedded images. Preserve the source pixels as paths.
+    pixels = etree.SubElement(root, "{" + SVG + "}g", {"shape-rendering": "crispEdges"})
+    for (red, green, blue, alpha), path in pixel_paths(raw, w, h):
+        attributes = {"fill": f"#{red:02x}{green:02x}{blue:02x}", "d": path}
+        if alpha != 255:
+            attributes["fill-opacity"] = f"{alpha / 255:.6f}"
+        etree.SubElement(pixels, "{" + SVG + "}path", attributes)
     return root
 
 

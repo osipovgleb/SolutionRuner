@@ -1,18 +1,19 @@
 """Verify lossless bitmap reuse, complete numerical SVG preservation and helper geometry."""
 
-import base64
+import re
 from copy import deepcopy
+from io import BytesIO
 
 import pytest
 from lxml import etree
 from orthogonal_element_cases import BOUND, model
+from PIL import Image
 
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.solids.orthogonal_element_sources import source_bytes
 from solution_runner.pipelines.solids.orthogonal_element_svg import (
     DATA,
     SVG,
-    XLINK,
     anchors,
     intersection,
     render,
@@ -32,17 +33,18 @@ def test_helper_diagram_preserves_exact_source_art(case):
     root = etree.fromstring(svg.encode())
     assert render(case["source"], model(case)) == svg
     if review["format"] == "png":
-        images = root.findall("{" + SVG + "}image")
-        assert len(images) == 1
-        assert (
-            base64.b64decode(
-                images[0]
-                .get("{" + XLINK + "}href")
-                .removeprefix("data:image/png;base64,")
-            )
-            == raw
-        )
-        assert root.get("viewBox") == "0 0 " + " ".join(map(str, review["canvas"]))
+        assert not root.findall("{" + SVG + "}image")
+        original = Image.open(BytesIO(raw)).convert("RGBA")
+        restored = Image.new("RGBA", original.size)
+        for path in root[0]:
+            fill = path.get("fill")
+            rgb = tuple(int(fill[i : i + 2], 16) for i in (1, 3, 5))
+            pixel = (*rgb, round(float(path.get("fill-opacity", "1")) * 255))
+            for x, y, width in re.findall(r"M(\d+) (\d+)h(\d+)v1h-\d+z", path.get("d")):
+                left, top, span = map(int, (x, y, width))
+                restored.paste(pixel, (left, top, left + span, top + 1))
+        assert restored.tobytes() == original.tobytes()
+        assert root.get("viewBox") == "0 0 " + " ".join(map(str, original.size))
     else:
         original = etree.fromstring(raw)
         root.remove(root[-1])

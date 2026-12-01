@@ -13,7 +13,7 @@ from ..triangles.isosceles.side_altitude_figures import _identity
 from .box_coordinates import VERTEX
 from .box_vertex_angle_model import read_question, segments
 from .distance_figures import _condition_change
-from .vertex_angle_sources import FIGURES, MEMBERS, source_bytes
+from .vertex_angle_sources import CONDITION_VARIANTS, FIGURES, MEMBERS, source_bytes
 from .vertex_angle_svg import figure_svg
 
 CONDITION = "box_vertex_angle_condition"
@@ -89,8 +89,11 @@ def selection(context, *, with_solution):
             + [
                 s
                 for s in MEMBERS[rule]
-                if FIGURES[base]["dimensions"] is None
-                or FIGURES[s]["dimensions"] is not None
+                if s not in CONDITION_VARIANTS
+                and (
+                    FIGURES[base]["dimensions"] is None
+                    or FIGURES[s]["dimensions"] is not None
+                )
             ]
         )
         source = next((s for s in candidates if compatible(m, s, role)), None)

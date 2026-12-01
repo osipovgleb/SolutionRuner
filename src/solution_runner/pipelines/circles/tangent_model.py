@@ -77,6 +77,12 @@ PATTERNS = (
     ),
 )
 
+FAR_ARC_SOURCE = "9d345fef-61ad-4320-ae6c-980925039824"
+SHORT_FAR_ARC = (
+    rf"Угол ACO\s+равен\s+(.+?)\s*{DEGREE}\s*\.\s*Его сторона CA\s+касается окружности\s*\.\s*Найдите градусную величину дуги AD\s+окружности, заключенной внутри этого угла"
+    + END
+)
+
 
 @dataclass(frozen=True)
 class TangentQuantity:
@@ -138,7 +144,12 @@ def read_question(html, source=None):
                 "ACO",
             ),
         ).replace("ё", "е")
-        for mode, pattern in PATTERNS:
+        patterns = (
+            (*PATTERNS, ("far_arc", SHORT_FAR_ARC))
+            if source == FAR_ARC_SOURCE
+            else PATTERNS
+        )
+        for mode, pattern in patterns:
             match = re.fullmatch(pattern, text)
             if match:
                 return _model(

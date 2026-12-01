@@ -1,5 +1,7 @@
 """Retain exact native roles and prepare only reviewed missing solution diagrams."""
 
+from collections import defaultdict
+
 from bs4 import BeautifulSoup
 
 from ..core.errors import ContentPlanError
@@ -7,13 +9,35 @@ from ..probability.solution_diagrams import spec
 from ..quadrilaterals.parallelogram.midpoint_figures import _attach
 from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
-from ..triangles.isosceles.side_altitude_figures import _identity
+from ..triangles.isosceles.side_altitude_figures import _identity, condition_changes
 from .orthogonal_element_input import read as question
 from .orthogonal_element_model import read
 from .orthogonal_element_sources import DATA, source_bytes
 from .orthogonal_element_svg import render
 
 KEY = "orthogonal_element_solution"
+STYLED = DATA.get("styled_figures", {})
+ORIGINS = defaultdict(set)
+for replacement, original in DATA.get("previous_styled_conditions", {}).items():
+    ORIGINS[replacement].add(original)
+for original, pair in STYLED.items():
+    ORIGINS[pair["condition"]].add(original)
+
+
+def original_source(current, mode, requested):
+    originals = ORIGINS.get(current)
+    if not originals:
+        return current
+    matched = [
+        source
+        for source in originals
+        if f"{source}:{mode}:{requested}" in DATA["proofs"]
+    ]
+    if len(matched) != 1:
+        raise ContentPlanError(
+            "the styled condition must identify one reviewed construction"
+        )
+    return matched[0]
 
 
 def selection(context, method=None):
@@ -32,10 +56,16 @@ def selection(context, method=None):
         raise ContentPlanError(
             "one original condition and one solution diagram are supported"
         )
-    source = assets["image_1"]["asset_id"]
-    mode, requested = question(condition["html"], source)
+    current = assets["image_1"]["asset_id"]
+    mode, requested = question(condition["html"], current)
+    source = original_source(current, mode, requested)
     review = DATA["proofs"].get(source + ":" + mode + ":" + requested)
     model = read(source, mode, requested, method or (review or {}).get("method"))
+    if source in STYLED and "image_2" not in assets:
+        styled = STYLED[source]
+        source_bytes(styled["condition"])
+        source_bytes(styled["solution"])
+        return model, assets, KEY, styled["solution"], None
     native = review["solution_source"]
     if native:
         source_bytes(native)
@@ -64,4 +94,29 @@ def prepare(context, method, generated):
     model, assets, key, source, diagram = selection(context, method)
     identifier, url = _identity(key, source, diagram, generated)
     picture, changes = _attach(assets.get(key), key, identifier, url, "solution")
+    current = assets["image_1"]
+    original = original_source(current["asset_id"], model.mode, model.requested)
+    styled = STYLED.get(original)
+    if styled and source == styled["solution"]:
+        condition = _section(context["normalized_content"], "condition")
+        replacement = styled["condition"]
+        changes.extend(
+            condition_changes(
+                context,
+                condition,
+                current,
+                "image_1",
+                replacement,
+                "/assets/" + replacement,
+                preserve_assets=(key,),
+            )
+        )
+        if any(
+            item.get("transformation_target_id") == "asset:" + key
+            and item.get("operation") == "add"
+            for item in (context.get("transformations") or {}).get("items", ())
+        ):
+            for change in changes:
+                if change["transformation_target_id"] == "asset:" + key:
+                    change["operation"] = "add"
     return model, picture, (key,), tuple(changes)

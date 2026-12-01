@@ -47,13 +47,14 @@ def source_bytes(source):
     return raw
 
 
-def _remapped(model, raw, names=None):
+def _remapped(model, raw, names=None, *, extra_glyphs=None):
     original = ET.fromstring(raw)
     groups = [g for g in original.findall(_tag("g")) if list(g.iter(_tag("path")))]
     names = names or ("ABC" if model.mode == "external" else "ABCD")
     if len(groups) != len(names):
         raise ContentPlanError("the reviewed simple-angle lettering changed")
     glyphs = dict(zip(names, groups))
+    available_glyphs = {**glyphs, **(extra_glyphs or {})}
     root = deepcopy(original)
     for group in [g for g in root.findall(_tag("g")) if list(g.iter(_tag("path")))]:
         root.remove(group)
@@ -61,8 +62,8 @@ def _remapped(model, raw, names=None):
     for role, target in glyphs.items():
         x, y, w, h = _bounds(target)
         desired = model.name(role)
-        gw, gh = _bounds(glyphs[desired])[2:]
-        _place(root, glyphs, desired, x + (w - gw) / 2, y + h - gh, boxes)
+        gw, gh = _bounds(available_glyphs[desired])[2:]
+        _place(root, available_glyphs, desired, x + (w - gw) / 2, y + h - gh, boxes)
     return canvas_svg(root, boxes)
 
 

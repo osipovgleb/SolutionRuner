@@ -10,8 +10,11 @@ from .cube_section_model import HEADER, VERTICES
 
 VERTEX = r"[ABCD](?:_1)?"
 SEGMENT = rf"(?:{VERTEX}){{2}}"
+SPACED_SEGMENT = rf"{VERTEX}\s*{VERTEX}"
+SPACED_HEADER = r"ABCD\s*A_1\s*B_1\s*C_1\s*D_1"
 IDENTIFIERS = (
     HEADER,
+    "ABCDA_1",
     "ABCD",
     "A_1B_1C_1D_1",
     *VERTICES,

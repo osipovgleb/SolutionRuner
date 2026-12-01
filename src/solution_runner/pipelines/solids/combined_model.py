@@ -58,6 +58,8 @@ def cube(kind, raw):
         raise ContentPlanError("this cube dimension must not contain pi")
     if kind == "cube_insphere_radius":
         a = x ** sp.Rational(1, 3)
+    elif kind == "cube_insphere_radius_from_area":
+        a = sp.sqrt(x / 6)
     elif kind in {"cube_around_sphere_volume", "cube_around_sphere_surface"}:
         a = 2 * x
     elif kind == "cube_in_sphere_volume":
@@ -72,6 +74,7 @@ def cube(kind, raw):
     )
     answers = {
         "cube_insphere_radius": r,
+        "cube_insphere_radius_from_area": r,
         "cube_around_sphere_volume": a**3,
         "cube_around_sphere_surface": 6 * a**2,
         "cube_in_sphere_volume": a**3,

@@ -11,7 +11,7 @@ from .box_condition_repairs import restore_html
 from .box_geometry_input import assignments, text
 
 DISTANCE = rf"Найдите\s+(квадрат расстояния|расстояние)\s+между вершинами\s+({coordinates.VERTEX})\s+и\s+({coordinates.VERTEX})\s+прямоугольного параллелепипеда,\s*для которого\s+(.+?)\s*\."
-SETUP = rf"[ВB] прямоугольном параллелепипеде\s+{coordinates.HEADER}\s+известно, что\s+(.+?)\s*\.\s*Найдите длину\s+(ребра|диагонали)\s+({coordinates.SEGMENT})\s*\."
+SETUP = rf"[ВB] прямоугольном параллелепипеде\s+{coordinates.SPACED_HEADER}\s+известно, что\s+(.+?)\s*\.\s*Найдите длину\s+(ребра|диагонали)\s+({coordinates.SPACED_SEGMENT})\s*\."
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,7 @@ def read_question(html, source=None):
                 "one complete named box-distance question is required"
             )
         raw, kind, requested = match.groups()
+        requested = "".join(requested.split())
         size = len(coordinates.axes(requested))
         if size != (1 if kind == "ребра" else 3):
             raise ContentPlanError(

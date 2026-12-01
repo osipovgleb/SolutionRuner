@@ -88,7 +88,7 @@ def _sine(m):
     )
 
 
-def _transfer(m, pictures):
+def _transfer(m, pictures, *, flat):
     location = (
         "Угол прямой, поэтому G совпадает с C."
         if m.projection == 0
@@ -104,8 +104,7 @@ def _transfer(m, pictures):
         if m.sine == 1
         else "Для рисунка выбрана конфигурация с острым углом A; длины обеих высот при тупом угле A остаются такими же."
     )
-    return solution_section(
-        "Решение",
+    body = (
         "<p>Пусть x — длина искомой высоты, a — основание с известной высотой h, b — второе основание. Площадь параллелограмма равна произведению основания на опущенную на него высоту. Вычислим площадь двумя способами:</p>"
         + line("a=" + value(m.a) + r",\quad h=" + value(h))
         + line("S=ah")
@@ -126,8 +125,9 @@ def _transfer(m, pictures):
         + "<p>"
         + location
         + " На уточнённой схеме нанесены длины сторон и обеих высот. Для вычисления площади положение оснований несущественно:</p>"
-        + pictures["detail"],
+        + pictures["detail"]
     )
+    return body if flat else solution_section("Решение", body)
 
 
 def _height(m):
@@ -148,7 +148,7 @@ def _height(m):
     )
 
 
-def render(m, pictures):
+def render(m, pictures, *, flat_transfer=False):
     if m.mode in {"rhombus_angle", "bisector_ratio", "bisector_double"}:
         return render_bisector(m, pictures)
     if isinstance(m, LinearQuantity):
@@ -156,7 +156,7 @@ def render(m, pictures):
     if m.mode == "sine":
         return _sine(m)
     if m.mode == "transfer":
-        return _transfer(m, pictures)
+        return _transfer(m, pictures, flat=flat_transfer)
     if m.mode == "height":
         return _height(m)
     return render_rhombus(m)

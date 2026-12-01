@@ -12,6 +12,8 @@ from sphere_formula_oracle import PiParser
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
+from solution_runner.pipelines.solids.combined_proofs import render
+from solution_runner.pipelines.solids.combined_reader import read as read_question
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
@@ -81,3 +83,26 @@ def test_circumsphere_radius_retained_in_cube_geometry():
     m = read(case)
     assert m.q["r"] == m.given[0]
     assert sp.simplify(m.q["a"] * sp.sqrt(3) - 2 * m.q["r"]) == 0
+
+
+@pytest.mark.parametrize(
+    "condition,answer,formula",
+    [
+        (
+            "Цилиндр и конус имеют общее основание и общую высоту. "
+            "Вычислите объём цилиндра, если объём конуса равен 20.",
+            60,
+            "=60",
+        ),
+        (
+            "Площадь поверхности куба, описанного около сферы, равна 96. "
+            "Найдите радиус сферы.",
+            2,
+            "S=6a^2",
+        ),
+    ],
+)
+def test_reversed_condition_uses_its_given_quantity(condition, answer, formula):
+    model = read_question(f"<p>{condition}</p>")
+    assert model.answer == answer
+    assert formula in render(model, {}, "default")

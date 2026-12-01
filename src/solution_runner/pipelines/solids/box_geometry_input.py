@@ -9,7 +9,7 @@ from ..equations.power_arithmetic import ScalarParser
 from ..probability.common import UnsupportedCondition
 from ..triangles.right.altitude_input import _text
 from ..triangles.right.altitude_solver import AltitudeSolveError
-from .box_coordinates import IDENTIFIERS, SEGMENT
+from .box_coordinates import IDENTIFIERS, SPACED_SEGMENT
 
 LETTERS = str.maketrans({"А": "A", "В": "B", "С": "C", "Д": "D"})
 
@@ -64,7 +64,7 @@ def text(html, source=None, *, extra_identifiers=()):
 
 
 def assignments(raw):
-    matches = list(re.finditer(rf"({SEGMENT})\s*=", raw))
+    matches = list(re.finditer(rf"({SPACED_SEGMENT})\s*=", raw))
     if len(matches) != 3 or raw[: matches[0].start()].strip():
         raise ContentPlanError("exactly three complete box assignments are required")
     given = []
@@ -73,12 +73,12 @@ def assignments(raw):
             match.end() : matches[i + 1].start() if i + 1 < len(matches) else len(raw)
         ].strip()
         if i + 1 < len(matches):
-            separator = re.search(r"\s*[,;]\s*$", value)
+            separator = re.search(r"\s*[,;]\s*$|\s+и$", value)
             if separator is None:
                 raise ContentPlanError("box assignments must be separated explicitly")
             value = value[: separator.start()]
         try:
-            given.append((match[1], ScalarParser(value).parse()))
+            given.append(("".join(match[1].split()), ScalarParser(value).parse()))
         except UnsupportedCondition as exc:
             raise ContentPlanError(str(exc)) from exc
     return tuple(given)

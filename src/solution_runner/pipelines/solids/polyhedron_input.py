@@ -37,6 +37,7 @@ def complete_text(html, source=None, *, extra_identifiers=()):
 
 
 def vertices(raw):
+    raw = re.sub(r"\s+и\s+", ", ", raw)
     if "," not in raw:
         names = sequence(raw)
     else:
@@ -52,6 +53,7 @@ def vertices(raw):
 FIRST = rf"Найдите объем многогранника, вершинами которого являются (?:точки|вершины)\s+(.+?)\s+(прямоугольного\s+)?параллелепипеда\s+{HEADER}\s*,\s*у которого\s+(.+?)\s*\."
 SECOND = rf"[ВB] прямоугольном параллелепипеде\s+{HEADER}\s+известно, что\s+(.+?)\s*\.\s*Найдите объем многогранника, вершинами которого являются (?:точки|вершины)\s+(.+?)\s*\."
 PRISM = rf"Дан прямоугольный параллелепипед\s+{HEADER}\s*,\s*длины его ребер\s+(.+?)\s*\.\s*Найдите объем призмы\s+(.+?)\s*\."
+NAMED_PYRAMID = rf"[ВB] прямоугольном параллелепипеде\s+{HEADER}\s*(?:,\s*)?(?:известно, что\s+)?(.+?)\s*\.\s*Найдите объем пирамиды\s+(.+?)\s*\."
 TOTAL = rf"Объем параллелепипеда\s+{HEADER}\s+равен\s+(.+?)\s*\.\s*Найдите объем треугольной пирамиды\s+(.+?)\s*\."
 
 
@@ -69,7 +71,12 @@ def read_condition(html, source=None):
                 "three edge lengths alone do not determine an oblique parallelepiped volume"
             )
         return vertices(points), "edges", given, None
-    for pattern, kind in ((SECOND, None), (PRISM, "prism"), (TOTAL, "pyramid")):
+    for pattern, kind in (
+        (SECOND, None),
+        (PRISM, "prism"),
+        (NAMED_PYRAMID, "pyramid"),
+        (TOTAL, "pyramid"),
+    ):
         match = re.fullmatch(pattern, raw)
         if match:
             given, points = match.groups()

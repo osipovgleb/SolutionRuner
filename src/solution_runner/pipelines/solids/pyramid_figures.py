@@ -17,6 +17,16 @@ from .pyramid_sources import DATA, RULES, source_bytes
 KEY = "pyramid_named_solution"
 MIDPOINTS = {"triangle_lateral", "triangle_apothem", "triangle_side"}
 CENTERS = {"center_volume", "center_height", "center_area"}
+LABEL_SOURCES = {
+    "M": "77bf12c5-015e-4b0f-a2c9-e9fdd7cb0f3f",
+    "N": "d4a1ebbe-e356-4338-8c77-ad60612eda6c",
+    "Q": "f7eb48c5-f8d0-484d-948c-78f5069e1968",
+}
+SCENE_BASES = {
+    ("midpoint", "AB"): (LABEL_SOURCES["Q"], "Q"),
+    ("midpoint", "BC"): (LABEL_SOURCES["N"], "N"),
+    ("center",): ("ecbfb007-8435-4873-aa42-8d483008bc19", "O"),
+}
 
 
 def signature(m):
@@ -84,17 +94,12 @@ def choice(m, assets):
     ]
     if compatible:
         return (native if native in compatible else compatible[0]), None
-    if desired == ["midpoint", "M", "AB"]:
-        src = "f7eb48c5-f8d0-484d-948c-78f5069e1968"
-        return src, spec(
-            KEY, render(src, "Q", "77bf12c5-015e-4b0f-a2c9-e9fdd7cb0f3f", "M")
-        )
-    if desired == ["center", "N"]:
-        src = "ecbfb007-8435-4873-aa42-8d483008bc19"
-        return src, spec(
-            KEY, render(src, "O", "d4a1ebbe-e356-4338-8c77-ad60612eda6c", "N")
-        )
-    raise ContentPlanError("this named pyramid scene needs review")
+    family, name, *edge = desired
+    base = SCENE_BASES.get((family, *edge))
+    if base is None:
+        raise ContentPlanError("this named pyramid scene needs review")
+    src, previous = base
+    return src, spec(KEY, render(src, previous, LABEL_SOURCES.get(name), name))
 
 
 def diagram_specs(context):

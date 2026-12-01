@@ -241,7 +241,7 @@ def read_question(html, source):
             given,
         )
         if not (larger or difference) or not re.fullmatch(
-            r"\s*меньший угол\.\s*", request
+            r"\s*меньший угол(?:в)?\.\s*", request
         ):
             raise ContentPlanError(
                 "the complete unnamed angle comparison must be reviewed"

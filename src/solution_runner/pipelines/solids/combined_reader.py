@@ -7,7 +7,7 @@ from ..probability.common import UnsupportedCondition
 from . import combined_model as model
 from .prism_input import text
 
-COMMON = r"Цилиндр и конус имеют общие основание и высоту\. "
+COMMON = r"Цилиндр и конус имеют (?:общие основание и высоту|общее основание и общую высоту)\. "
 EQUATOR = r"Конус вписан в шар\. Радиус основания конуса равен радиусу шара\. "
 SPHERE_CONE = (
     r"Около конуса описана сфера \(сфера содержит окружность основания конуса и его вершину\)\. "
@@ -45,6 +45,11 @@ SPECS = (
     (
         "cylinder_cone_volume",
         COMMON + r"Объем конуса равен (.+?)\. Найдите объем цилиндра\.",
+        model.ratio,
+    ),
+    (
+        "cylinder_cone_volume",
+        COMMON + r"Вычислите объем цилиндра, если объем конуса равен (.+?)\.",
         model.ratio,
     ),
     (
@@ -106,6 +111,11 @@ SPECS = (
     (
         "cube_insphere_radius",
         r"Объем куба, описанного около сферы, равен (.+?)\. Найдите радиус сферы\.",
+        model.cube,
+    ),
+    (
+        "cube_insphere_radius_from_area",
+        r"Площадь поверхности куба, описанного около сферы, равна (.+?)\. Найдите радиус сферы\.",
         model.cube,
     ),
     (

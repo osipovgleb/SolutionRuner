@@ -23,16 +23,34 @@ PARENTS = {
     "solid-box-missing-edge": (
         "e8daeb88-d29f-4113-8de3-1bbe5e85bb48",
         (),
-        "64ee5703808412af4121b2485cfef17ed95a37707fcc1393e343e2d2ca11dabf",
+        (
+            "64ee5703808412af4121b2485cfef17ed95a37707fcc1393e343e2d2ca11dabf",
+            "711de8fd893a95896910a532685cf4ef3fa354d814806e275b3c3cbe504d443e",
+        ),
     ),
     "solid-box-space-diagonal": (
         "49dfc211-0bca-4ca2-8d18-27e2ed416906",
         (("image_1", "49dfc211-0bca-4ca2-8d18-27e2ed416906"),),
-        "2f91867badade5f9a572245918c36362de35026d5e030546d6279f212177507a",
+        (
+            "2f91867badade5f9a572245918c36362de35026d5e030546d6279f212177507a",
+            "2ac4b45150be7e613e12a1d56166dc405a5a6e5627221c87f0bf3996d7c81137",
+        ),
     ),
 }
 
 SOURCES = {
+    "0769af3a-0b2e-4dec-b7b7-d5f300aed865": (
+        "0769af3a-0b2e-4dec-b7b7-d5f300aed865",
+        "3c0e2b2be84da3c23f3f7bc626ec165d36f07c24eea4d878defc5e8b8db6b05d",
+    ),
+    "f8f395c6-76b8-4b49-a8ca-ed69913d1184": (
+        "f8f395c6-76b8-4b49-a8ca-ed69913d1184",
+        "1e1836ad8f1b6aaccb665281f0a82c93faa2ad1d752a90e5e6158d335e663205",
+    ),
+    "1687297c-38ff-4787-8d2d-9c93c37143a3": (
+        "1687297c-38ff-4787-8d2d-9c93c37143a3",
+        "a0da1d2c66bc293a3352e5336e3d05d7087a3befdc13f6e3e502dd91ee1e4352",
+    ),
     "f4689cbc-e217-4787-85bf-30a406dc5ce7": (
         "f4689cbc-e217-4787-85bf-30a406dc5ce7",
         "faf11c1116dfb6cf1b8e7aadd7e61ac19ea0ed7acef33ab40be3bb60aa62da30",
@@ -109,6 +127,8 @@ MODE_SOURCES = {
         "6c17c081-08ea-43fa-9da5-5fb7a08387a2",
     ),
     "edge": (
+        "f8f395c6-76b8-4b49-a8ca-ed69913d1184",
+        "1687297c-38ff-4787-8d2d-9c93c37143a3",
         "3307805d-1dcf-45fd-9625-17b4078991fd",
         "3b5beb4c-37be-486d-87d1-ac7acf2b0020",
         "462365c6-6627-4129-8a3e-3b1cddbfd4d6",
@@ -116,10 +136,25 @@ MODE_SOURCES = {
         "e8daeb88-d29f-4113-8de3-1bbe5e85bb48",
         "fb5c19ca-f54c-4e55-8078-2cfd9fad071c",
     ),
-    "diagonal": ("49dfc211-0bca-4ca2-8d18-27e2ed416906",),
+    "diagonal": (
+        "49dfc211-0bca-4ca2-8d18-27e2ed416906",
+        "0769af3a-0b2e-4dec-b7b7-d5f300aed865",
+    ),
 }
 
 FIGURES = {
+    "0769af3a-0b2e-4dec-b7b7-d5f300aed865": {
+        "dimensions": None,
+        "blue": (("B", "D_1"),),
+    },
+    "f8f395c6-76b8-4b49-a8ca-ed69913d1184": {
+        "dimensions": None,
+        "blue": (("B_1", "D"),),
+    },
+    "1687297c-38ff-4787-8d2d-9c93c37143a3": {
+        "dimensions": None,
+        "blue": (("B", "D"), ("B_1", "D")),
+    },
     "f4689cbc-e217-4787-85bf-30a406dc5ce7": {
         "dimensions": ("25", "16", "9"),
         "blue": (),

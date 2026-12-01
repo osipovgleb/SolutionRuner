@@ -4,6 +4,7 @@ import sympy as sp
 
 from ..probability.common import line
 from ..quadrilaterals.parallelogram.rectangle_proofs import bracket, value
+from .prism_region import half_base_diagonal
 
 
 def _name(names):
@@ -131,6 +132,19 @@ def _quadrilateral(m):
 
 
 def _prism(m):
+    if m.base_fraction == sp.S.Half:
+        diagonal = half_base_diagonal(m.base)
+        return (
+            "<p>Искомый многогранник — прямая призма с основанием "
+            + _name(m.base)
+            + ". Диагональ "
+            + diagonal
+            + " соединяет противоположные вершины правильного шестиугольника и делит его на две равные части. Поэтому площадь основания искомой призмы вдвое меньше площади основания исходной:</p>"
+            + line(r"B_p=\frac{B}{2}")
+            + "<p>Обе призмы имеют одинаковую высоту. Найдём объём как произведение площади основания на высоту:</p>"
+            + line("V=B_pH")
+            + _final(m)
+        )
     if m.base_fraction != sp.Rational(1, 6):
         return _quadrilateral(m)
     return (

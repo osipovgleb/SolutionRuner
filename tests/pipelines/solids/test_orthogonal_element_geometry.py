@@ -100,6 +100,18 @@ def test_missing_unmarked_base_depth_is_not_invented_for_another_request():
         squared(vertices, "AE")
 
 
+def test_unused_step_dimensions_can_remain_unmarked_in_a_reviewed_source():
+    given = {"width": "10", "depth": "10", "height": "10"}
+    with pytest.raises(ContentPlanError, match="dimensions"):
+        frame("step", given)
+
+    vertices = frame("step", given, unmarked_step=True)
+    assert answer(vertices, "angle", "CAD_2") == 60
+    assert answer(vertices, "angle", "BDA_2") == 60
+    with pytest.raises(ContentPlanError, match="measurements"):
+        squared(vertices, "AB_2")
+
+
 @pytest.mark.parametrize(
     "change", ["missing", "extra", "zero", "negative", "decimal", "overlap"]
 )

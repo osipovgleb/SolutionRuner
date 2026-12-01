@@ -13,9 +13,18 @@ VARIGNON_FIGURE = "ccc9565b-f51d-483b-8f52-550bae30a7db"
 TRIANGLE_HEIGHT = "40db11b0-156b-414f-a046-ca6e41b37516"
 HEIGHT_CONDITION = "f751e689-ec08-4bc6-9de7-d55c46285ba8"
 PERIMETER_CONDITION = "4a66f017-c295-4d23-83da-a41bb11054dc"
+MIDPOINT_G_CONDITION = "2b0373ed-2083-480b-a8d2-9e17d2922f5d"
+CONDITION_PAIRED_HEIGHTS = {
+    "713b4a24-96b7-4ba8-b8ae-53b27cba1b32",
+    "914e6cfe-ca86-4f89-b7ec-9ae690233b2d",
+}
 PERIMETER_FIGURE = "043c5742-ab3c-47e3-a9d5-d079a318087a"
 # Each frame maps the canonical mathematical roles to actual source lettering.
 SOURCES = {
+    "713b4a24-96b7-4ba8-b8ae-53b27cba1b32": ("trapezoid", "DCBA", "height", "ABDCEh"),
+    "c34d5b57-4a26-471c-9ae5-5f7865d8a59b": ("trapezoid", "DCBA", "condition", "ABDCE"),
+    "914e6cfe-ca86-4f89-b7ec-9ae690233b2d": ("trapezoid", "DABC", "height", "ABDChG"),
+    "2b0373ed-2083-480b-a8d2-9e17d2922f5d": ("trapezoid", "DABC", "condition", "ABDCG"),
     TRAPEZOID_HEIGHT: ("trapezoid", "ABCD", "height", "ABDCEh"),
     TRAPEZOID_MEDIAN: ("trapezoid", "ABCD", "median", "ABDCE"),
     "4ecd1f86-80ad-4742-9661-949724aeaac1": ("trapezoid", "BCDA", "height", "ABDCEh"),
@@ -63,6 +72,10 @@ PARENTS = {
 }
 
 _HASHES = {
+    "713b4a24-96b7-4ba8-b8ae-53b27cba1b32": "511fe3985192b7a70dd0a4328648c7eab94ec2915a2eeb398ac53e6757def556",
+    "c34d5b57-4a26-471c-9ae5-5f7865d8a59b": "3863f7165d93f97b04fd0d23d838a678589a0648ee90a0f5dc80091b73772248",
+    "914e6cfe-ca86-4f89-b7ec-9ae690233b2d": "c4fca47cb7e82981a8ef8553bef311733e9c60a6b8d427e11d5f8f241fb2c0f5",
+    "2b0373ed-2083-480b-a8d2-9e17d2922f5d": "cc5d64c98a843ae1376a72affd06de479bf941fd05585f84d0a6408456517e1d",
     "043c5742-ab3c-47e3-a9d5-d079a318087a": "4098d9d017952acab51c80baf9cdd0f541c44ab27631cdc725a260fad689d846",
     "4a66f017-c295-4d23-83da-a41bb11054dc": "4679367f266ed109a9d07b5098c52ea7b4efaf67eeb733bd0a4e0b8275aba675",
     "026445da-c5cc-421d-9617-99a9526428a5": "72961d0ea2767f534b601d6c7b414500a037ea8ff8b4cb94920f323a666863c7",
@@ -93,10 +106,19 @@ def review_parent(rule, identifier, html, assets):
     if rule not in PARENTS:
         raise ContentPlanError("unreviewed midpoint parent method")
     primary, figures, digest = PARENTS[rule]
+    reviewed_digests = {digest}
+    if rule == "parallelogram-midpoint-varignon-area":
+        reviewed_digests.add(
+            "616df4dc0aea5e23c70d91cc271ab605d3b02933d51fc4ec3091766f94473c5a"
+        )
+    if rule == "parallelogram-midpoint-trapezoid-two-methods":
+        reviewed_digests.add(
+            "a130c9cb108eeaf992d98302b02812bc4d624d3f2296efa4658d4be1f99d8015"
+        )
     if (
         identifier != primary
         or not isinstance(html, str)
-        or hashlib.sha256(html.encode()).hexdigest() != digest
+        or hashlib.sha256(html.encode()).hexdigest() not in reviewed_digests
     ):
         raise ContentPlanError("the reviewed midpoint parent method changed")
     expected = list(figures)

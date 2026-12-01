@@ -10,11 +10,11 @@ from ..core.errors import ContentPlanError
 from . import box_coordinates as c
 from .box_geometry_input import assignments, text
 
-ANGLE = rf"(?:{c.VERTEX}){{3}}"
+ANGLE = rf"{c.VERTEX}\s*{c.VERTEX}\s*{c.VERTEX}"
 IDENTIFIERS = tuple("".join(v) for v in itertools.permutations(c.VERTICES, 3))
 SUFFIX = r"(?:Дайте ответ|Ответ дайте) в градусах\."
-FIRST = rf"Найдите угол\s+({ANGLE})\s+прямоугольного параллелепипеда,\s*для которого\s+(.+?)\s*\.\s*{SUFFIX}"
-SECOND = rf"[ВB] прямоугольном параллелепипеде\s+{c.HEADER}\s*известно, что\s+(.+?)\s*\.\s*Найдите угол\s+({ANGLE})\s*\.\s*{SUFFIX}"
+FIRST = rf"Найдите угол\s+({ANGLE})\s+прямоугольного параллелепипеда(?:\s+{c.SPACED_HEADER})?\s*,\s*(?:для которого|в котором)\s+(.+?)\s*\.\s*{SUFFIX}"
+SECOND = rf"[ВB] прямоугольном параллелепипеде\s+{c.SPACED_HEADER}\s*известно, что\s+(.+?)\s*\.\s*Найдите угол\s+({ANGLE})\s*\.\s*{SUFFIX}"
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,7 @@ def read_question(html, source=None):
         if match is None:
             raise ContentPlanError("one complete box vertex-angle question is required")
         raw, requested = match.groups()
+    requested = "".join(requested.split())
     points = tuple(re.findall(c.VERTEX, requested))
     if len(set(points)) != 3:
         raise ContentPlanError("three distinct angle vertices are required")

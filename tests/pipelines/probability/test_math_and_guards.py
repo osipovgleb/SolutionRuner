@@ -54,6 +54,42 @@ def test_invalid_probability_counts_fail_closed(m, n):
         probability(m, n)
 
 
+@pytest.mark.parametrize(
+    "event,answer",
+    [
+        ("купленная сумка окажется качественной", "0,92"),
+        ("выбранная в~магазине сумка окажется с дефектами", "0,08"),
+    ],
+)
+def test_bag_quality_counts_use_the_event_asked_for(event, answer):
+    condition = (
+        "Фабрика выпускает сумки. В среднем на 92 качественных сумки приходится "
+        "8 сумок, имеющих скрытые дефекты. Найдите вероятность того, что "
+        + event + "."
+    )
+    actual, _ = solve_counting(condition)
+    assert actual == answer
+
+
+def test_equal_group_complement_uses_free_places_outside_the_first_group():
+    condition = (
+        "В классе 21 шестиклассник, среди них два друга — Митя и Петя. "
+        "Класс случайным образом делят на три группы, по 7 человек в каждой. "
+        "Найдите вероятность того, что Митя и Петя окажутся в разных группах."
+    )
+    assert solve_counting(condition)[0] == "0,7"
+    with pytest.raises(ValueError, match="size"):
+        solve_counting(condition.replace("по 7", "по 6"))
+
+
+def test_at_least_two_equal_suffix_digits_includes_three_equal_digits():
+    condition = (
+        "Рассмотрим случайный телефонный номер. Какова вероятность того, что "
+        "среди трех последних цифр этого номера хотя бы две цифры одинаковы?"
+    )
+    assert solve_counting(condition)[0] == "0,28"
+
+
 @pytest.mark.parametrize(("m", "n", "decimal_fraction"), [
     (42, 48, r"\frac{875}{1000}"),
     (57, 60, r"\frac{95}{100}"),

@@ -116,6 +116,9 @@ _HASHES = {
     "76657e56-90d6-44c5-a20d-50c62d7badd6": "c9f0161217040b10b8881380fd49d33ddb075945075c3ab203cb2fb0e5218d8e",
     "32680c37-6527-4f57-b91a-d33736438451": "cc8a393a4ec49f0b38a556abde961bf6bf01456fc3a8feb5bd6a0605ac8bca07",
     "bc0a45e8-c5d6-4e95-a26e-1e7d9319cfde": "baee52dcb8510569d62756037549c4c824e99eafc7af98e97cdb559bde819a39",
+    "94d8fd9e-2ee6-4672-838d-66b909042e21": "ee9f58552447e8b7021268366be5ef8d33604b9cba86d45d60b7f924cd7c3cf0",
+    "4d7d2c32-6d4f-4a3a-ac57-402cfc351d31": "de3d9a411834f37d57e6c6ee69ca3627e95604dc7001c0c63f253ae58c9b8ff6",
+    "f0031485-09e4-49d1-bd16-60cecbc98fba": "5b3f03e896375621dbe7b9e4400111972893d7c2fb1601e6eda5b39dea8ad8ce",
     "08c781f3-a920-469b-a381-c6e4e0584a5e": "de3d9a411834f37d57e6c6ee69ca3627e95604dc7001c0c63f253ae58c9b8ff6",
     "58569964-9541-49bf-98c6-dc1df50de6e5": "c09982c4db61587aa38c5f36c00e648dae89d81dfde5f6d0bb957f7246f84803",
     "3a54f85a-51d1-45d9-aed0-9a3cd92e0088": "8ba04d301e61b80b24d95e82a0b16c164727e6e1bb918527d24661f868a5ab88",
@@ -147,11 +150,24 @@ def review_parent(rule, primary, html, assets):
     if rule not in PARENTS:
         raise ContentPlanError("unreviewed parallelogram quantity method")
     expected, figures, digest = PARENTS[rule]
-    if (
-        primary != expected
-        or not isinstance(html, str)
-        or hashlib.sha256(html.encode()).hexdigest() != digest
-    ):
+    rewritten = {
+        "parallelogram-base-height-transfer": (
+            expected,
+            "a741a7aeb46b33ace87f5882eb0f7fd2c63c2981487971479caaf86f3fdc407d",
+        ),
+        "parallelogram-bisector-side-ratio": (
+            "f0031485-09e4-49d1-bd16-60cecbc98fba",
+            "78e550ffe373c4c83f0e0090e822001dd9547f894450abb79f57cd6abb04dcc4",
+        ),
+        "rhombus-side-sixty-long-diagonal": (
+            expected,
+            "2401c08d7eb49ebd168af5c49e36813a12323875c98257127cd9425682a1069f",
+        ),
+    }
+    if not isinstance(html, str) or (
+        primary,
+        hashlib.sha256(html.encode()).hexdigest(),
+    ) not in {(expected, digest), rewritten.get(rule)}:
         raise ContentPlanError("the reviewed parallelogram quantity parent changed")
     if not isinstance(assets, (tuple, list)) or any(
         not isinstance(a, dict) for a in assets

@@ -107,7 +107,21 @@ def _sine_opposite(_solved, v, answer):
     return first, second
 
 
-def _cosine_hypotenuse(_solved, v, answer):
+def _cosine_hypotenuse(solved, v, answer):
+    if solved.requested == "BC":
+        return (
+            "<p>Выразим гипотенузу через косинус угла A.</p>"
+            + _side("AB", v, v["AB"])
+            + "<p>Найдём второй катет по теореме Пифагора.</p>"
+            + line(
+                r"BC=\sqrt{AB^2-AC^2}=\sqrt{("
+                + v["AB"]
+                + ")^2-("
+                + v["AC"]
+                + ")^2}="
+                + answer
+            ),
+        )
     body = (
         "<p>По определению косинуса:</p>"
         + line(r"\cos A=" + frac("AC", "AB") + "=" + v["cosA"])
@@ -203,6 +217,19 @@ def _cosine_adjacent(_solved, v, answer):
 
 def _tangent_adjacent(solved, v, answer):
     if "AB" in {k for k, _, _ in solved.givens}:
+        if solved.requested == "BC":
+            return (
+                _inverse_tangent(v, v["AC"])
+                + "<p>Найдём противолежащий катет по тангенсу.</p>"
+                + line(
+                    r"BC=AC\cdot\tg A=("
+                    + v["AC"]
+                    + r")\cdot("
+                    + v["tgA"]
+                    + ")="
+                    + answer
+                ),
+            )
         return (_inverse_tangent(v, answer),)
     return (
         "<p>По определению тангенса:</p>"

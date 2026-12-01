@@ -59,6 +59,9 @@ def _question(text, vectors):
     match = re.fullmatch(r"Найдите (.+?)\.?", text)
     if match is None:
         raise UnsupportedCondition("unsupported complete diagram-vector question")
+    if prefix and match[1] == "их скалярное произведение" and len(vectors) == 2:
+        left, right = declared
+        return "scalar", left + r"\cdot" + right
     mode, expression = _ask(match[1])
     if expression is not None:
         evaluate(expression, vectors)

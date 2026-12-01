@@ -1,4 +1,4 @@
-"""Place an existing outlined letter at one reviewed midpoint or center label."""
+"""Relabel a reviewed midpoint or center while preserving its geometry."""
 
 import xml.etree.ElementTree as ET
 from copy import deepcopy
@@ -21,12 +21,29 @@ def _glyph(root, source, name):
 def render(source, old, donor, name):
     root = ET.fromstring(source_bytes(source))
     previous, box = _glyph(root, source, old)
-    borrowed, bounds = _glyph(ET.fromstring(source_bytes(donor)), donor, name)
     x, y, w, h = box
-    bx, by, bw, bh = bounds
     baseline = y + h
     if old == "Q":
         baseline -= h - DATA["glyphs"][source]["S"]["box"][3]
+    if donor is None:
+        replacement = ET.SubElement(
+            root,
+            _tag("text"),
+            {
+                "id": "label-" + name,
+                "x": f"{x + w / 2:.4f}",
+                "y": f"{baseline:.4f}",
+                "text-anchor": "middle",
+                "font-family": "Times New Roman, serif",
+                "font-size": "15",
+                "font-style": "italic",
+                "fill": "#000",
+            },
+        )
+        replacement.text = name
+        root.remove(previous)
+        return canvas_svg(root, [(x - 3, baseline - 12, w + 6, 16)])
+    borrowed, (bx, by, bw, bh) = _glyph(ET.fromstring(source_bytes(donor)), donor, name)
     left = x + (w - bw) / 2
     top = baseline - bh
     replacement = deepcopy(borrowed)

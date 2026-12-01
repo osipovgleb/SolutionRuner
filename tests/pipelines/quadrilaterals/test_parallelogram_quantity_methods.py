@@ -151,6 +151,8 @@ def test_all_native_methods_formulas_figures_and_source_answers(case):
         if m.mode in {"sine", "thirty", "ratio_height"}
         else ["Решение"] + ["Альтернативное решение."] * 4
         if m.mode == "sixty_diagonal"
+        else []
+        if m.mode == "transfer" and case["task"] != "27611"
         else ["Решение"]
     )
     assert len(soup.find_all("img")) == (2 if m.mode == "transfer" else 0)

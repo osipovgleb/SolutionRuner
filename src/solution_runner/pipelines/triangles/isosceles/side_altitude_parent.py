@@ -37,13 +37,18 @@ def prepare(
     content_rule_key,
 ):
     try:
-        review_parent(parent_solution_html, content_rule_key)
-        if parent_condition_asset_id != _PARENT_SOURCES[content_rule_key]:
+        rewritten_asset_id = review_parent(parent_solution_html, content_rule_key)
+        if parent_condition_asset_id != (
+            rewritten_asset_id or _PARENT_SOURCES[content_rule_key]
+        ):
             raise ContentPlanError(
                 "the reviewed parent side-altitude condition picture is required"
             )
-        source_bytes(parent_condition_asset_id)
-        note = content_rule_key == "isosceles-triangle-27327-projection-from-side-sine"
+        source_bytes(_PARENT_SOURCES[content_rule_key])
+        note = (
+            rewritten_asset_id is None
+            and content_rule_key == "isosceles-triangle-27327-projection-from-side-sine"
+        )
         if note:
             if (
                 len(parent_solution_assets) != 1

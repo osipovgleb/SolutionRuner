@@ -64,12 +64,34 @@ def prepare(context, generated, reader, sources, details, aliases):
         changes = [
             t for t in changes if t["transformation_target_id"] != "asset:image_2"
         ]
+    added_assets = {
+        item["transformation_target_id"]: item["value"]
+        for item in (context.get("transformations") or {}).get("items", [])
+        if item.get("operation") == "add"
+        and str(item.get("transformation_target_id", "")).startswith("asset:")
+    }
     for i, (name, source) in enumerate(details.get(model.mode, ())):
         key = "image_" + str(i + 2)
         image, delta = _attach(
             assets.get(key), key, source, "/assets/" + source, "solution"
         )
+        figure = "<center>" + image + "</center>"
+        target = "asset:" + key
+        placement = {"position": i, "html": figure}
+        previous = added_assets.get(target)
+        if delta:
+            delta[0]["value"].update(placement)
+            if previous:
+                delta[0]["operation"] = "add"
+        elif previous and any(previous.get(k) != v for k, v in placement.items()):
+            delta.append(
+                {
+                    "transformation_target_id": target,
+                    "operation": "add",
+                    "value": {**previous, **placement},
+                }
+            )
         changes.extend(delta)
-        pictures[name] = "<center>" + image + "</center>"
+        pictures[name] = figure
         keys.append(key)
     return model, tuple(changes), pictures, tuple(keys)

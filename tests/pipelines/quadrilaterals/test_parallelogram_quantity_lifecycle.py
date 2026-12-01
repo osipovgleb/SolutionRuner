@@ -1,6 +1,7 @@
 """Only local fake transport applies plans, including mixed solution and condition images."""
 
 import pytest
+from bs4 import BeautifulSoup
 from midpoint_source_cases import section
 from quantity_source_cases import CASES, GROUPS, arguments
 from test_midpoint_area_lifecycle import OfflineGateway
@@ -30,6 +31,18 @@ def apply_offline(case, gw, record):
         content_rule_key=GROUPS[case["group"]]["rule"],
         **arguments(case["group"]),
     )
+
+
+def test_transfer_detail_can_replay_at_the_end_of_the_solution():
+    case = next(c for c in CASES if c["task"] == "56157")
+    record = prepared(case, OfflineGateway(case))
+    changes = {t["transformation_target_id"]: t["value"] for t in record["transformations"] if "value" in t}
+    detail = changes["asset:quantity_transfer_detail"]
+    solution = next(value for key, value in changes.items() if key.startswith("section:solution"))
+    body = BeautifulSoup(solution["html"], "html.parser")
+    assert detail["position"] == 1
+    assert body.find_all(recursive=False)[-1].name == "figure"
+    assert str(body.find_all(recursive=False)[-1]) == detail["html"]
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

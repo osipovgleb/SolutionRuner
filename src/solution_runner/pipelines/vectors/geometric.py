@@ -86,7 +86,8 @@ def _read(context):
             raise UnsupportedCondition(
                 "the geometric figure needs a mathematical audit"
             )
-        source = (_ASSETS / (asset["asset_id"] + entry["extension"])).read_bytes()
+        filename = entry.get("filename", asset["asset_id"] + entry["extension"])
+        source = (_ASSETS / filename).read_bytes()
         if hashlib.sha256(source).hexdigest() != entry["sha256"]:
             raise UnsupportedCondition("the audited geometric figure has changed")
     answer = next((s for s in sections if s.get("key") == "answer"), None)

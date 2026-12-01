@@ -1,5 +1,6 @@
 """Prepare the reviewed midpoint-area methods without network side effects."""
 
+from ...core.content_readback import _presentation_html
 from ...core.errors import ContentPlanError
 from ...probability.solution_diagrams import repair
 from ...triangles.isosceles.planner import RepairPlan, _section
@@ -34,12 +35,18 @@ def prepare(
     if height_only != (content_rule_key == HEIGHT):
         raise ContentPlanError("the midpoint figures differ from the parent methods")
     content = context["normalized_content"]
+    solution = _targeted(_section(content, "solution"))
+    solution_html = render(model, content_rule_key, pictures)
+    if solution and _presentation_html(solution["html"]) == _presentation_html(
+        solution_html
+    ):
+        solution_html = solution["html"]
     plan = repair(
         _section(content, "condition"),
         _targeted(_section(content, "answer")),
-        _targeted(_section(content, "solution")),
+        solution,
         exact_answer(model.answer),
-        render(model, content_rule_key, pictures),
+        solution_html,
         keys,
         changes,
     )

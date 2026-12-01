@@ -9,10 +9,16 @@ from orthogonal_element_oracle import verify
 
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import all_group_profiles
-from solution_runner.pipelines.solids.orthogonal_element_figures import diagram_specs
+from solution_runner.pipelines.solids.orthogonal_element_figures import (
+    KEY,
+    STYLED,
+    diagram_specs,
+)
 
 
-@pytest.mark.parametrize("case", BOUND, ids=lambda c: c["task"])
+@pytest.mark.parametrize(
+    "case", [c for c in BOUND if c["source"] not in STYLED], ids=lambda c: c["task"]
+)
 def test_complete_native_plan_keeps_condition_source_and_corrects_answer(case):
     ctx = deepcopy(case["context"])
     snapshot = deepcopy(ctx)
@@ -35,6 +41,25 @@ def test_complete_native_plan_keeps_condition_source_and_corrects_answer(case):
     assert section(prepared, "condition") == section(snapshot, "condition")
     assert section(prepared, "source") == section(snapshot, "source")
     verify(model(case), section(prepared, "solution")["html"])
+
+
+@pytest.mark.parametrize(
+    "case", [c for c in BOUND if c["source"] in STYLED], ids=lambda c: c["task"]
+)
+def test_reviewed_styled_pair_replaces_the_figures_and_replays(case):
+    context = deepcopy(case["context"])
+    expected = STYLED[case["source"]]
+    result = plan(case, context)
+    replay(context, result.transformations)
+    assert {
+        asset["asset_key"]: asset["asset_id"]
+        for asset in context["normalized_content"]["assets"]
+    } == {
+        "image_1": expected["condition"],
+        KEY: expected["solution"],
+    }
+    verify(model(case), section(context, "solution")["html"])
+    assert plan(case, context).transformations == ()
 
 
 @pytest.mark.parametrize("case", PENDING, ids=lambda c: c["task"])
@@ -96,7 +121,7 @@ def test_numerically_different_native_solution_figure_is_rejected():
 
 def test_only_missing_solution_diagrams_are_generated():
     generated = [c["task"] for c in BOUND if diagram_specs(c["context"])]
-    assert set(generated) == {
+    optional_helpers = {
         "274955",
         "275871",
         "276371",
@@ -106,4 +131,7 @@ def test_only_missing_solution_diagrams_are_generated():
         "279371",
         "280871",
         "281371",
+    }
+    assert set(generated) == optional_helpers - {
+        c["task"] for c in BOUND if c["source"] in STYLED
     }

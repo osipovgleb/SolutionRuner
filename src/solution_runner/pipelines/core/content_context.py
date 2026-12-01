@@ -26,18 +26,29 @@ def _resolved_group(payload: dict[str, Any]) -> str:
 
 
 def _condition_asset_id(context: dict[str, Any]) -> str:
-    """Return the first group task's unique ordinary image_1 asset identity."""
+    """Return the parent's canonical picture or its unique condition replacement."""
 
     content = context.get("normalized_content")
     assets = content.get("assets") if isinstance(content, dict) else None
-    matches = [
+    ordinary_images = [
         item
         for item in (assets if isinstance(assets, list) else [])
         if isinstance(item, dict)
-        and item.get("asset_key") == "image_1"
         and item.get("kind") == "ordinary_image"
         and item.get("asset_id")
     ]
+    matches = [item for item in ordinary_images if item.get("asset_key") == "image_1"]
+    if not matches and isinstance(content, dict):
+        conditions = [
+            section
+            for section in content.get("sections", [])
+            if isinstance(section, dict) and section.get("key") == "condition"
+        ]
+        if len(conditions) == 1:
+            condition_keys = conditions[0].get("asset_keys") or []
+            matches = [
+                item for item in ordinary_images if item.get("asset_key") in condition_keys
+            ]
     if len(matches) != 1:
         raise RightTrianglePlanError(
             "first group problem must have one ordinary image_1 asset"

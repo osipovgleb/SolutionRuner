@@ -17,7 +17,8 @@ from .prism_water_input import correction
 
 def selection(context, *, rule=None):
     content, assets, owners = read_content(
-        context, {"image_1", "image_2", prism_metric_figures.KEY}
+        context,
+        {"image_1", "image_2", prism_metric_figures.KEY, prism_region_figures.KEY},
     )
     condition = _section(content, "condition")
     if condition is None:
@@ -89,7 +90,10 @@ def prepare(context, generated, *, rule):
 
 def diagram_specs(context):
     m, _condition, assets, owners = selection(context)
-    if m.kind not in METRIC_KINDS:
+    if m.kind == REGION_KIND:
+        drawing = prism_region_figures.choice(m, assets)[2]
+    elif m.kind in METRIC_KINDS:
+        drawing = prism_metric_figures.choice(m, assets, owners)[1]
+    else:
         return ()
-    drawing = prism_metric_figures.choice(m, assets, owners)[1]
     return (drawing,) if drawing else ()

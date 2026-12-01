@@ -39,11 +39,13 @@ def swap_source(context, source):
 def test_exact_reviewed_source_bytes(source):
     raw = source_bytes(source)
     assert hashlib.sha256(raw).hexdigest() == SOURCES[source][1]
-    assert (
-        raw.startswith(b"\x89PNG")
-        if SOURCES[source][0].endswith(".png")
-        else b"<svg" in raw
-    )
+    name = SOURCES[source][0]
+    if name.endswith(".png"):
+        assert raw.startswith(b"\x89PNG")
+    elif name.endswith(".jpg"):
+        assert raw.startswith(b"\xff\xd8\xff")
+    else:
+        assert b"<svg" in raw
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

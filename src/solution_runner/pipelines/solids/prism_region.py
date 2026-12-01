@@ -62,12 +62,24 @@ def _pyramid(body, names, layers, points, full_area):
     return None
 
 
+def half_base_diagonal(base):
+    letters = "ABCDEF"
+    for i, first in enumerate(letters):
+        arc = tuple(letters[(i + offset) % 6] for offset in range(4))
+        if set(arc) == set(base):
+            return first + arc[-1]
+    return None
+
+
 def _paired(body, names, layers, points, full_area):
     lower, upper = layers
     if len(lower) < 3 or {n[0] for n in lower} != {n[0] for n in upper}:
         return None
     coefficient = sp.simplify(polygon_area(points, lower) / full_area)
-    if body != "hexagon" or coefficient not in {sp.Rational(1, 6), sp.Rational(2, 3)}:
+    half = coefficient == sp.S.Half and half_base_diagonal(lower)
+    if body != "hexagon" or (
+        coefficient not in {sp.Rational(1, 6), sp.Rational(2, 3)} and not half
+    ):
         raise ContentPlanError("this prism base needs a reviewed area proof")
     return "prism", coefficient, lower, None, (), coefficient
 

@@ -23,15 +23,64 @@ _PARENTS = {
     "isosceles-triangle-27330-sine-from-altitude-and-base": "f369de7df78d832b335c4ac93d05608a89e18cb13a4b5266efd7ce1e35746c48",
     "isosceles-triangle-27331-cosine-from-altitude-and-base": "b77d50d52a03a5b349e7bee31d066563a4868d89eaf3607dec558ee77ff4615a",
 }
+_REWRITTEN_PARENTS = {
+    "isosceles-triangle-27320-altitude-from-base-sine": (
+        "a6562daccbe099da5d0794c44bf318a07626255776c00a4270edbe24be4f2bde",
+        "cd34fb12-a09a-429f-ad3c-636c1feaa46b",
+    ),
+    "isosceles-triangle-27321-projection-from-base-sine": (
+        "8eebe819fd0f5bfac4313a942bb42101888f12ec2377660b7a6ca6f8ea6f7b2f",
+        "d0e16120-5927-4859-b83a-210a08a90758",
+    ),
+    "isosceles-triangle-27322-altitude-from-base-cosine": (
+        "e2466b93064293af6c9d821ba2303abc43bc9971da215f5a3a5da8bef59df9fb",
+        "bd30b749-da28-45cf-8ae8-a4b19cd55fe0",
+    ),
+    "isosceles-triangle-27323-projection-from-base-cosine": (
+        "2e046563a0abad39317de15e34eeb2f8815242d8f94ccf9c3f910d518e0e2fde",
+        "bd30b749-da28-45cf-8ae8-a4b19cd55fe0",
+    ),
+    "isosceles-triangle-27324-altitude-from-base-tangent": (
+        "9ff993cf550d39a3a0f0cd03b658695bf41ea8c0468ff7b9565274aae5026996",
+        "cd34fb12-a09a-429f-ad3c-636c1feaa46b",
+    ),
+    "isosceles-triangle-27326-altitude-from-side-sine": (
+        "600cecdb2e5b254f19039f0d85c2a5a35b01094ca50b8246510c4ce9e5295ef9",
+        "e4647c04-5060-43c8-a3da-5958850c042f",
+    ),
+    "isosceles-triangle-27328-altitude-from-side-cosine": (
+        "9ec1c239800e7c913ec9a17c0a867c024b197d1480b6bb51daacdf01bf82badc",
+        "198d56e6-4a4b-4bc6-ba20-15d939b2c886",
+    ),
+    "isosceles-triangle-27329-projection-from-side-cosine": (
+        "fc6f1ff8064960a4c0c2bad75ffc1c34a63941aba95867a010aeb7bd04f783f5",
+        "198d56e6-4a4b-4bc6-ba20-15d939b2c886",
+    ),
+    "isosceles-triangle-27330-sine-from-altitude-and-base": (
+        "0ef9d971809fd4abf9c8bc13f0221dc48a1bf852185515593a5d552bb8bacbd8",
+        "217a09c8-0f33-4879-b5c6-9cac301c0f1f",
+    ),
+    "isosceles-triangle-27331-cosine-from-altitude-and-base": (
+        "eefac6c43d7b068c0ec6223e226f9c2625a584895f18d1aaf1ba5c84f2dcc817",
+        "bd30b749-da28-45cf-8ae8-a4b19cd55fe0",
+    ),
+    "isosceles-triangle-27327-projection-from-side-sine": (
+        "52c1d36777f5c5d9130cc8be2b299ce357d3c36cf4dbfa13d688eea1d24d4e89",
+        "cb42a1f2-647b-46d4-8694-ef6fa14a4cdf",
+    ),
+}
 
 
 def review_parent(html, rule):
-    if not isinstance(html, str) or hashlib.sha256(
-        html.encode()
-    ).hexdigest() != _PARENTS.get(rule):
-        raise ContentPlanError(
-            "the complete side-altitude parent methods must be reviewed"
-        )
+    digest = (
+        hashlib.sha256(html.encode()).hexdigest() if isinstance(html, str) else None
+    )
+    if digest and digest == _PARENTS.get(rule):
+        return None
+    rewritten = _REWRITTEN_PARENTS.get(rule)
+    if rewritten and digest == rewritten[0]:
+        return rewritten[1]
+    raise ContentPlanError("the complete side-altitude parent methods must be reviewed")
 
 
 def number(value):
@@ -202,6 +251,13 @@ def _inverse(model):
     h = model.given_height[1]
     name = trig(model.requested_kind, model.given_angle)
     body = intro(model)
+    if model.given_projection:
+        given_projection = model.given_projection[1]
+        body += (
+            f"<p>Найдём гипотенузу {base} по теореме Пифагора.</p>"
+            + line(base + r"=\sqrt{" + height + "^2+" + projection + "^2}")
+            + line(base + r"=\sqrt{(" + h + ")^2+(" + given_projection + ")^2}=" + b)
+        )
     if model.requested_kind == "sin":
         body += line(
             name

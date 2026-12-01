@@ -33,9 +33,10 @@ class MidpointArea:
     given: sp.Rational
     target: str
     midpoint: str = ""
+    point: str = "E"
 
     def name(self, text):
-        return text.translate(str.maketrans("ABCD", self.frame))
+        return text.translate(str.maketrans("ABCDE", self.frame + self.point))
 
     @property
     def answer(self):
@@ -76,10 +77,10 @@ def _cyclic(polygon, expected):
 
 
 def read_question(html, source=None):
-    identifiers = {"".join(p) for p in permutations("ABCDE", 4)}
+    identifiers = {"".join(p) for p in permutations("ABCDEG", 4)}
     # Four-letter identifiers still pass the same strict markup checks as triangles.
     try:
-        text = _text(html, source, labels="ABCDE", extra_identifiers=identifiers)
+        text = _text(html, source, labels="ABCDEG", extra_identifiers=identifiers)
     except AltitudeSolveError as exc:
         raise ContentPlanError(str(exc)) from exc
     perimeter = re.fullmatch(
@@ -100,21 +101,21 @@ def read_question(html, source=None):
     ):
         return MidpointArea("varignon", "ABCD", area, "A'B'C'D'")
     match = re.fullmatch(
-        r"Точка E\s*[—–-]\s*середина стороны ([ABCD]{2})\s*\.\s*Найдите площадь (трапеции|треугольника) ([ABCDE]{3,4})\s*\.",
+        r"Точка ([EG])\s*[—–-]\s*середина стороны ([ABCD]{2})\s*\.\s*Найдите площадь (трапеции|треугольника) ([ABCDEG]{3,4})\s*\.",
         rest,
     )
     if match is None:
         raise ContentPlanError(
             "one complete midpoint fact and polygon request are required"
         )
-    side, kind, target = match.groups()
+    point, side, kind, target = match.groups()
     mode = "trapezoid" if kind == "трапеции" else "triangle"
     canonical_side, canonical_target = (
         ("AD", "ABCE") if mode == "trapezoid" else ("CD", "ADE")
     )
     frames = []
     for frame in FRAMES:
-        mapping = str.maketrans("ABCD", frame)
+        mapping = str.maketrans("ABCDE", frame + point)
         if set(canonical_side.translate(mapping)) == set(side) and _cyclic(
             target, canonical_target.translate(mapping)
         ):
@@ -123,4 +124,4 @@ def read_question(html, source=None):
         raise ContentPlanError(
             "the target must be the stated midpoint triangle or trapezoid"
         )
-    return MidpointArea(mode, frames[0], area, target, side)
+    return MidpointArea(mode, frames[0], area, target, side, point)

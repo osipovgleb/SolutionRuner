@@ -102,7 +102,11 @@ def read(source, mode, requested, method):
     if not review or review["method"] != method:
         raise ContentPlanError("the complete named parent construction needs review")
     figure = DATA["figures"][source]
-    symbolic = symbolic_points(figure["kind"], figure["given"])
+    symbolic = symbolic_points(
+        figure["kind"],
+        figure["given"],
+        unmarked_step=figure.get("unmarked_step", False),
+    )
     names = tuple(re.findall(VERTEX, requested))
     result = answer(vertices, mode, requested)
     if method in {"projected_distance", "projected_tangent"}:

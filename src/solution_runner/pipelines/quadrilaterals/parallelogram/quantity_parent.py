@@ -2,7 +2,7 @@
 
 from ...core.errors import ContentPlanError
 from ..quantity_repair import repair_quantity
-from .quantity_figures import prepare as prepare_figures
+from .quantity_figures import DETAIL_KEY, prepare as prepare_figures
 from .quantity_model import RULES
 from .quantity_proofs import render
 from .quantity_sources import review_parent
@@ -30,5 +30,9 @@ def prepare(
             "the complete quantity question differs from its parent method"
         )
     return repair_quantity(
-        context, model.answer, render(model, pictures), keys, changes
+        context,
+        model.answer,
+        render(model, pictures, flat_transfer=DETAIL_KEY in keys),
+        keys,
+        changes,
     )

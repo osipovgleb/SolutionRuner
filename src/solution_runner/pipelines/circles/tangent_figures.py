@@ -1,7 +1,7 @@
 """Reuse complete unnumbered chord and tangent diagrams with strict ownership."""
 
 from . import static_figures
-from .tangent_model import read_question
+from .tangent_model import FAR_ARC_SOURCE, read_question
 
 TANGENTS = (
     "d6035e07-cca6-4352-80a7-e671530a4363",
@@ -17,8 +17,8 @@ SOURCES = {
     "two_tangents_arc": TANGENTS,
     "near_angle": ("04c45fcc-f49e-434f-b8fe-b3254ed2719a",),
     "near_arc": ("04c45fcc-f49e-434f-b8fe-b3254ed2719a",),
-    "far_angle": ("9d345fef-61ad-4320-ae6c-980925039824",),
-    "far_arc": ("9d345fef-61ad-4320-ae6c-980925039824",),
+    "far_angle": (FAR_ARC_SOURCE,),
+    "far_arc": (FAR_ARC_SOURCE,),
 }
 DETAILS = {
     "chord_thirty": "37a12d63-5fb7-446e-9cad-41be89cdaaa5",

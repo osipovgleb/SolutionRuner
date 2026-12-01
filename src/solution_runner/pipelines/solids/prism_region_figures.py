@@ -1,15 +1,25 @@
 """Retain reviewed body drawings and restore exact highlighted vertex subsets."""
 
 from ..core.errors import ContentPlanError
+from ..probability.solution_diagrams import spec
 from ..quadrilaterals.parallelogram.midpoint_figures import _attach
-from ..triangles.isosceles.side_altitude_figures import condition_changes
+from ..triangles.isosceles.side_altitude_figures import _identity, condition_changes
+from .prism_region_svg import render
 from .prism_sources import DATA, source_bytes
+
+KEY = "prism_region_solution"
 
 
 def validate(m, assets, owners):
-    if set(assets) - {"image_1", "image_2"}:
+    if set(assets) - {"image_1", "image_2", KEY} or {"image_2", KEY} <= assets.keys():
         raise ContentPlanError("the vertex-volume prism figure slot needs review")
     for key, a in assets.items():
+        if key == KEY:
+            if owners[key] != "solution":
+                raise ContentPlanError(
+                    "the generated prism figure belongs to the solution"
+                )
+            continue
         role = "condition" if key == "image_1" else "solution"
         f = DATA["figures"].get(a["asset_id"])
         if (
@@ -28,20 +38,18 @@ def validate(m, assets, owners):
         source_bytes(a["asset_id"])
 
 
+def choice(m, assets):
+    if "image_2" in assets:
+        return "image_2", assets["image_2"]["asset_id"], None
+    for scene in DATA["region_scenes"]:
+        if scene["body"] == m.body and scene["vertices"] == sorted(m.vertices):
+            return "image_2", scene["source"], None
+    return KEY, None, spec(KEY, render(m.body, m.vertices))
+
+
 def prepare(context, m, condition, assets, generated):
-    if generated:
-        raise ContentPlanError(
-            "compatible native vertex-volume diagrams need no generated copies"
-        )
-    compatible = [
-        s["source"]
-        for s in DATA["region_scenes"]
-        if s["body"] == m.body and s["vertices"] == sorted(m.vertices)
-    ]
-    if not compatible:
-        raise ContentPlanError(
-            "the highlighted prism vertex subset needs a reviewed diagram"
-        )
+    key, source, drawing = choice(m, assets)
+    identifier, url = _identity(key, source, drawing, generated)
     current = assets.get("image_1", {})
     source = current.get("asset_id", DATA["region_conditions"][m.body])
     changes = list(
@@ -52,11 +60,10 @@ def prepare(context, m, condition, assets, generated):
             "image_1",
             source,
             "/assets/" + source,
-            preserve_assets=("image_2",),
+            preserve_assets=("image_2", KEY),
         )
     )
-    old = assets.get("image_2")
-    source = old["asset_id"] if old else compatible[0]
-    picture, attached = _attach(old, "image_2", source, "/assets/" + source, "solution")
+    old = assets.get("image_2") or assets.get(KEY)
+    picture, attached = _attach(old, key, identifier, url, "solution")
     changes.extend(attached)
-    return m, tuple(changes), {"image_2": picture}, ("image_2",)
+    return m, tuple(changes), {key: picture}, (key,)

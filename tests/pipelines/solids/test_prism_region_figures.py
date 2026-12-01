@@ -45,6 +45,13 @@ def test_native_sources_roles_and_missing_exact_scene_restoration(case):
     assert plan(case, ctx).transformations == ()
 
 
+def test_explicit_vertices_word_is_accepted_in_the_source_question():
+    case = deepcopy(CASES[0])
+    condition = section(case["context"], "condition")
+    condition["html"] = condition["html"].replace("точки", "вершины")
+    assert read(case).vertices == ("A", "B", "C", "A_1")
+
+
 @pytest.mark.parametrize("task", ["245340", "245341", "245342", "245343", "245344"])
 @pytest.mark.parametrize("change", ["foreign", "url", "role", "duplicate"])
 def test_native_figure_identity_and_roles_are_strict(task, change):
@@ -79,3 +86,36 @@ def test_changed_vertices_cannot_reuse_old_highlighted_solution():
 def test_redundant_generated_copy_is_rejected():
     with pytest.raises(ContentPlanError):
         plan(CASES[0], generated_solution_assets=({"asset_key": "foreign"},))
+
+
+def test_missing_prism_scene_generates_the_requested_pyramid():
+    case = CASES[0]
+    ctx = deepcopy(case["context"])
+    ctx["normalized_content"]["assets"] = []
+    for key in ("condition", "solution"):
+        target = section(ctx, key)
+        soup = BeautifulSoup(target["html"], "html.parser")
+        for picture in soup.find_all("img"):
+            picture.decompose()
+        target["html"] = str(soup)
+        target["asset_keys"] = []
+    condition = section(ctx, "condition")
+    condition["html"] = condition["html"].replace(
+        'data-math-identifier="A">A</var><sub>1</sub> пра',
+        'data-math-identifier="C">C</var><sub>1</sub> пра',
+    )
+    handler = get_handler(GROUPS[case["group"]]["rule"])
+    (drawing,) = handler.diagram_specs(ctx)
+    svg = BeautifulSoup(drawing["svg_text"], "xml")
+    assert int(svg.svg["width"]) > 0 and int(svg.svg["height"]) > 0
+    assert {point["data-vertex"] for point in svg.select("circle[data-vertex]")} == {
+        "A",
+        "B",
+        "C",
+        "C_1",
+    }
+    result = plan(case, ctx)
+    replay(ctx, result.transformations)
+    assert section(ctx, "condition")["asset_keys"] == ["image_1"]
+    assert section(ctx, "solution")["asset_keys"] == [drawing["asset_key"]]
+    assert plan(case, ctx).transformations == ()

@@ -1,6 +1,7 @@
 """Reuse exact compatible midpoint images; relabel the reviewed style otherwise."""
 
 from types import SimpleNamespace
+from xml.etree import ElementTree as ET
 
 from bs4 import BeautifulSoup
 
@@ -10,11 +11,14 @@ from ...triangles.general.simple_angle_figures import _remapped
 from ...triangles.isosceles.planner import _section
 from ...triangles.isosceles.side_altitude_figures import _identity
 from ...triangles.right.basic_parent import _targeted
+from ...triangles.right.construction_svg import _tag
 from ...word_problems.common import rewrite
 from .midpoint_assets import PREFIX, read_assets, seed
 from .midpoint_model import read_question
 from .midpoint_sources import (
+    CONDITION_PAIRED_HEIGHTS,
     HEIGHT_CONDITION,
+    MIDPOINT_G_CONDITION,
     PERIMETER_CONDITION,
     PERIMETER_FIGURE,
     SOURCES,
@@ -28,11 +32,20 @@ from .midpoint_sources import (
 
 def _diagram(model, source, key):
     _, old_frame, _, names = SOURCES[source]
-    if model.frame == old_frame:
+    old_point = "G" if "G" in names else "E"
+    if model.frame == old_frame and getattr(model, "point", "E") == old_point:
         return None
-    inverse = str.maketrans(old_frame, "ABCD")
+    inverse = str.maketrans(old_frame + old_point, "ABCDE")
     transform = SimpleNamespace(name=lambda label: model.name(label.translate(inverse)))
-    return spec(key, _remapped(transform, source_bytes(source), names))
+    extra_glyphs = None
+    if getattr(model, "point", "E") == "G" and old_point != "G":
+        donor = ET.fromstring(source_bytes(MIDPOINT_G_CONDITION))
+        groups = [g for g in donor.findall(_tag("g")) if list(g.iter(_tag("path")))]
+        extra_glyphs = {"G": groups[SOURCES[MIDPOINT_G_CONDITION][3].index("G")]}
+    return spec(
+        key,
+        _remapped(transform, source_bytes(source), names, extra_glyphs=extra_glyphs),
+    )
 
 
 def selection(context):
@@ -68,7 +81,10 @@ def _select_figures(model, height_only, assets, owners):
     roles = {
         "trapezoid": (HEIGHT_CONDITION,)
         if height_only
-        else (TRAPEZOID_HEIGHT, TRAPEZOID_MEDIAN),
+        else tuple(
+            seed(assets[k]) for k, owner in owners.items() if owner == "condition"
+        )
+        + (TRAPEZOID_HEIGHT, TRAPEZOID_MEDIAN),
         "triangle": tuple(
             seed(assets[k]) for k, owner in owners.items() if owner == "condition"
         )
@@ -90,6 +106,7 @@ def _select_figures(model, height_only, assets, owners):
                     s
                     for s, (mode, frame, role, _) in SOURCES.items()
                     if (mode, frame, role) == (model.mode, model.frame, part)
+                    and s not in CONDITION_PAIRED_HEIGHTS
                 ),
                 source,
             )
@@ -164,6 +181,12 @@ def prepare(context, generated):
     ):
         raise ContentPlanError("the prepared midpoint figures differ from the methods")
     changes, pictures, keys = [], {}, []
+    added_assets = {
+        item["transformation_target_id"]: item["value"]
+        for item in (context.get("transformations") or {}).get("items", [])
+        if item.get("operation") == "add"
+        and str(item.get("transformation_target_id", "")).startswith("asset:")
+    }
     for part, old, source, key, diagram in figures:
         identifier, url = _identity(
             key,
@@ -173,6 +196,23 @@ def prepare(context, generated):
         )
         owner = "condition" if part == "condition" else "solution"
         image, asset_changes = _attach(old, key, identifier, url, owner)
+        if owner == "solution" and model.mode == "trapezoid" and not height_only:
+            figure = "<center>" + image + "</center>"
+            target = "asset:" + key
+            placement = {"position": len(keys), "html": figure}
+            previous = added_assets.get(target)
+            if asset_changes:
+                asset_changes[0]["value"].update(placement)
+                if previous:
+                    asset_changes[0]["operation"] = "add"
+            elif previous and any(previous.get(k) != v for k, v in placement.items()):
+                asset_changes.append(
+                    {
+                        "transformation_target_id": target,
+                        "operation": "add",
+                        "value": {**previous, **placement},
+                    }
+                )
         changes.extend(asset_changes)
         if owner == "solution":
             pictures[part] = "<center>" + image + "</center>"

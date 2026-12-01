@@ -23,7 +23,7 @@ RULES = {
     "circle-secant-angle-arc-difference": "secants",
 }
 END = r"\s*\.\s*Ответ дайте в градусах\s*\."
-DIAMETERS = r"(?:[ВB] окружности с центром O\s+(?:отрезки\s+)?AC\s+и\s+BD\s*[—–-]\s*диаметры|Отрезки AC\s+и\s+BD\s*[—–-]\s*диаметры окружности с центром O\s*)\s*\.\s*"
+DIAMETERS = r"(?:[ВB] окружности с центром O\s+(?:отрезки\s+)?AC\s+и\s+BD\s*[—–-]\s*диаметры|(?:Отрезки )?AC\s+и\s+BD\s*[—–-]\s*диаметры окружности с центром O\s*)\s*\.\s*"
 PATTERNS = (
     (
         "special_inscribed",
@@ -41,7 +41,12 @@ PATTERNS = (
     ),
     (
         "difference_equation",
-        rf"Центральный угол(?: окружности)? на\s+(.+?)\s*{DEGREE}\s+больше (?:острого )?вписанного угла, опирающегося на ту же дугу (?:данной )?окружности\s*\.\s*Найдите (вписанный|центральный) угол"
+        rf"Центральный угол(?: окружности)? на\s+(.+?)\s*{DEGREE}\s+больше (?:острого )?вписанного угла, опирающегося на ту же дугу (?:данной )?окружности\s*\.\s*Найдите ((?:вписанный|центральный) угол|величину (?:вписанного|центрального) угла)"
+        + END,
+    ),
+    (
+        "difference_equation",
+        rf"Вписанный угол(?: ACB)? окружности на\s+(.+?)\s*{DEGREE}\s+меньше центрального угла(?: AOB)?\s*,\s*опирающегося на ту же дугу (?:данной )?окружности\s*\.\s*Найдите ((?:вписанный|центральный) угол)"
         + END,
     ),
     (
@@ -62,7 +67,7 @@ PATTERNS = (
     (
         "diameters_central",
         DIAMETERS
-        + rf"(?:Вписанный угол|Угол) ACB\s+равен\s+(.+?)\s*{DEGREE}\s*\.\s*Найдите (?:центральный угол|величину угла) AOD"
+        + rf"(?:Вписанный угол|Угол) ACB\s+равен\s+(.+?)\s*{DEGREE}\s*\.\s*Найдите (?:(?:центральный )?угол|величину угла) AOD"
         + END,
     ),
     (
@@ -97,7 +102,7 @@ def _model(mode, groups, text):
         return CircleAngle(mode, (central,), answer)
 
     central = mode == "central_difference" or (
-        mode == "difference_equation" and groups[-1] == "центральный"
+        mode == "difference_equation" and "центральн" in groups[-1]
     )
     values = groups[:1] if mode == "difference_equation" else groups
     percent = mode == "fraction" and values[0].endswith("%")

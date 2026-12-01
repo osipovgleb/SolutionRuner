@@ -24,7 +24,7 @@ _SIGNED = rf"[−–-]?{NUMBER}"
 _DECL = re.compile(
     rf"\\(?:vec|overrightarrow)\{{(?P<name>[a-z])\}}\s*=?\s*\(\s*(?P<x>{_SIGNED})\s*;\s*(?P<y>{_SIGNED})\s*\)"
 )
-_GIVEN = re.compile(r"Даны векторы (?P<decl>.+)\. Найдите (?P<ask>.+)\.")
+_GIVEN = re.compile(r"Даны (?:(?P<three>три) вектора|векторы) (?P<decl>.+)\. Найдите (?P<ask>.+)\.")
 _SINGLE = re.compile(r"Найдите длину вектора (?P<expr>.+), если (?P<decl>.+)\.")
 _TOKEN = re.compile(
     r"\\(?:vec|overrightarrow)\{(?:[a-z]|[A-Z]{2})\}|\\frac\{\d+\}\{[1-9]\d*\}|\d+(?:\.\d+)?|\\cdot|[()+*−–-]"
@@ -323,6 +323,8 @@ def build_context_repair_plan(context):
     if match is None and single is None:
         raise UnsupportedCondition("unsupported complete coordinate-vector condition")
     vectors = _declarations((match or single)["decl"])
+    if match and match["three"] and len(vectors) != 3:
+        raise UnsupportedCondition("three vector declarations are required")
     mode, expression = _ask(match["ask"]) if match else ("length", single["expr"])
     answer, html = solve(vectors, mode, expression)
     return finish(condition, answer_section, solution, answer, html)

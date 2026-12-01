@@ -155,7 +155,7 @@ def choose(model, current):
     )
     if model.topology == 0:
         return "zero", FONT_SOURCE
-    if SOURCES[current][1:6] == expected and not SOURCES[current][6]:
+    if current and SOURCES[current][1:6] == expected and not SOURCES[current][6]:
         return "native", current
     compatible = [s for s, v in SOURCES.items() if v[1:6] == expected]
     uncropped = [s for s in compatible if not SOURCES[s][6]]

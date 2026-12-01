@@ -21,6 +21,10 @@ BARE = "046e3609-22e3-41c4-be82-0f3022ce9151"
 RHOMBUS = "0a581314-6063-4c87-95eb-073086a172f4"
 SINE_KEY = "quantity_sine_condition"
 DETAIL_KEY = "quantity_transfer_detail"
+LEGACY_CONDITIONS = {
+    "bisector_ratio": "4d7d2c32-6d4f-4a3a-ac57-402cfc351d31",
+    "sixty_diagonal": "94d8fd9e-2ee6-4672-838d-66b909042e21",
+}
 
 
 def selection(context):
@@ -60,6 +64,8 @@ def selection(context):
             "bisector_double": DOUBLE_SOURCE,
         }.get(model.mode, RHOMBUS)
     )
+    if source and source == LEGACY_CONDITIONS.get(model.mode):
+        primary = source
     source_bytes(primary)
     if model.mode == "transfer":
         allowed = {"image_1": REFERENCE, "image_2": DETAIL, DETAIL_KEY: None}
@@ -127,6 +133,7 @@ def prepare(context, generated):
         changes = condition_changes(context, condition, current, key, identifier, url)
         return model, changes, {}, ()
     pictures, changes, keys = {}, [], []
+    stored_items = (context.get("transformations") or {}).get("items", [])
     for part, key, source, drawing, current in (
         ("reference", "image_1", REFERENCE, None, assets.get("image_1")),
         (
@@ -141,7 +148,37 @@ def prepare(context, generated):
             key, source, drawing, tuple(g for g in generated if g["asset_key"] == key)
         )
         image, delta = _attach(current, key, identifier, url, "solution")
-        pictures[part] = "<center>" + image + "</center>"
+        if key == DETAIL_KEY:
+            # TeacherHelper replays added media separately from the section body.
+            # A top-level figure at the tail survives that replay in a flat solution.
+            figure = "<figure><center>" + image + "</center></figure>"
+            pictures[part] = figure
+            target = "asset:" + key
+            prior_add = next(
+                (
+                    item
+                    for item in stored_items
+                    if item.get("transformation_target_id") == target
+                    and item.get("operation") == "add"
+                ),
+                None,
+            )
+            if prior_add and not delta:
+                value = prior_add["value"]
+                if (value.get("position"), value.get("html")) != (1, figure):
+                    delta = [
+                        {
+                            "transformation_target_id": target,
+                            "operation": "add",
+                            "value": dict(value),
+                        }
+                    ]
+            if delta:
+                delta[0]["value"].update(position=1, html=figure)
+                if prior_add:
+                    delta[0]["operation"] = "add"
+        else:
+            pictures[part] = "<center>" + image + "</center>"
         changes.extend(delta)
         keys.append(key)
     return model, tuple(changes), pictures, tuple(keys)

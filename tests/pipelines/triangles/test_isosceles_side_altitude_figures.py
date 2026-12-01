@@ -131,3 +131,26 @@ def test_already_attached_correct_note_drawing_is_reused_in_condition():
         and source == "cb42a1f2-647b-46d4-8694-ef6fa14a4cdf"
         and diagram is None
     )
+def test_replacing_a_previously_added_condition_asset_keeps_add_operation():
+    from solution_runner.pipelines.triangles.isosceles.side_altitude_figures import (
+        condition_changes,
+    )
+
+    condition = {
+        "section_id": "condition:1",
+        "asset_keys": ["image_1"],
+        "html": '<p>Условие <img data-asset-key="image_1" data-asset-id="old" '
+        'data-transformation-target-id="asset:image_1" src="/assets/old"/></p>',
+    }
+    current = {"asset_key": "image_1", "asset_id": "old"}
+    context = {
+        "normalized_content": {"assets": [current]},
+        "transformations": {
+            "items": [{"transformation_target_id": "asset:image_1", "operation": "add"}]
+        },
+    }
+    asset, section = condition_changes(
+        context, condition, current, "image_1", "new", "/assets/new"
+    )
+    assert asset["operation"] == "add"
+    assert section["value"]["asset_keys"] == ["image_1"]

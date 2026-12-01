@@ -145,6 +145,29 @@ def test_generated_letter_keeps_native_wireframe_and_unique_svg_ids(task, source
     assert len(ids) == len(set(ids))
 
 
+@pytest.mark.parametrize(
+    "task, names, answer",
+    [
+        ("284679", ("K", "AB", "BC", "SK"), 24),
+        ("285039", ("K", "KS"), 18),
+    ],
+)
+def test_new_point_name_is_used_in_model_and_drawing(task, names, answer):
+    from solution_runner.pipelines.solids.pyramid_figures import diagram_specs, selection
+
+    case = next(case for case in CASES if case["task"] == task)
+    ctx = deepcopy(case["context"])
+    condition = section(ctx, "condition")
+    condition["html"] = condition["html"].replace(
+        '"M">M' if task == "284679" else 'latex="N"',
+        '"K">K' if task == "284679" else 'latex="K"',
+    ).replace("SM=4", "SK=4").replace('latex="NS"', 'latex="KS"')
+    model, *_ = selection(ctx)
+    assert model.names == names
+    assert model.answer == answer
+    assert 'id="label-K"' in diagram_specs(ctx)[0]["svg_text"]
+
+
 @pytest.mark.parametrize("source", list(DATA["floor"]))
 def test_numeric_transcription_must_match_exact_source_revision(source, monkeypatch):
     monkeypatch.setitem(DATA["floor"][source], "sha256", "foreign")

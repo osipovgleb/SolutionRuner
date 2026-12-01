@@ -118,6 +118,18 @@ def read_question(html):
     text = text.replace("ё", "е")
     text = re.sub(r"\^\{?\\circ\}?", "°", text)
     text = re.sub(r"\s+([.,])", r"\1", text)
+    named_height_median = re.fullmatch(
+        r"[ВB] прямоугольном треугольнике из вершины прямого угла проведены высота CH и медиана CM, угол B равен "
+        + _VALUE
+        + r"\. Найдите угол (?:MCH|HCM)\."
+        + _DEGREES,
+        text,
+    )
+    if named_height_median:
+        value = _acute(named_height_median["value"])
+        return ConstructionAngles(
+            "HM", 90 - value, value, "separation", "named_b", (value,)
+        )
     for given_kind, pattern in _GIVENS:
         match = re.match(pattern, text)
         if match is None:

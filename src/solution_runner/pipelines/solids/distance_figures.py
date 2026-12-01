@@ -24,6 +24,7 @@ from .spatial_distance_model import MODES, read_question
 
 CONDITION = "box_distance_condition"
 SOLUTION = "box_distance_solution"
+LEGACY_DIAGONAL_CONDITION = "0769af3a-0b2e-4dec-b7b7-d5f300aed865"
 ROLES = {
     "distance_squared": (
         ("condition", "image_1", "f4689cbc-e217-4787-85bf-30a406dc5ce7"),
@@ -129,6 +130,14 @@ def _read(context):
             else "solution"
         )
         if (
+            model.mode == "diagonal"
+            and key == "image_1"
+            and owners[key] == "condition"
+            and a["asset_id"] == LEGACY_DIAGONAL_CONDITION
+        ):
+            source_bytes(a["asset_id"])
+            continue
+        if (
             owners[key] != expected
             or model.mode == "diagonal"
             and key in {"image_2", CONDITION}
@@ -197,8 +206,12 @@ def selection(context, *, preferred_sources=(), parent_method_sources=()):
             + [base]
             + list(MODE_SOURCES[m.mode])
         )
-        source = next(
-            (s for s in candidates if compatible(m, s, role, native_key)), None
+        source = (
+            None
+            if m.mode == "diagonal" and owners.get("image_1") == "condition"
+            else next(
+                (s for s in candidates if compatible(m, s, role, native_key)), None
+            )
         )
         key = (
             native_key
@@ -269,7 +282,12 @@ def prepare(context, generated, *, preferred_sources=(), parent_method_sources=(
     changes = []
     pictures = {}
     keys = []
-    desired = set()
+    desired = (
+        {"image_1"}
+        if m.mode == "diagonal"
+        and assets.get("image_1", {}).get("asset_id") == LEGACY_DIAGONAL_CONDITION
+        else set()
+    )
     for role, old, source, key, drawing in figures:
         if m.mode in MODES:
             m = spatial_distance_sources.with_symbols(m, source)

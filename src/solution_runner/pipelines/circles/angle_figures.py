@@ -16,24 +16,41 @@ from .quantity_sources import source_bytes
 KEY = "circle_two_arcs"
 LEGACY_RATIO_DETAIL = "efe00e1f-ac2e-450b-aa7d-166764145c7b"
 SOURCES = {
-    "cyclic_opposite": ("b2848d10-0706-4113-b70b-fee6abd8eb06",),
+    "cyclic_opposite": (
+        "b2848d10-0706-4113-b70b-fee6abd8eb06",
+        "410e6e3b-e0e1-4b76-a2d8-063a386e20de",
+    ),
     "triangle_arc_ratio": (
         "93bf921d-8eb2-48ae-ac48-10b377c66641",
         "02f4ca89-190b-489e-8a40-02295b1a6991",
     ),
-    "cyclic_four_arcs": ("b2848d10-0706-4113-b70b-fee6abd8eb06",),
+    "cyclic_four_arcs": (
+        "b2848d10-0706-4113-b70b-fee6abd8eb06",
+        "410e6e3b-e0e1-4b76-a2d8-063a386e20de",
+    ),
     "cyclic_arc_ratio": ("b2848d10-0706-4113-b70b-fee6abd8eb06",),
     "cyclic_sum": (
+        "aaf77ba7-3864-4101-8574-aa6fbcb3211c",
         "81716d48-eee4-4e17-884b-3ef8bedd9276",
         "fe7c367d-af9e-4cfd-8626-cf65c3c64ac2",
     ),
-    "cyclic_difference": ("5cbeeb21-d482-4558-8370-cf2fa3dea811",),
+    "cyclic_difference": (
+        "5cbeeb21-d482-4558-8370-cf2fa3dea811",
+        "107b7b18-8008-49f0-9790-732902e33ce2",
+    ),
     "cyclic_largest": (
         "a581e5c7-5ae0-4d79-83a1-c70ea8452116",
         "fd4a0e7f-e14a-49f6-a218-c19216826aed",
+        "104f2cbc-3d13-45a2-8c5d-febeb7e254fe",
+        "b5132e1a-aacb-4b6d-aabe-69c01aa7f954",
+        "aeaa1280-ab07-4ad9-9548-13f4f3b49366",
     ),
     "central_difference": ("515f640e-4cd6-40ee-94b4-d171ac58f6ad",),
-    "difference_equation": ("e37b7d86-ef1d-473b-8ef1-2777aefff55d",),
+    "difference_equation": (
+        "e37b7d86-ef1d-473b-8ef1-2777aefff55d",
+        "5ad384a6-029a-4608-9d28-99413f644cba",
+        "71dd57d5-6fc2-4107-9e88-fb0e3f464a49",
+    ),
     "fraction": (
         "40ccd98b-48c9-469c-b30c-bbd010257d7c",
         "e5fc5324-bed5-42ef-a335-d244924dfe9a",

@@ -11,7 +11,7 @@ def source_bytes(source, sources):
     if source not in sources:
         raise ContentPlanError("the solid diagram needs review")
     canonical, digest = sources[source]
-    name = canonical if canonical.endswith(".png") else canonical + ".svgz"
+    name = canonical if canonical.endswith((".png", ".jpg")) else canonical + ".svgz"
     raw = files(__package__).joinpath("assets/" + name).read_bytes()
     if name.endswith(".svgz"):
         raw = gzip.decompress(raw)

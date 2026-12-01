@@ -16,11 +16,22 @@ _PARENTS = {
 }
 
 
+_REWRITTEN_PARENTS = {
+    "isosceles-triangle-27619-area-from-side-and-base": (
+        "fba49af2d6354787bc6fa2f0c3f60d7237c133238d187c7e78811ccfad7c507b",
+        "f2040352-168b-4dfd-953c-da0f433aba13",
+    ),
+}
+
+
 def review_parent(html, rule):
-    if not isinstance(html, str) or hashlib.sha256(
-        html.encode()
-    ).hexdigest() != _PARENTS.get(rule):
-        raise ContentPlanError("the full parent area method must be reviewed")
+    digest = hashlib.sha256(html.encode()).hexdigest() if isinstance(html, str) else None
+    if digest and digest == _PARENTS.get(rule):
+        return None
+    rewritten = _REWRITTEN_PARENTS.get(rule)
+    if rewritten and digest == rewritten[0]:
+        return rewritten[1]
+    raise ContentPlanError("the full parent area method must be reviewed")
 
 
 def _sine(m):

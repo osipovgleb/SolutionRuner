@@ -8,10 +8,23 @@ from orthogonal_element_cases import BOUND, PENDING, model
 from orthogonal_element_oracle import verify
 
 from solution_runner.pipelines.core.errors import ContentPlanError
+from solution_runner.pipelines.solids.orthogonal_element_distance import construction
 from solution_runner.pipelines.solids.orthogonal_element_geometry import answer, frame
-from solution_runner.pipelines.solids.orthogonal_element_model import projection, read
+from solution_runner.pipelines.solids.orthogonal_element_model import Element, projection, read
 from solution_runner.pipelines.solids.orthogonal_element_proofs import render
 from solution_runner.pipelines.solids.orthogonal_element_sources import DATA
+
+
+def test_horizontal_projection_names_the_edge_that_contains_its_foot():
+    given = {"width": "8", "depth": "6", "height": "10", "rise": "3", "upper_width": "4"}
+    vertices = frame("step", given)
+    vertices["K"] = projection(vertices, ("C_1", "A_2"), "x_face")
+    request = "A_2C_1"
+    m = Element(
+        "step", given, vertices, vertices, "distance", request, ("A_2", "C_1"),
+        "projected_distance", "K", answer(vertices, "distance", request),
+    )
+    assert "<i>DD<sub>2</sub></i>" in construction(m)
 
 
 @pytest.mark.parametrize("case", BOUND, ids=lambda c: c["task"])

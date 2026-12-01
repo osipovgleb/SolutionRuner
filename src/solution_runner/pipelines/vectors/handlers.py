@@ -75,6 +75,7 @@ HANDLERS += (
         inputs=(("condition_asset_bytes", "condition_asset_bytes"),),
         requires_parent_condition_asset=False,
         requires_condition_asset_download=True,
+        allow_non_svg_condition_asset=True,
     ),
     HandlerSpec(
         "vector-coordinate-operations",

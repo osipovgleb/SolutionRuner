@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from solution_runner.pipelines.core.content_context import _condition_asset_id
 from solution_runner.pipelines.core.content_runtime import (
     _ensure_required_assets,
     _preserving_solution_transformations,
@@ -11,6 +12,19 @@ from solution_runner.pipelines.equations.group_trigonometric import _ASSETS
 
 
 RULE = "trigonometric-table-value-affine-argument"
+
+
+def test_parent_uses_the_replacement_picture_owned_by_its_condition():
+    context = {
+        "normalized_content": {
+            "sections": [{"key": "condition", "asset_keys": ["replacement"]}],
+            "assets": [
+                {"kind": "ordinary_image", "asset_key": "replacement", "asset_id": "correct"},
+                {"kind": "ordinary_image", "asset_key": "detail", "asset_id": "unrelated"},
+            ],
+        },
+    }
+    assert _condition_asset_id(context) == "correct"
 
 
 def _context() -> dict:

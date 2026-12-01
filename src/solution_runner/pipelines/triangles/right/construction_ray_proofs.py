@@ -27,9 +27,13 @@ _PARENTS = {
 
 
 def review_parent(html, rule):
-    if not isinstance(html, str) or hashlib.sha256(
-        html.encode()
-    ).hexdigest() != _PARENTS.get(rule):
+    reviewed = {_PARENTS.get(rule)}
+    if rule == HEIGHT_MEDIAN:
+        reviewed.add("280b44c289af9407bb8bb5d9827a7fe42df76f67990969db4635b6af93b4ddd4")
+    if (
+        not isinstance(html, str)
+        or hashlib.sha256(html.encode()).hexdigest() not in reviewed
+    ):
         raise ContentPlanError("the complete two-ray parent method must be reviewed")
 
 
