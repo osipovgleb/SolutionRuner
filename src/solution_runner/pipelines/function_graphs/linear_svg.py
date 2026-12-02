@@ -79,23 +79,30 @@ def snap(position, mapping, step):
     return value
 
 
-def marked_line(root, color, axes):
+def marked_line(root, color, axes, *, reference=None):
     markers = [
-        n for n in root.iter(NS + "circle") if n.get("fill", "").upper() == color
+        (float(n.get("cx")), float(n.get("cy")))
+        for n in root.iter(NS + "circle")
+        if n.get("fill", "").upper() == color
     ]
+    xmap, ymap, sx, sy = axes
+    if reference is not None:
+        pixel_x = {value: px for px, value in xmap}
+        pixel_y = {value: px for px, value in ymap}
+        if any(x not in pixel_x or y not in pixel_y for x, y in reference):
+            raise ContentPlanError("a reviewed point must be on the coordinate grid")
+        markers = [(pixel_x[x], pixel_y[y]) for x, y in reference]
     lines = [n for n in root.iter(NS + "line") if n.get("stroke", "").upper() == color]
     if len(markers) != 2 or len(lines) != 1:
         raise ContentPlanError(
             "each linear graph needs one straight line and two marked points"
         )
-    xmap, ymap, sx, sy = axes
     x1, y1, x2, y2 = (float(lines[0].get(k)) for k in ("x1", "y1", "x2", "y2"))
     length = hypot(x2 - x1, y2 - y1)
     if length == 0:
         raise ContentPlanError("a graph line must be nondegenerate")
     points = []
-    for marker in markers:
-        x, y = float(marker.get("cx")), float(marker.get("cy"))
+    for x, y in markers:
         distance = abs((y2 - y1) * x - (x2 - x1) * y + x2 * y1 - y2 * x1) / length
         if distance > min(sx, sy) * 0.05:
             raise ContentPlanError(
@@ -105,13 +112,24 @@ def marked_line(root, color, axes):
     return {"color": color, "points": points}
 
 
-def read(data):
+def read(data, *, reference_lines=()):
     try:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
         raise ContentPlanError("invalid linear-function SVG") from exc
     axes = frame(root)
     colors = {n.get("fill", "").upper() for n in root.iter(NS + "circle")}
+    if reference_lines:
+        if (
+            colors
+            or len(reference_lines) != 1
+            or reference_lines[0]["color"] not in COLORS
+        ):
+            raise ContentPlanError(
+                "one reviewed reference line without circle markers is required"
+            )
+        entry = reference_lines[0]
+        return [marked_line(root, entry["color"], axes, reference=entry["points"])]
     if not colors or not colors <= set(COLORS):
         raise ContentPlanError("only the inspected graph marker colors are supported")
     return [marked_line(root, color, axes) for color in COLORS if color in colors]

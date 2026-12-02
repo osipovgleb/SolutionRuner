@@ -77,6 +77,16 @@ def test_simple_decimal_product_reads_plain_text_condition() -> None:
     assert build_simple_decimal_product_plan(context).answer == "8,16"
 
 
+def test_simple_decimal_product_reads_attribute_free_source_wrappers() -> None:
+    context = _context(r"2{,}1\cdot9{,}6")
+    context["normalized_content"]["sections"][0]["html"] = (
+        '<p><span>Найдите значение выражения '
+        r'<span data-inline-latex="2{,}1\cdot9{,}6"></span> .</span><span></span></p>'
+    )
+
+    assert build_simple_decimal_product_plan(context).answer == "20,16"
+
+
 def test_decimal_product_ratio_profiles_cover_profile_and_base() -> None:
     profiles = all_group_profiles()
     for key in ("77392", "ege-base-77392"):

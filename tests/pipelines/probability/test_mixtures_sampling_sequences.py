@@ -166,3 +166,52 @@ def test_inconsistent_parameters_cannot_produce_a_plan(task, old, new):
     with pytest.raises(ValueError):
         _plan(case, context)
     assert context == original
+
+
+def test_marker_pair_can_include_a_yellow_background_population():
+    from solution_runner.pipelines.probability.without_replacement import solve
+
+    text = (
+        "В коробке 7 синих, 6 красных и 12 жёлтых фломастеров. Случайным образом выбирают два фломастера. "
+        "Какова вероятность того, что окажутся выбраны один синий и один красный фломастер?"
+    )
+    assert solve(text)[0] == "0,14"
+
+
+def test_reviewed_packaged_battery_question_is_corrected_before_solving(monkeypatch):
+    from hashlib import sha256
+
+    case = next(c for c in CASES if c["task"] == "320211")
+    context = deepcopy(case["context"])
+    context["problem_id"] = "reviewed-battery"
+    condition = next(
+        s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
+    )
+    condition["html"] = (
+        "<p>Автоматическая линия изготавливает батарейки. Вероятность того, что готовая "
+        "батарейка неисправна, равна 0,02. Перед упаковкой каждая батарейка проходит "
+        "систему контроля. Вероятность того, что система забракует неисправную батарейку, "
+        "равна 0,99. Вероятность того, что система по ошибке забракует исправную батарейку, "
+        "равна 0,01. " + mixtures._PACKAGED_BATTERY_QUESTION
+    )
+    with pytest.raises(mixtures.UnsupportedCondition):
+        _plan(case, context)
+    monkeypatch.setitem(
+        mixtures._REVIEWED_BATTERY_CONDITIONS,
+        context["problem_id"],
+        sha256(condition["html"].encode()).hexdigest(),
+    )
+    plan = _plan(case, context)
+    assert plan.answer == "0,0296"
+    assert "случайно выбранная изготовленная батарейка" in plan.condition_html
+    correction = next(
+        t
+        for t in plan.transformations
+        if t["transformation_target_id"].startswith("section:condition")
+    )
+    assert correction["value"]["html"] == plan.condition_html
+    condition["html"] = correction["value"]["html"]
+    assert not any(
+        t["transformation_target_id"].startswith("section:condition")
+        for t in _plan(case, context).transformations
+    )

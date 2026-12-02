@@ -20,14 +20,21 @@ from .solution_formatting import vertical_derivation
 RULE = "elementary-equations-26667-quadratic-root-selector"
 PARENT_PROBLEM_ID = "095f3b3a-83aa-429e-ab8d-8feceeb37f53"
 
-_CONDITION = re.compile(
-    r"(?:Найдите корень уравнения|Решите уравнение):? "
+_STANDARD_FORMULA = (
     r"(?P<a_sign>-?)(?P<a_value>\d*)x\^\{2\}"
     r"(?:(?P<b_sign>[+-])(?P<b_value>\d*)x)?"
-    r"(?:(?P<c_sign>[+-])(?P<c_value>\d+))?=0\. "
+    r"(?:(?P<c_sign>[+-])(?P<c_value>\d+))?=0"
+)
+
+_CONDITION = re.compile(
+    rf"(?:Найдите корень уравнения|Решите уравнение):? {_STANDARD_FORMULA}\. "
     r"Если уравнение имеет (?:более|больше) одного корня, "
     r"(?:в ответе )?(?:укажите|запишите) "
     r"(?P<kind>меньший|больший) из них\."
+)
+
+_NEGATIVE_ROOT_CONDITION = re.compile(
+    rf"Найдите (?P<kind>отрицательный) корень уравнения:? {_STANDARD_FORMULA}\."
 )
 
 _SHIFTED_CONDITION = re.compile(
@@ -162,6 +169,7 @@ def _condition_parts(condition_html: str) -> tuple[str, re.Match[str], str]:
     )
     for kind, pattern in (
         ("standard", _CONDITION),
+        ("standard", _NEGATIVE_ROOT_CONDITION),
         ("shifted", _SHIFTED_CONDITION),
         ("transposed", _TRANSPOSED_CONDITION),
         ("right-affine", _RIGHT_AFFINE_CONDITION),
@@ -219,7 +227,14 @@ def build_repair_plan(
     roots = sorted(
         (Fraction(-b - square_root, 2 * a), Fraction(-b + square_root, 2 * a))
     )
-    chosen = roots[0] if match.group("kind") == "меньший" else roots[-1]
+    selection = match.group("kind")
+    if selection == "отрицательный":
+        negative_roots = {root for root in roots if root < 0}
+        if len(negative_roots) != 1:
+            raise RightTrianglePlanError("quadratic does not have a unique negative root")
+        chosen = negative_roots.pop()
+    else:
+        chosen = roots[0] if selection == "меньший" else roots[-1]
     expected_solution = _solution_html(
         formula,
         a,

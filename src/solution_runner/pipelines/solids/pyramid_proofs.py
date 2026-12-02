@@ -14,6 +14,7 @@ BASE = {
     "center_area",
 }
 RATIOS = {
+    "independent_volume_scale",
     "scale_height",
     "scale_volume",
     "scale_area",
@@ -31,6 +32,15 @@ RATIOS = {
 
 
 def render(m, pictures):
+    if m.kind in {"side_from_face_tangent", "base_midpoint_dihedral"}:
+        diagrams = "".join(
+            "<center>" + picture + "</center>" for picture in pictures.values()
+        )
+        return diagrams + (
+            regular.side_from_face_tangent(m)
+            if m.kind == "side_from_face_tangent"
+            else regular.base_midpoint_dihedral(m)
+        )
     prefix = "".join("<p>" + p + "</p>" for p in pictures.values())
     if m.kind in BASE:
         return prefix + basic.base(m)

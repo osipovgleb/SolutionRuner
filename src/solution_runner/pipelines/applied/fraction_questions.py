@@ -86,11 +86,11 @@ class Question:
 
 def normalize(text):
     text = text.replace(r"\,", "").replace(r"\%", "%")
-    for unit in ["Ом", "К"]:
+    for unit in ["Ом", "К", "В", "см", "Гц", "с"]:
         text = text.replace(r"\mathrm{" + unit + "}", unit)
-    text = re.sub(r"(?<=\d)Ом", " Ом", text)
+    text = re.sub(r"(?<=\d)(?=(?:Ом|В|см|Гц|м/с)\b)", " ", text)
     text = text.replace(r"\nu", "v").replace("ν", "v")
-    text = text.replace("ω", r"\omega")
+    text = text.replace("ω", r"\omega").replace("ε", r"\epsilon")
     text = text.replace("ульт-развуковые", "ультразвуковые").replace(
         "приемни-ком", "приемником"
     )
@@ -112,8 +112,9 @@ def read_formula(raw, aliases, expected):
 
 
 def make_question(kind, match):
-    equal = kind == "medium_equal"
-    kind = "medium" if equal else kind
+    equal = kind.endswith("_equal")
+    sonar_maximum = kind == "sonar_maximum"
+    kind = kind.removesuffix("_equal").removesuffix("_maximum")
     law, aliases, names, label, unit = _LAWS[kind]
     values = {
         k: scalar(v.replace(" ", ""))
@@ -147,7 +148,11 @@ def make_question(kind, match):
         right_open=right_open,
     )
     relation = (
-        "eq" if equal or kind == "sonar" else "le" if kind == "short_circuit" else "ge"
+        "le"
+        if sonar_maximum or kind == "short_circuit"
+        else "eq"
+        if equal or kind == "sonar"
+        else "ge"
     )
     if match.groupdict().get("strict"):
         relation = "gt"
@@ -162,7 +167,7 @@ def make_question(kind, match):
         values,
         denominators,
         match["formula"],
-        kind == "medium" and not equal,
+        sonar_maximum or kind == "medium" and not equal,
     )
 
 

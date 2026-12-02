@@ -19,10 +19,10 @@ from .common import (
 )
 
 _SUM = re.compile(
-    rf"В случайном эксперименте бросают (?P<n>{COUNT}) игральные кости\. Найдите вероятность того, что в сумме выпадет (?P<sum>\d+) очк(?:о|а|ов)\."
+    rf"В случайном эксперименте бросают (?P<n>{COUNT}) игральные кости\. Найдите вероятность того, что (?:в сумме выпадет (?P<sum>\d+) очк(?:о|а|ов)|сумма выпавших очков равна (?P<sum_value>\d+))\."
 )
 _COUNT = re.compile(
-    r"Игральный кубик бросают дважды\. Сколько элементарных исходов опыта благоприятствуют событию (?:«)?А = (?:\\?\{)?сумма очков равна (?P<sum>\d+)(?:\\?\})?(?:»)?\?"
+    r"Игральный кубик бросают дважды\. Сколько элементарных исходов опыта благоприятствуют событию (?:«)?А = (?:«|\\?\{)?сумма очков равна (?P<sum>\d+)(?:\\?\})?(?:»)?\?"
 )
 _CONDITIONAL = re.compile(
     r"Симметричную игральную кость бросили (?P<n>\d+) раз(?:а)?\. Известно, что в сумме выпало (?P<sum>\d+) очков\. Какова вероятность события «хотя бы раз выпало (?P<face>\d+) очк(?:о|а|ов)»\?"
@@ -59,7 +59,7 @@ class DiceCase:
 def parse(text: str) -> DiceCase:
     text, places = rounding(normalize(text))
     if match := _SUM.fullmatch(text):
-        return DiceCase(count(match["n"]), "sum", int(match["sum"]), places=places)
+        return DiceCase(count(match["n"]), "sum", int(match["sum"] or match["sum_value"]), places=places)
     if match := _COUNT.fullmatch(text):
         if places is not None:
             raise UnsupportedCondition("an elementary-outcome count is an integer")

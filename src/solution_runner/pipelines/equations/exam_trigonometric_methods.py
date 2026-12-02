@@ -1,7 +1,7 @@
 """Read parent methods and compile rational equations in a reviewed base angle."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 import sympy as sp
@@ -168,6 +168,11 @@ def compile_reviewed(
         raise UnsupportedCondition(
             "scaled rational equations require only sine and cosine"
         )
+    from .exam_trigonometric_rational import compile_half_angle_fraction
+
+    half_angle = compile_half_angle_fraction(values, atoms, denominators, preferred)
+    if half_angle is not None:
+        return replace(half_angle, identities=constants + half_angle.identities)
     from .exam_trigonometric_folding import normalize_base
 
     values, atoms, scale, unit, preferred_scale, rewritten, power_angle = (
@@ -188,6 +193,7 @@ def compile_reviewed(
     )
     if original_poles and (
         expression.is_polynomial(S, C)
+        or (0 in values and expression.free_symbols == {S, C})
         or any(
             len(p.free_symbols) != 1 or sp.Poly(p, *p.free_symbols).length() != 1
             for p in original_poles

@@ -2,13 +2,16 @@
 
 import json
 import re
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from bs4 import BeautifulSoup
+
 from . import condition_diagram
 from .bernoulli import checked, fmt, result
-from .common import UnsupportedCondition, finish, line
+from .common import UnsupportedCondition, finish, line, rewrite
 
 _ASSETS = Path(__file__).with_name("assets")
 _EVIDENCE = json.loads((_ASSETS / "conditional_diagrams.json").read_text())
@@ -23,6 +26,7 @@ _SET = r"[a-d](?:, [a-d])*(?: и [a-d])?"
 _TREE = re.compile(
     rf"На рисунке показано дерево некоторого случайного эксперимента\. Событию A благоприятствуют элементарные события (?P<aset>{_SET}), а событию B благоприятствуют элементарные события (?P<bset>{_SET})\. Найдите P\((?P<want>[AB])\\mid (?P<given>[AB])\) [—–-] условную вероятность события (?P=want) при условии (?P=given)\."
 )
+_SOURCE_NOTE = "ТЕКСТ ПРОТИВОРЕЧИТ РИСУНКУ. Решение написано по рисунку."
 
 
 def uniform_points(source):
@@ -103,11 +107,15 @@ def _input(context):
             "conditional-event rules only support the condition diagram"
         )
     if entry["kind"] == "uniform_points":
-        match = _UNIFORM.fullmatch(text)
+        annotated = text.startswith(_SOURCE_NOTE + " ")
+        match = _UNIFORM.fullmatch(text.removeprefix(_SOURCE_NOTE + " "))
         if match is None:
             raise UnsupportedCondition("unsupported complete point-diagram condition")
         weights, events = uniform_points(source)
-        if len(weights) != int(match["n"]):
+        stated = int(match["n"])
+        if len(weights) != stated and not (
+            annotated and entry.get("corrected_outcome_count") == len(weights)
+        ):
             raise UnsupportedCondition("the stated count disagrees with the diagram")
     else:
         match = _TREE.fullmatch(text)
@@ -130,13 +138,23 @@ def _input(context):
         events,
         match["want"],
         match["given"],
+        stated if entry["kind"] == "uniform_points" and annotated else None,
     )
 
 
 def build_context_repair_plan(context, *, condition_asset_bytes=None):
-    condition, answer_section, solution, entry, source, weights, events, want, given = (
-        _input(context)
-    )
+    (
+        condition,
+        answer_section,
+        solution,
+        entry,
+        source,
+        weights,
+        events,
+        want,
+        given,
+        stated,
+    ) = _input(context)
     condition_diagram.verify_download(source, condition_asset_bytes)
     html = "<p>По рисунку найдём вероятности элементарных событий и событий A и B.</p>"
     if entry["kind"] == "binary_tree":
@@ -168,4 +186,23 @@ def build_context_repair_plan(context, *, condition_asset_bytes=None):
         rf"P({want}\mid {given})=\frac{{P({want}\cap {given})}}{{P({given})}}=\frac{{{fmt(numerator)}}}{{{fmt(denominator)}}}={fmt(value)}"
     )
     answer, html = result(value, html)
-    return finish(condition, answer_section, solution, answer, html)
+    plan = finish(condition, answer_section, solution, answer, html)
+    if stated is None:
+        return plan
+    soup = BeautifulSoup(condition["html"].replace("\u00ad", ""), "html.parser")
+    note = soup.find("p")
+    if note is None or note.get_text(" ", strip=True) != _SOURCE_NOTE:
+        raise UnsupportedCondition("the audited source annotation must be a paragraph")
+    note.decompose()
+    before = f"{stated} равновозможных элементарных событий"
+    after = f"{len(weights)} равновозможных элементарных событий"
+    condition_html = str(soup).replace(before, after, 1)
+    change = rewrite(
+        condition, "condition", condition.get("title") or "Условие", condition_html
+    )
+    change["value"]["asset_keys"] = condition["asset_keys"]
+    return replace(
+        plan,
+        condition_html=condition_html,
+        transformations=(change, *plan.transformations),
+    )

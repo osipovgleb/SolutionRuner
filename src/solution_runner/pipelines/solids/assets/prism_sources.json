@@ -1,5 +1,26 @@
 {
   "parents": {
+    "solid-prism-half-hexagonal-volume": [
+      "efa507fe-1313-4dc8-bcbb-f21d03b156ff",
+      [
+        [
+          "image_2",
+          "8e1d2127-5dc4-4e76-a751-2593023f6e70"
+        ]
+      ],
+      [
+        "f0b34a48d0e33191a6ede05193c0144b1fe6608ef5d8fc87269e1139981675ae",
+        "a5e625c1834f70dd64c54bf17d0c0cce28b0af505abd405090250f0900a40527"
+      ]
+    ],
+    "solid-prism-ice-recast": [
+      null,
+      [],
+      [
+        "46255b929cc32517ae5c2883675a77862fae59f52f12c2fcb4295484617ed115",
+        "ec1f5a4ad819040b4279d36b1408cbee2f5a0880d37d84723791a31a7b2e5b42"
+      ]
+    ],
     "solid-prism-liquid-transfer": [
       "f69fb42f-bb37-40b5-ab93-ada008c5b714",
       [],
@@ -368,9 +389,36 @@
         "b4eacfe245d64306ba7550086074a5c409d2247d93b783a97dc12df1801e9e98",
         "3d054c6fcc70065f8e90d34d1dfa8f753d4e5150bedcbeba8c464d189d8e640c"
       ]
+    ],
+    "solid-prism-tangent-between-diagonal-and-edge": [
+      "23e52166-0035-4515-8509-20009a2049a4",
+      [
+        [
+          "image_2",
+          "f8ba9b32-6c3d-419e-819d-ed50c122cebc"
+        ]
+      ],
+      [
+        "beef56581736900eed581b05518cab8491dbc0feb0062ec50a1e51223be1956c",
+        "9b09a0613ac9443f872077615633bb247a8f8c718d2b8830cd1447410a474d41"
+      ]
+    ],
+    "solid-prism-triangular-face-angle": [
+      "72657a4f-7ab0-4a72-9dbb-ad6e02c7043c",
+      [],
+      [
+        "9edc60a5f96b4ec16e1ca460bb52c058ea568cbd0cf6c16d3154ab20869cfd97",
+        "d10fc6f2c718bbef49002ddea6f1364a518d20549ec821ce979066e28c41cc1f"
+      ]
     ]
   },
   "rules": {
+    "solid-prism-half-hexagonal-volume": [
+      "regular_vertex_volume"
+    ],
+    "solid-prism-ice-recast": [
+      "ice_recast"
+    ],
     "solid-prism-liquid-transfer": [
       "transfer"
     ],
@@ -510,9 +558,19 @@
     ],
     "solid-prism-reviewed-704593": [
       "mid_lateral_whole"
+    ],
+    "solid-prism-tangent-between-diagonal-and-edge": [
+      "metric_tangent"
+    ],
+    "solid-prism-triangular-face-angle": [
+      "metric_line_angle"
     ]
   },
   "sources": {
+    "8e1d2127-5dc4-4e76-a751-2593023f6e70": [
+      "8e1d2127-5dc4-4e76-a751-2593023f6e70",
+      "1451be9a6c26be12031c79da799fb5568e3c15d68ce66dd8511639a272b15665"
+    ],
     "f69fb42f-bb37-40b5-ab93-ada008c5b714": [
       "f69fb42f-bb37-40b5-ab93-ada008c5b714",
       "73e2e2f2c882bf9f3259f703a50060d8b879cc7952420d72da8ccc3286848ce1"
@@ -956,9 +1014,55 @@
     "745bde6c-335b-478e-80a5-2dcda9163527": [
       "745bde6c-335b-478e-80a5-2dcda9163527",
       "8c99204fd8d938a1bb0d3564cb52a65931b0e6b1ad0506e63e913b753b18ebd9"
+    ],
+    "23e52166-0035-4515-8509-20009a2049a4": [
+      "23e52166-0035-4515-8509-20009a2049a4",
+      "c745787fca979e9afadb6263bc6d387d438a46f7731a49ddf94acd9e301ebe67"
+    ],
+    "f8ba9b32-6c3d-419e-819d-ed50c122cebc": [
+      "f8ba9b32-6c3d-419e-819d-ed50c122cebc",
+      "555220beb823e8a983ce4efb598352e7f0ba970ce1c7997b101ef0c4cb8111bd"
+    ],
+    "13539496-0208-43e4-9da1-67c342d7659d": [
+      "13539496-0208-43e4-9da1-67c342d7659d",
+      "ab1fbc343464611d3df02528fcdf00cd99165fe73fd31b76bdd79c181c9162d9"
+    ],
+    "baddb6fe-3e37-4a94-8e22-887aab7ef4e1": [
+      "baddb6fe-3e37-4a94-8e22-887aab7ef4e1",
+      "8fcd5871ed28854a94ce2074f279380448a2b4b25735450e5a28d446c50fb752"
+    ],
+    "72657a4f-7ab0-4a72-9dbb-ad6e02c7043c": [
+      "72657a4f-7ab0-4a72-9dbb-ad6e02c7043c",
+      "213266e58f034270399fd07e9b1688beb7be94876248d5d72f7d96f58518c7fd"
     ]
   },
   "figures": {
+    "8e1d2127-5dc4-4e76-a751-2593023f6e70": {
+      "kinds": [
+        "regular_vertex_volume"
+      ],
+      "slots": [
+        [
+          "image_2",
+          "solution"
+        ]
+      ],
+      "region_bodies": [
+        "hexagon"
+      ],
+      "vertex_sets": [
+        [
+          "A",
+          "A_1",
+          "B",
+          "B_1",
+          "C",
+          "C_1",
+          "D",
+          "D_1"
+        ]
+      ]
+    },
     "f69fb42f-bb37-40b5-ab93-ada008c5b714": {
       "kinds": [
         "transfer",
@@ -2613,9 +2717,86 @@
           "condition"
         ]
       ]
+    },
+    "23e52166-0035-4515-8509-20009a2049a4": {
+      "kinds": [
+        "metric_tangent"
+      ],
+      "slots": [
+        [
+          "image_1",
+          "condition"
+        ]
+      ],
+      "metric_bodies": [
+        "hexagon"
+      ],
+      "metric_reference_edge": "A"
+    },
+    "f8ba9b32-6c3d-419e-819d-ed50c122cebc": {
+      "kinds": [
+        "metric_tangent"
+      ],
+      "slots": [
+        [
+          "image_2",
+          "solution"
+        ]
+      ],
+      "metric_bodies": [
+        "hexagon"
+      ]
+    },
+    "13539496-0208-43e4-9da1-67c342d7659d": {
+      "kinds": [
+        "metric_tangent"
+      ],
+      "slots": [
+        [
+          "image_1",
+          "condition"
+        ]
+      ],
+      "metric_bodies": [
+        "hexagon"
+      ],
+      "metric_reference_edge": "F"
+    },
+    "baddb6fe-3e37-4a94-8e22-887aab7ef4e1": {
+      "kinds": [
+        "metric_tangent"
+      ],
+      "slots": [
+        [
+          "image_2",
+          "solution"
+        ]
+      ],
+      "metric_bodies": [
+        "hexagon"
+      ]
+    },
+    "72657a4f-7ab0-4a72-9dbb-ad6e02c7043c": {
+      "kinds": [
+        "metric_line_angle"
+      ],
+      "slots": [
+        [
+          "image_1",
+          "condition"
+        ]
+      ],
+      "metric_bodies": [
+        "triangle"
+      ],
+      "metric_condition_scene": [
+        "AB_1",
+        "CC_1"
+      ]
     }
   },
   "defaults": {
+    "ice_recast": {},
     "transfer": {
       "image_1": [
         "condition",
@@ -3042,6 +3223,28 @@
         "D",
         "D_1",
         "F_1"
+      ]
+    },
+    {
+      "source": "f8ba9b32-6c3d-419e-819d-ed50c122cebc",
+      "body": "hexagon",
+      "kind": "metric_tangent",
+      "method": "right_vertex",
+      "scene": [
+        "F",
+        "C_1",
+        "F_1"
+      ]
+    },
+    {
+      "source": "baddb6fe-3e37-4a94-8e22-887aab7ef4e1",
+      "body": "hexagon",
+      "kind": "metric_tangent",
+      "method": "right_vertex",
+      "scene": [
+        "A_1",
+        "A",
+        "D"
       ]
     }
   ],
@@ -3953,6 +4156,20 @@
     }
   ],
   "region_scenes": [
+    {
+      "body": "hexagon",
+      "vertices": [
+        "A",
+        "A_1",
+        "B",
+        "B_1",
+        "C",
+        "C_1",
+        "D",
+        "D_1"
+      ],
+      "source": "8e1d2127-5dc4-4e76-a751-2593023f6e70"
+    },
     {
       "source": "f1866a23-0622-40c7-9689-5b314b0e5c8f",
       "body": "triangle",

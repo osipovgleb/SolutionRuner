@@ -7,7 +7,20 @@ from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import condition_changes
 from .box_model import read_question
-from .box_sources import DIAGONAL_SOURCES, MODE_SOURCES, source_bytes
+from .box_sources import DIAGONAL_SOURCES, HALF_EDGES_FIGURE, MODE_SOURCES, source_bytes
+
+
+def half_edges_figure(context):
+    content, assets, owners = read_content(context, {"image_1"})
+    condition = _section(content, "condition")
+    if condition is None or owners != {"image_1": "solution"}:
+        raise ContentPlanError("the half-scale boxes need the reviewed solution figure")
+    if assets["image_1"]["asset_id"] != HALF_EDGES_FIGURE:
+        raise ContentPlanError("the half-scale boxes have an unreviewed diagram")
+    source_bytes(HALF_EDGES_FIGURE)
+    solution = _section(content, "solution")
+    image = BeautifulSoup(solution["html"], "html.parser").img
+    return read_question(condition["html"]), f"<center>{image}</center>"
 
 
 def selection(context):

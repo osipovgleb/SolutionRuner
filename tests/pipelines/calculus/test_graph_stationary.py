@@ -76,7 +76,11 @@ def test_source_values_assets_and_idempotence_do_not_use_stored_answers(case):
         if s["key"] == "solution"
     )
     assert len(BeautifulSoup(solution, "html.parser").find_all("img")) == int(
-        bool(formatted or entry.get("solution_asset") or entry.get("highlight_stationary"))
+        bool(
+            formatted
+            or entry.get("solution_asset")
+            or entry.get("highlight_stationary")
+        )
     )
     if entry["curve_name"] == "F":
         assert any(
@@ -239,3 +243,69 @@ def test_strict_parallelism_excludes_coincident_horizontal_tangents():
         graph.parallel_points(
             [{"x": 0, "y_bounds": ["1.9", "2.1"], "kind": "min"}], Fraction(2), False
         )
+
+
+def test_primitive_group_can_read_minimum_of_ordinary_function():
+    from solution_runner.pipelines.calculus import primitive_runner
+
+    asset = "5dbcfb8f-cda3-41be-a47a-2136f5524f8a"
+    data = (graph_input.ASSETS / (asset + ".svg")).read_bytes()
+    condition = (
+        '<p>На рисунке изображён график функции <span data-inline-latex="y=f(x)"></span>, '
+        "определённой на интервале (–3; 11). Найдите наименьшее значение функции "
+        "<i>f</i>(<i>x</i>) на отрезке [2; 9,5].</p>"
+        f'<img alt="" data-asset-id="{asset}" data-asset-key="image_1" src="/assets/{asset}"/>'
+    )
+    context = {
+        "normalized_content": {
+            "schema_version": 3,
+            "format": "teacherhelper-normalized",
+            "assets": [
+                {
+                    "asset_key": "image_1",
+                    "asset_id": asset,
+                    "kind": "ordinary_image",
+                    "url": "/assets/" + asset,
+                }
+            ],
+            "sections": [
+                {
+                    "key": "condition",
+                    "html": condition,
+                    "asset_keys": ["image_1"],
+                    "section_id": "condition:1",
+                },
+                {
+                    "key": "answer",
+                    "html": "<p>10</p>",
+                    "asset_keys": [],
+                    "section_id": "answer:1",
+                },
+                {
+                    "key": "solution",
+                    "html": "<p>Исходное решение</p>",
+                    "asset_keys": [],
+                    "section_id": "solution:1",
+                },
+            ],
+        },
+    }
+    assert primitive_runner.required_assets(context) == ()
+    assert primitive_runner.diagram_specs(context, condition_asset_bytes=data) == ()
+    result = primitive_runner.build_context_repair_plan(
+        context, condition_asset_bytes=data
+    )
+    assert result.answer == "-3"
+    assert "f(4)=-3" in result.solution_html
+    assert {
+        t["transformation_target_id"].split(":")[1] for t in result.transformations
+    } == {"solution", "answer", "condition"}
+    condition_update = next(
+        t
+        for t in result.transformations
+        if t["transformation_target_id"] == "section:condition:1"
+    )
+    image = BeautifulSoup(condition_update["value"]["html"], "html.parser").select_one(
+        "center > img"
+    )
+    assert image["data-asset-id"] == asset

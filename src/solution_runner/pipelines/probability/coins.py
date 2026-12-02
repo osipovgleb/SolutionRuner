@@ -74,6 +74,20 @@ def _sequence(event: str, n: int) -> tuple[int, ...] | None:
         == f"в первый раз выпадает {'орел' if bits[0] else 'решка'}, во второй — {'орел' if bits[1] else 'решка'}"
     ):
         return bits
+    if n == 3 and len(set(bits)) == 2:
+        first = ["первый"]
+        other = []
+        for ordinal, bit in zip(("второй", "третий"), bits[1:], strict=True):
+            (first if bit == bits[0] else other).append(ordinal)
+        other_prefix = "во " if other[0] == "второй" else "в "
+        tosses = "раз" if len(first) == 1 else "разы"
+        first_side, other_side = ("орел", "решка") if bits[0] else ("решка", "орел")
+        expected = (
+            f"в {' и '.join(first)} {tosses} выпадает {first_side}, "
+            f"{other_prefix}{' и '.join(other)} — {other_side}"
+        )
+        if explanation == expected:
+            return bits
     repeated = re.fullmatch(
         rf"(?:оба раза|все (?P<n>{COUNT}) раза) выпа(?:дет|дает) (?P<side>орел|решка)",
         explanation,
@@ -92,6 +106,10 @@ def _event(event: str, n: int, team: str, places: int | None) -> CoinCase:
     sequence = _sequence(event, n)
     if sequence is not None:
         return CoinCase(n, "sequence", 0, sequence=sequence, places=places)
+    if match := re.fullmatch(r"(?P<side>орел|решка) не выпадет ни разу", event):
+        return CoinCase(n, "exact", 0, int(match["side"] == "орел"), places=places)
+    if n == 2 and event == "оба раза монетка упадет одной и той же стороной":
+        return CoinCase(n, "same", 0, places=places)
     if match := re.fullmatch(
         rf"(?P<side>орел|решка) выпадет ровно (?P<k>{COUNT}) раз(?:а)?", event
     ):
@@ -122,10 +140,10 @@ def _event(event: str, n: int, team: str, places: int | None) -> CoinCase:
         return CoinCase(n, "majority", 0, int(match["side"] == "орел"), places=places)
     if team and (
         match := re.fullmatch(
-            rf"(?:(?P<kind>ровно|не более|не менее) )?(?P<k>{COUNT}) раз(?:а)?", event
+            rf"(?:(?P<kind>ровно|не более|не больше|не менее) )?(?P<k>{COUNT}) раз(?:а)?", event
         )
     ):
-        kind = {"не более": "at-most", "не менее": "at-least"}.get(match["kind"], "exact")
+        kind = {"не более": "at-most", "не больше": "at-most", "не менее": "at-least"}.get(match["kind"], "exact")
         return CoinCase(n, kind, count(match["k"]), team=team, places=places)
     raise UnsupportedCondition("unsupported complete coin event")
 
@@ -160,6 +178,8 @@ def outcomes(case: CoinCase):
     domain = list(product((1, 0), repeat=case.throws))
     if case.comparison == "sequence":
         return domain, [row for row in domain if row == case.sequence]
+    if case.comparison == "same":
+        return domain, [row for row in domain if len(set(row)) == 1]
     comparator = _COMPARISONS.get(case.comparison)
     if comparator is None:
         raise UnsupportedCondition("unknown coin comparison")

@@ -71,6 +71,7 @@ def normalize(text):
     text = (
         text.replace(r"\,", "")
         .replace("α", r"\alpha")
+        .replace("·", r"\cdot")
         .replace(r"\alpha\nu", r"\alpha v")
         .replace(r"\nu", "v")
     )

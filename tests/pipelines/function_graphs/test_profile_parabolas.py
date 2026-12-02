@@ -18,7 +18,7 @@ from solution_runner.pipelines.core.numbers import parse_rational
 from solution_runner.pipelines.function_graphs import parabola_models as model
 from solution_runner.pipelines.function_graphs import parabola_svg
 from solution_runner.pipelines.function_graphs.linear_svg import NS, snap
-from solution_runner.pipelines.function_graphs.parabola_questions import Question
+from solution_runner.pipelines.function_graphs.parabola_questions import Question, parse
 from solution_runner.pipelines.function_graphs.parabola_vertex_proof import recover
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -54,6 +54,29 @@ def changed(case, old, new):
     assert old in condition["html"]
     condition["html"] = condition["html"].replace(old, new)
     return context
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [("Найдите", "Найдите значение"), ("функции вида", r"функции вида \\newline")],
+)
+def test_equivalent_quadratic_question_wording(before, after):
+    case = case_for("564646")
+    context = deepcopy(case["context"])
+    condition = next(
+        s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
+    )
+    condition["html"] = condition["html"].replace("\u00ad", "")
+    case = {**case, "context": context}
+    assert parse(changed(case, before, after)) == parse(context)
+
+
+def test_plain_text_quadratic_argument():
+    case = case_for("564646")
+    context = changed(
+        case, '<span data-inline-latex="f(-12)"></span>', "значение f (-12)"
+    )
+    assert parse(context) == parse(case["context"])
 
 
 @pytest.mark.parametrize("group", DATA["groups"], ids=lambda g: g["key"])

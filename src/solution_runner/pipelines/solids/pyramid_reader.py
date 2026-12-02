@@ -8,17 +8,42 @@ from .measurements import positive
 from .prism_input import text
 from .pyramid_model import (
     Pyramid,
+    base_midpoint_dihedral,
     base_volume,
     face_angle,
     measured,
     perpendicular,
     perpendicular_face,
+    side_from_face_tangent,
 )
 from .pyramid_named_reader import read as named
-from .pyramid_ratios import cut, reduced_lateral_area, scaling, section
+from .pyramid_ratios import (
+    cut,
+    independent_volume_scale,
+    reduced_lateral_area,
+    scaling,
+    section,
+)
 from .pyramid_sources import DATA, source_bytes
 
 SPECS = (
+    (
+        "base_midpoint_dihedral",
+        r"[ВB] правильной четырехугольной пирамиде SABCD высота SO равна\s+(.+?)\s*, диагональ основания BD равна\s+(.+?)\. Точки K и M\s*[—–-]\s*середины ребер CD и BC соответственно\. Найдите тангенс угла между плоскостью SMK и плоскостью основания ABC\.",
+        base_midpoint_dihedral,
+    ),
+    (
+        "side_from_face_tangent",
+        r"[ВB] правильной (четырехугольной|треугольной) пирамиде боковое ребро равно\s+(.+?)\s*, а тангенс угла между боковой гранью и плоскостью основания равен\s+(.+?)\s*\. Найти(?:те)? сторону основания пирамиды\.",
+        lambda g: side_from_face_tangent(
+            "square" if g[0] == "четырехугольной" else "triangle", g[1:]
+        ),
+    ),
+    (
+        "independent_volume_scale",
+        r"Даны две правильные четырехугольные пирамиды\. Объем первой пирамиды равен\s+(.+?)\s*\. У второй пирамиды высота в\s+(.+?)\s+раза? больше, а сторона основания в\s+(.+?)\s+раза? больше, чем у первой\. Найдите объем второй пирамиды\.",
+        independent_volume_scale,
+    ),
     (
         "square_total_edge",
         r"Стороны основания правильной четырехугольной пирамиды равны\s+(.+?)\s*, боковые ребра равны\s+(.+?)\. Найдите площадь поверхности этой пирамиды\.",

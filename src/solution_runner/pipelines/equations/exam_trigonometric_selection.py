@@ -265,6 +265,8 @@ def method_series(
     domain,
     parent_html,
     style,
+    *,
+    allow_inverse,
 ):
     from .exam_trigonometric_factor_style import merges_series
     from .exam_trigonometric_series_special import _special_series
@@ -297,9 +299,6 @@ def method_series(
         return tuple(s for b in branches for s in restricted_series(b)), False, False
 
     preferred, method = style
-    allow_inverse = method == "inequalities" or any(
-        name in parent_html for name in (r"\arccos", r"\arcsin")
-    )
     merged = (
         (
             method == "inequalities"

@@ -29,6 +29,20 @@ def mapped_scene(m, mapping):
 
 def validate(m, assets, owners):
     slots = DATA["metric_slots"][m.body]
+    if m.method == "rectangular_face_tangent":
+        condition_id = assets.get("image_1", {}).get("asset_id")
+        scene = DATA["figures"].get(condition_id, {}).get("metric_condition_scene")
+        if owners != {"image_1": "condition"} or scene != list(m.scene):
+            raise ContentPlanError(
+                "the highlighted triangular prism diagonal needs review"
+            )
+    if m.translated_from:
+        condition_id = assets.get("image_1", {}).get("asset_id")
+        marked_edge = DATA["figures"].get(condition_id, {}).get("metric_reference_edge")
+        if marked_edge != g.names(m.translated_from, 2)[0][0]:
+            raise ContentPlanError(
+                "the highlighted reference edge needs a reviewed condition figure"
+            )
     if set(assets) - set(slots) - {KEY}:
         raise ContentPlanError("the metric prism figure slot needs review")
     if KEY in assets and any(k != KEY and owners[k] == "solution" for k in assets):
@@ -46,6 +60,11 @@ def validate(m, assets, owners):
             or m.body not in record.get("metric_bodies", [])
             or [key, owners[key]] not in record["slots"]
             or owners[key] != slots[key]
+            or ("metric_reference_edge" in record and not m.translated_from)
+            or (
+                "metric_condition_scene" in record
+                and m.method != "rectangular_face_tangent"
+            )
         ):
             raise ContentPlanError(
                 "the metric prism figure depicts another body or role"
@@ -54,6 +73,8 @@ def validate(m, assets, owners):
 
 
 def choice(m, assets, owners):
+    if m.method == "rectangular_face_tangent":
+        return None, None
     current = next(
         (a for k, a in assets.items() if owners[k] == "solution" and k != KEY), None
     )
@@ -86,6 +107,8 @@ def choice(m, assets, owners):
 
 def prepare(context, m, condition, assets, owners, generated):
     source, drawing = choice(m, assets, owners)
+    if source is None:
+        return m, (), {}, ()
     changes = []
     pictures = {}
     condition_key = next(

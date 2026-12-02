@@ -20,12 +20,14 @@ def final(a, maximum=False, minimum=False):
     label += r"_{\max}" if maximum else r"_{\min}" if minimum else ""
     unit = q.unit if q.kind == "thermal" else r"\text{" + q.unit + "}"
     fraction = latex(q, a.result)
-    decimal = answer(a.result).replace(",", "{,}")
+    decimal = answer(a.result, allow_latex_fraction=q.kind == "boiler").replace(
+        ",", "{,}"
+    )
     return line(
         label
         + "="
         + fraction
-        + ("=" + decimal if a.result.is_Integer is not True else "")
+        + ("=" + decimal if decimal != fraction else "")
         + r"\ "
         + unit
     )

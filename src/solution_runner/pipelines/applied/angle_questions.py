@@ -166,6 +166,7 @@ def normalize(text):
         .replace(r"\epsilon_i", "E_i")
     )
     text = text.replace("3находящегося", "находящегося")
+    text = re.sub(r"\bV_0\b", "v_0", text)
     text = re.sub(r"(?<=[\d}])(?=(?:Кл|Тл|Н|В|м/с|м\^\{2\})(?:\s|[,.?/]))", " ", text)
     text = re.sub(r"\s+([.?])", r"\1", text)
     return text
@@ -202,13 +203,23 @@ def formula(raw, aliases, expected, trig_atom):
 
 
 def make_question(kind, match):
-    collision_equal = kind == "collision_equal"
-    if collision_equal:
-        kind = "collision"
+    exact_variant = kind.endswith("_equal")
+    flight_at_least = kind == "flight_at_least"
+    kind = kind.removesuffix("_equal").removesuffix("_at_least")
     values = {
         k: scalar(v.replace(" ", ""))
         for k, v in match.groupdict().items()
-        if k not in ["formula", "left", "right", "angle", "order", "unit", "acute"]
+        if k
+        not in [
+            "formula",
+            "left",
+            "right",
+            "angle",
+            "order",
+            "unit",
+            "acute",
+            "quantity",
+        ]
     }
     if any(
         v < 0 or v == 0 and key not in ["target", "clearance"]
@@ -254,8 +265,11 @@ def make_question(kind, match):
             match["left"] + "=" + match["right"],
         )
     law, aliases, names, function, power, relation, maximum, quantity = _SPECS[kind]
-    if collision_equal:
+    quantity = match.groupdict().get("quantity", quantity)
+    if exact_variant:
         relation = "eq"
+    if flight_at_least:
+        relation = "ge"
     argument_multiplier = 2 if kind in ["height", "range"] else 1
     parsed, denominators = formula(
         match["formula"], aliases, law, (function, power, angle, argument_multiplier)
@@ -293,7 +307,16 @@ def parse(text):
                 k: re.sub(r"(?<=\d),(?=\d)", "{,}", v.replace(" ", ""))
                 for k, v in match.groupdict().items()
                 if k
-                not in ["formula", "left", "right", "angle", "order", "unit", "acute"]
+                not in [
+                    "formula",
+                    "left",
+                    "right",
+                    "angle",
+                    "order",
+                    "unit",
+                    "acute",
+                    "quantity",
+                ]
             }
             if kind == "height":
                 question.values["source_values"]["target"] = sp.latex(question.target)

@@ -40,10 +40,12 @@ def _check_readback_sections(
     before_sections = (context.get("normalized_content") or {}).get("sections", [])
     after_sections = (refreshed.get("normalized_content") or {}).get("sections", [])
     touched = set()
+    added_section = False
     for item in frozen:
         if str(item.get("transformation_target_id", "")).startswith("section:"):
             key = item["transformation_target_id"].split(":")[1]
             touched.add(key)
+            added_section |= item.get("operation") == "add"
             actual = next(
                 (
                     section.get("html", "")
@@ -56,7 +58,16 @@ def _check_readback_sections(
                 raise RightTrianglePlanError(
                     "section readback differs from frozen content"
                 )
-    if [item for item in before_sections if item.get("key") not in touched] != [
+    before_unrelated = [
+        item for item in before_sections if item.get("key") not in touched
+    ]
+    after_unrelated = [
         item for item in after_sections if item.get("key") not in touched
-    ]:
+    ]
+    if added_section:
+        # Adding a section can make the catalog reorder its section types.
+        # A stable sort preserves order within any repeated section type.
+        before_unrelated.sort(key=lambda item: str(item.get("key")))
+        after_unrelated.sort(key=lambda item: str(item.get("key")))
+    if before_unrelated != after_unrelated:
         raise RightTrianglePlanError("unrelated sections changed during content repair")

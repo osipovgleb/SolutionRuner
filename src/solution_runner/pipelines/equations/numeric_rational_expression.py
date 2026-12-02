@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 from ..triangles.isosceles.planner import _section, _section_transformation
 from ..triangles.right.planner import RepairPlan, RightTrianglePlanError
 from .expression_condition import normalized_content as _normalized_content
+from .expression_repair import with_condition_repair
 from .numeric_expression_parser import (
     _FRACTION,
     _MIXED,
@@ -21,6 +22,7 @@ from .numeric_expression_parser import (
     _fraction_latex,
     _number,
 )
+from .verified_expression_repair import repair_verified_condition
 
 _RULE = "numeric-rational-expression-mixed-decimal"
 _TERM = r"-?(?:\d+\\frac\{\d+\}\{\d+\}|\\frac\{\d+\}\{\d+\}|\d+(?:\{,\}\d+)?)"
@@ -290,7 +292,8 @@ def _render_expression(formula, match):
 def build_context_repair_plan(context: dict[str, Any]) -> RepairPlan:
     """Build a transparent three-step calculation for one audited expression."""
 
-    content = _normalized_content(context)
+    prepared, condition_repair = repair_verified_condition(context)
+    content = _normalized_content(prepared)
     condition = _section(content, "condition")
     answer_section = _section(content, "answer")
     solution_section = _section(content, "solution")
@@ -304,15 +307,17 @@ def build_context_repair_plan(context: dict[str, Any]) -> RepairPlan:
     formula = _formula(condition)
     match = _EXPRESSION.fullmatch(formula)
     if match is None:
-        return _generic_plan(
+        plan = _generic_plan(
             formula=formula,
             answer_section=answer_section,
             solution_section=solution_section,
         )
-    answer, expected_solution = _render_expression(formula, match)
-    return _plan_with_solution(
-        answer, expected_solution, answer_section, solution_section
-    )
+    else:
+        answer, expected_solution = _render_expression(formula, match)
+        plan = _plan_with_solution(
+            answer, expected_solution, answer_section, solution_section
+        )
+    return with_condition_repair(plan, condition_repair)
 
 
 def build_decimal_sum_difference_plan(context: dict[str, Any]) -> RepairPlan:

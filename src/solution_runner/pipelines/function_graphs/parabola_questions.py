@@ -47,14 +47,22 @@ def coefficients(raw, name):
 
 def parse(context):
     forms, text = read(context)
+    if len(forms) == 1:
+        plain_value = re.search(
+            r"(?<=Найдите значение )f\s*\((-?\d+(?:[,.]\d+)?)\)\s*\.$",
+            text,
+        )
+        if plain_value:
+            forms.append(f"f({plain_value[1]})")
+            text = text[: plain_value.start()] + "@1@ ."
     if len(forms) != 2:
         raise ContentPlanError(
             "the complete quadratic graph question must be recognized"
         )
-    prefix = r"На рисунке изображен график функции(?: вида)? @0@"
+    prefix = r"На рисунке изображен график функции(?: вида)?(?: \\+newline)? @0@"
     whole = "где числа" in text
     middle = r"\s*,\s*где числа a\s*,\s*b и c — целые" if whole else ""
-    if re.fullmatch(prefix + middle + r"\s*\.\s*Найдите @1@\s*\.", text):
+    if re.fullmatch(prefix + middle + r"\s*\.\s*Найдите(?: значение)? @1@\s*\.", text):
         _, fixed = coefficients(forms[0], "f")
         target = re.fullmatch(r"f\((.+)\)", forms[1])
         if target and len(fixed) in (0, 1):

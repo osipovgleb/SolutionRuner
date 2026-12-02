@@ -10,6 +10,7 @@ from statistics import median
 from xml.etree import ElementTree
 
 _NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+_COORDINATE_SEPARATOR = r"(?:[\s,]+|(?=[+-]))"
 
 
 class RingGeometryError(ValueError):
@@ -102,13 +103,9 @@ def _circle_elements(root: ElementTree.Element) -> list[tuple[float, float, floa
 def _legacy_path_circles(path_data: str) -> list[tuple[float, float, float]]:
     """Recognize every source circle encoded by a cubic path subpath."""
 
-    matches = re.finditer(
-        rf"M\s*({_NUMBER})[\s,]+({_NUMBER})\s*([cC])\s*"
-        rf"({_NUMBER})[\s,]+({_NUMBER})[\s,]*"
-        rf"({_NUMBER})[\s,]+({_NUMBER})[\s,]*"
-        rf"({_NUMBER})[\s,]+({_NUMBER})",
-        path_data,
-    )
+    pair = _COORDINATE_SEPARATOR.join([f"({_NUMBER})"] * 2)
+    cubic = _COORDINATE_SEPARATOR.join([pair] * 3)
+    matches = re.finditer(rf"M\s*{pair}\s*([cC])\s*{cubic}", path_data)
     circles: list[tuple[float, float, float]] = []
     for match in matches:
         start_x, start_y = float(match.group(1)), float(match.group(2))

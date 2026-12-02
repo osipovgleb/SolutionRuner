@@ -55,8 +55,15 @@ def lens(a):
 def resonance(a):
     q = a.question
     v = q.values
-    f, p = v["resonant"], v["target"]
-    ratio = f**2 * p / (100 + p)
+    f = v["resonant"]
+    percent = v.get("target")
+    increase = q.target - 1
+    ratio = f**2 * increase / q.target
+    increase_latex = (
+        sp.latex(increase)
+        if percent is None
+        else rf"\frac{{{sp.latex(percent)}}}{{100}}"
+    )
     html = "<p>Частота неотрицательна и меньше резонансной. Поэтому выражение под модулем положительно:</p>"
     html += line(
         r"0\leq\omega<"
@@ -65,9 +72,9 @@ def resonance(a):
     )
     html += "<p>Исходная амплитуда положительна. Условие об относительном увеличении амплитуды означает:</p>"
     html += line(
-        r"A\leq A_0\left(1+\frac{"
-        + sp.latex(p)
-        + r"}{100}\right)="
+        r"A\leq A_0\left(1+"
+        + increase_latex
+        + r"\right)="
         + sp.latex(q.target)
         + r"A_0"
     )
@@ -93,15 +100,17 @@ def resonance(a):
     html += line(r"0\leq\omega\leq\sqrt{" + sp.latex(ratio) + "}=" + sp.latex(a.result))
     html += "<p>Полученная граница меньше резонансной частоты и допускается нестрогим неравенством.</p>"
     html += final(r"\omega_{\max}", a.result, r"\mathrm{с}^{-1}")
+    if percent is None:
+        return html
     html += "<p>Примечание. Процентное увеличение относится к исходной амплитуде, поэтому:</p>"
     html += line(
-        sp.latex(p)
+        sp.latex(percent)
         + r"\%=\frac{"
-        + sp.latex(p)
+        + sp.latex(percent)
         + "}{100}="
-        + sp.latex(p / 100)
+        + sp.latex(increase)
         + r",\quad A_0+"
-        + sp.latex(p / 100)
+        + sp.latex(increase)
         + r"A_0="
         + sp.latex(q.target)
         + r"A_0"

@@ -345,3 +345,41 @@ def test_power_unit_latex_variants_are_rewritten_in_the_stored_condition():
         ]
         == power_units.UNIT
     )
+
+
+def test_exact_projectile_range_uses_both_angles_before_selecting_the_smallest():
+    condition = (
+        r"Небольшой мячик бросают под острым углом α к плоской горизонтальной поверхности земли. "
+        r"Расстояние, которое пролетает мячик, вычисляется по формуле L=\frac{V_0^{2}}{g}\sin 2\alpha(м), где V_0=10 м/с — начальная скорость мяча, а g — ускорение свободного падения(считайте, что g=10 м/с^{2}). "
+        r"При каком наименьшем значении угла(в градусах)мяч пролетит 5 м?"
+    )
+    a = model.analyze(angle_questions.parse(condition))
+    assert a.question.relation == "eq" and a.result == 15
+    proof = angle_proof.proof(a)
+    assert "30°+360°k" in proof and "150°+360°k" in proof
+    assert r"\overset{2\alpha\in(0°;180°)}{\Longleftrightarrow}" in proof
+    peak = model.analyze(
+        angle_questions.parse(condition.replace("пролетит 5 м", "пролетит 10 м"))
+    )
+    assert peak.result == 45 and "или" not in angle_proof.proof(peak)
+
+
+def test_flight_duration_distinguishes_a_threshold_from_an_exact_time():
+    text = common.read(sample("27998")["context"])[3]
+    at_least = text.replace(
+        r"При каком значении угла \alpha(в градусах)время полета составит 3 секунды",
+        r"При каком наименьшем значении угла \alpha(в градусах)время полета будет не меньше 3 секунды",
+    )
+    a = model.analyze(angle_questions.parse(at_least))
+    assert a.question.relation == "ge" and a.result == 30
+    exact = model.analyze(angle_questions.parse(text.replace("3 секунды", "6 секунд")))
+    assert exact.question.relation == "eq" and exact.result == 90
+
+
+def test_platform_accepts_the_largest_acute_angle_wording():
+    text = common.read(sample("28011")["context"])[3]
+    text = text.replace(
+        r"Под каким максимальным углом \alpha(в градусах)нужно прыгать, чтобы разогнать платформу не менее чем до",
+        "Под каким наибольшим острым углом а(в градусах)скейтбордисту нужно прыгнуть, чтобы разогнать платформу до скорости не меньше",
+    )
+    assert model.analyze(angle_questions.parse(text)).result == 60

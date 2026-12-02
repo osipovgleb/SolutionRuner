@@ -1,5 +1,6 @@
 """Check area methods against determinants, side lengths and perpendicular feet."""
 
+import hashlib
 import itertools
 import re
 import xml.etree.ElementTree as ET
@@ -113,6 +114,19 @@ def height_case(a, b, h):
     return case, ctx
 
 
+def test_two_height_source_may_ask_for_the_length_of_the_second_height():
+    case, context = height_case(12, 15, 10)
+    condition = section(context, "condition")
+    condition["html"] = condition["html"].replace(
+        "проведенная к первой стороне", "проведённая к первой стороне"
+    ).replace(
+        "Чему равна высота, проведенная ко второй стороне?",
+        "Найдите длину высоты, проведенной ко второй стороне.",
+    )
+
+    assert plan(case, context).answer == "8"
+
+
 @pytest.mark.parametrize(
     "a,b,h",
     [
@@ -147,6 +161,24 @@ def test_extra_facts_are_never_discarded(case, extra):
 def test_unknown_parent_method_is_not_silently_accepted(group):
     with pytest.raises(ContentPlanError):
         plan(PARENTS[group], parent=parent_html(group) + "<p>Другой способ.</p>")
+
+
+@pytest.mark.parametrize("group", list(GROUPS))
+def test_parent_method_remains_accepted_after_the_runner_rewrites_it(group):
+    case = PARENTS[group]
+    context = deepcopy(case["context"])
+    replay(context, plan(case, context).transformations)
+    published_parent = section(context, "solution")["html"]
+
+    assert plan(case, deepcopy(case["context"]), parent=published_parent).answer == plan(
+        case, case["context"]
+    ).answer
+
+
+def test_two_height_profile_pins_the_reviewed_original_condition_diagram():
+    profile = get_group_profile("27623")
+    assert profile.condition_asset_id == HEIGHTS
+    assert profile.condition_asset_sha256 == hashlib.sha256(source_bytes(HEIGHTS)).hexdigest()
 
 
 @pytest.mark.parametrize(

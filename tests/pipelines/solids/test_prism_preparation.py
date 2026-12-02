@@ -15,6 +15,20 @@ from solution_runner.pipelines.core.handler_registry import get_handler
 from solution_runner.pipelines.solids.prism_model import read_question
 
 
+@pytest.mark.parametrize(
+    "height, factor, answer", [(18, 2, 27), (12, 2, 18), (12, 3, 8)]
+)
+def test_recast_ice_conserves_volume_between_different_bases(height, factor, answer):
+    question = (
+        f"<p>Кусок льда представляет собой правильную шестиугольную призму высотой {height} см. "
+        "Его планируют расплавить и вновь заморозить так, чтобы получилась правильная треугольная призма, "
+        f"сторона основания которой в {factor} раза больше стороны основания исходной. "
+        "Чему будет равна её высота? Ответ дайте в сантиметрах.</p>"
+    )
+    model = read_question(question)
+    assert model.kind == "ice_recast" and model.answer == answer
+
+
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
 def test_native_answer_each_equality_and_immutable_inputs(case):
     ctx = deepcopy(case["context"])

@@ -131,13 +131,17 @@ def select(series, bounds):
     return tuple(sorted(selected)), tuple(trace)
 
 
-def analyze(formula, interval, bounds, parent_html):
+def analyze(formula, interval, bounds, parent_html, *, allow_inverse=False):
     from .exam_trigonometric_log_common import numeric_bases
 
     formula, parent_html = numeric_bases(formula), numeric_bases(parent_html)
     if bounds is None:
         result = analyze(
-            formula, r"[0;2\pi)", (sp.S.Zero, 2 * sp.pi, True, False), parent_html
+            formula,
+            r"[0;2\pi)",
+            (sp.S.Zero, 2 * sp.pi, True, False),
+            parent_html,
+            allow_inverse=allow_inverse,
         )
         return replace(
             result, single_part=True, interval="", selected=(), selections=()
@@ -174,6 +178,7 @@ def analyze(formula, interval, bounds, parent_html):
         primary,
         translation=translation,
         shifted_notation=shifted_notation,
+        allow_inverse=allow_inverse,
     )
     if alternative is not None:
         function, multiple = preference(alternative)
@@ -192,6 +197,7 @@ def analyze(formula, interval, bounds, parent_html):
             alternative,
             style=style,
             preferred_scale=multiple,
+            allow_inverse=allow_inverse,
         )
         if (
             canonical(result.series) != canonical(second.series)
@@ -262,6 +268,7 @@ def analyze_method(
     preferred_scale=None,
     translation=sp.S.Zero,
     shifted_notation=False,
+    allow_inverse=False,
 ):
     from .exam_trigonometric_methods import (
         factorized,
@@ -275,8 +282,10 @@ def analyze_method(
         _, preferred_scale = preference(parent_html)
     if homogeneous_method(parent_html):
         preferred, preferred_scale = T, sp.S.One
-    allow_inverse = method == "inequalities" or any(
-        name in parent_html for name in (r"\arccos", r"\arcsin")
+    allow_inverse = (
+        allow_inverse
+        or method == "inequalities"
+        or any(name in parent_html for name in (r"\arccos", r"\arcsin"))
     )
     compiled, domain = exam_trigonometric_equation.compile_parent(
         formula, preferred, preferred_scale, translation, parent_html
@@ -307,6 +316,7 @@ def analyze_method(
         domain,
         parent_html,
         (preferred, method),
+        allow_inverse=allow_inverse,
     )
     qbounds = tuple(sp.cancel(b / sp.pi) for b in bounds[:2]) + bounds[2:]
     from .exam_trigonometric_selection import finish
@@ -354,14 +364,27 @@ def build_context_repair_plan(
     context, *, parent_solution_html="", generated_solution_assets=()
 ):
     from .exam_input import repair
-    from .exam_trigonometric_circle import image, read
+    from .exam_trigonometric_circle import CIRCLES, image, read
+    from .exam_trigonometric_log_selection import source as dual_selection_source
     from .exam_trigonometric_proof import render
+    from .exam_trigonometric_source_selection import retain_arithmetic_selection
     from .expression_repair import with_condition_repair
     from .verified_expression_repair import repair_verified_condition
 
     context, condition_change = repair_verified_condition(context, validate=read)
     parts, formula, interval, bounds = read(context)
-    a = analyze(formula, interval, bounds, parent_solution_html)
+    inverse_figure = any(
+        CIRCLES.get(asset.get("asset_id"), {}).get("reviewed_inverse_angles")
+        for asset in context["normalized_content"].get("assets", ())
+    )
+    a = analyze(
+        formula, interval, bounds, parent_solution_html, allow_inverse=inverse_figure
+    )
+    dual_selection = dual_selection_source(context)
+    if dual_selection and dual_selection[1]["log_selection_line"].get("raster_id"):
+        a = replace(a, selection_method="circle_and_line", image_position="selection")
+    if not context["normalized_content"].get("assets"):
+        a = retain_arithmetic_selection(a)
     if a.image_position == "none" and context["normalized_content"].get("assets"):
         a = replace(a, image_position="after-steps")
     markup, key, asset_changes = image(

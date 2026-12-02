@@ -30,6 +30,18 @@ def scaling(body, target, raw, height_only=False, *, decrease=False):
     )
 
 
+def independent_volume_scale(given):
+    volume, height, side = map(positive, given)
+    if height <= 1 or side <= 1:
+        raise ContentPlanError("both pyramid growth factors must exceed one")
+    return Pyramid(
+        "independent_volume_scale",
+        (volume, height, side),
+        volume * height * side**2,
+        "square",
+    )
+
+
 def cut(kind, given, *, names=()):
     values = tuple(positive(v) for v in given)
     volume = values[0]

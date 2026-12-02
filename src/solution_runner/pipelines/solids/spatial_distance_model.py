@@ -7,8 +7,10 @@ import sympy as sp
 from bs4 import BeautifulSoup
 
 from ..core.errors import ContentPlanError
-from . import box_coordinates as c
 from . import (
+    additional_skew_distance,
+    axial_and_oblique_prism_distances,
+    box_and_prism_section_distances,
     box_diagonal_cut_model,
     box_line_projection_model,
     box_transverse_cut_model,
@@ -17,13 +19,16 @@ from . import (
     cube_parallel_cut_model,
     cube_plane_section_model,
     cylinder_axis_chord_model,
+    cylinder_midheight_distance,
     cylinder_rectangle_volume_model,
     hex_pyramid_insphere_model,
     hexagonal_pyramid_skew_model,
     midsection_plane_angle_model,
     perpendicular_triangle_volume_model,
+    point_line_spatial_distances,
     polyhedron_plane_angle_model,
     prism_diagonal_cut_model,
+    prism_distance_sections,
     prism_half_volume_model,
     prism_midpoint_cut_model,
     prism_midpoint_volume_model,
@@ -32,6 +37,7 @@ from . import (
     prism_separation_model,
     prism_similarity_cut_model,
     prism_triangle_projection_model,
+    pyramid_equal_inclination,
     pyramid_face_angle_model,
     pyramid_midpoint_angle_model,
     pyramid_midpoint_projection_model,
@@ -39,18 +45,24 @@ from . import (
     pyramid_midsection_model,
     pyramid_perpendicular_section_model,
     pyramid_ratio_cut_model,
+    pyramid_section_skew_distances,
     pyramid_vertical_cut_model,
     regular_triangle_cut_model,
     rhombus_prism_plane_model,
     right_pyramid_cut_model,
     spatial_altitude_model,
+    spatial_dihedral_and_bisector,
     spatial_metric_model,
     spatial_plane_model,
     spatial_section_model,
+    spatial_skew_sections,
+    square_pyramid_height_section,
     tetra_cut_angle_model,
+    tetra_distance_pairs,
     tetra_midpoint_cut_volume_model,
     tetra_symmetry_projection_model,
 )
+from . import box_coordinates as c
 from .box_distance_model import read_question as read_box
 from .measurements import positive
 from .prism_input import text
@@ -62,6 +74,18 @@ MODES = (
         "pyramid_skew_midpoint",
     }
     | spatial_metric_model.MODES
+    | spatial_dihedral_and_bisector.MODES
+    | prism_distance_sections.MODES
+    | spatial_skew_sections.MODES
+    | square_pyramid_height_section.MODES
+    | pyramid_section_skew_distances.MODES
+    | axial_and_oblique_prism_distances.MODES
+    | cylinder_midheight_distance.MODES
+    | pyramid_equal_inclination.MODES
+    | box_and_prism_section_distances.MODES
+    | point_line_spatial_distances.MODES
+    | additional_skew_distance.MODES
+    | tetra_distance_pairs.MODES
     | spatial_plane_model.MODES
     | spatial_altitude_model.MODES
     | prism_separation_model.MODES
@@ -200,6 +224,22 @@ def condition_text(html, source):
                 tag.name = "span"
                 tag["data-inline-latex"] = tag.get_text().strip()
                 tag.clear()
+    for wrapper in soup.find_all("nobr"):
+        if not wrapper.attrs:
+            wrapper.unwrap()
+    for sub in soup.find_all("sub", string="2"):
+        centre = sub.previous_sibling
+        label = centre.string if getattr(centre, "name", None) == "var" else None
+        if (
+            not sub.attrs
+            and not sub.find(True)
+            and label in {"O", "BO", "CO"}
+            and centre.attrs == {"data-math-identifier": label}
+        ):
+            centre.name = "span"
+            centre.attrs = {"data-inline-latex": label + "_2"}
+            centre.clear()
+            sub.decompose()
     return text(str(soup), source, labels="ABCDEFGOSHNMTEPLQKRWαγ")
 
 
@@ -271,6 +311,7 @@ def read_question(html, source=None):
             except ContentPlanError:
                 raise box_error
             for reader in (
+                tetra_distance_pairs.read,
                 pyramid_perpendicular_section_model.read,
                 regular_triangle_cut_model.read,
                 prism_midpoint_cut_model.read,
@@ -290,6 +331,39 @@ def read_question(html, source=None):
             match = re.fullmatch(PYRAMID + given + MIDPOINTS + altitude + REQUEST, raw)
             if match:
                 return _pyramid(match.groups(), fields)
+    dihedral = spatial_dihedral_and_bisector.read(raw)
+    if dihedral is not None:
+        return dihedral
+    prism_distance = prism_distance_sections.read(raw)
+    if prism_distance is not None:
+        return prism_distance
+    skew = spatial_skew_sections.read(raw)
+    if skew is not None:
+        return skew
+    height_section = square_pyramid_height_section.read(raw)
+    if height_section is not None:
+        return height_section
+    pyramid_section = pyramid_section_skew_distances.read(raw)
+    if pyramid_section is not None:
+        return pyramid_section
+    prism_axis = axial_and_oblique_prism_distances.read(raw)
+    if prism_axis is not None:
+        return prism_axis
+    cylinder_midheight = cylinder_midheight_distance.read(raw)
+    if cylinder_midheight is not None:
+        return cylinder_midheight
+    equal_inclination = pyramid_equal_inclination.read(raw)
+    if equal_inclination is not None:
+        return equal_inclination
+    box_prism = box_and_prism_section_distances.read(raw)
+    if box_prism is not None:
+        return box_prism
+    point_line = point_line_spatial_distances.read(raw)
+    if point_line is not None:
+        return point_line
+    additional = additional_skew_distance.read(raw)
+    if additional is not None:
+        return additional
     metric = spatial_metric_model.read(raw)
     if metric is not None:
         return metric

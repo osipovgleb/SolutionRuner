@@ -17,6 +17,10 @@ from .parabola_svg import curves, pixel
 ASSET_DIR = Path(__file__).parent / "assets/explog"
 
 
+def registry():
+    return json.loads((ASSET_DIR / "source-evidence.json").read_text())
+
+
 def coordinate(position, mapping, step, denominator):
     sign = 1 if mapping[-1][1] > mapping[0][1] else -1
     near, value = min(mapping, key=lambda p: abs(p[0] - position))
@@ -61,21 +65,19 @@ def read(context, data, mime, model):
         raise ContentPlanError(
             "an inspected exponential or logarithmic SVG is required"
         )
-    entry = json.loads((ASSET_DIR / "source-evidence.json").read_text()).get(
-        hashlib.sha256(data).hexdigest()
-    )
+    entry = registry().get(hashlib.sha256(data).hexdigest())
     if not entry or entry["grid_unit"] != [1, 1] or model not in entry["models"]:
         raise ContentPlanError(
             "the graph model, exact bytes and grid units need inspection"
         )
     root = ET.fromstring(data)
-    axes = frame(root)
+    axes = frame(root, grid_color=entry.get("grid_color", "#ADAAAA"))
     xmap, ymap, sx, sy = axes
     paths = curves(root)
     markers = list(root.iter(NS + "circle"))
     if (
         set(paths) != {"#143B8F"}
-        or not markers
+        or (not markers and not entry["read_points"])
         or any(m.get("fill", "").upper() != "#143B8F" for m in markers)
     ):
         raise ContentPlanError(

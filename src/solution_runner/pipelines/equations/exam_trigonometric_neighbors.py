@@ -20,6 +20,16 @@ def reviewed(html):
     return (
         ("рассмотрим" in text and "оценим эти корни" in text and "k" in formulas)
         or (
+            "будем последовательно перебирать" in text
+            and "меньшим значениям" in text
+            and "не лежат" in text
+            and formulas.count("k=-") >= 2
+        )
+        or (
+            "соседние члены каждой возрастающей прогрессии" in text
+            and all(token in formulas for token in (r"k\le", "k=", r"k\ge"))
+        )
+        or (
             "левее отрезка" in text
             and "правее отрезка" in text
             and all(token in formulas for token in (r"k\le", "k=", r"k\ge"))
@@ -70,10 +80,11 @@ def proof(a):
         + inline(a.interval)
         + ". Рассмотрим подходящие целые индексы и соседние члены каждой возрастающей прогрессии.</p>"
     )
-    html += (
-        "<p>При сравнении с числовыми границами учитываем строгие оценки числа π:</p>"
-        + line(r"3<\pi<\frac{22}{7}")
-    )
+    if any(bound.is_Rational is not True for bound in a.bounds[:2]):
+        html += (
+            "<p>При сравнении с числовыми границами учитываем строгие оценки числа π:</p>"
+            + line(r"3<\pi<\frac{22}{7}")
+        )
     for q, period, start, end, roots in a.selections:
         html += line(series_lines(((q, period),))[0] + r",\quad k\in\mathbb Z")
         html += "<p>Все меньшие индексы не дают корней внутри промежутка:</p>"

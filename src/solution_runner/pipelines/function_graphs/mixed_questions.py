@@ -25,6 +25,9 @@ class Question:
 
 def parse(context):
     forms, text = read(context)
+    if forms[2:] == ["A", "B", "B"]:
+        forms = forms[:2]
+        text = text.replace("@2@ и~ @3@", "A и B").replace("@4@", "B")
     # This source writes g(x)=kx as ordinary HTML text.
     if len(forms) == 1:
         text = re.sub(r"g\s*\(\s*x\s*\)\s*=\s*kx", "@1@", text)

@@ -204,6 +204,29 @@ def section(m):
     )
 
 
+def _independent_volume_scale(m):
+    volume, height, side = m.given
+    return (
+        "<p>Объём пирамиды равен трети произведения площади основания на высоту:</p>"
+        + line(r"V=\frac13a^2h")
+        + "<p>Площадь квадратного основания меняется пропорционально квадрату стороны, а высота входит в формулу в первой степени:</p>"
+        + line(
+            r"\frac{V_2}{V_1}=\left(\frac{a_2}{a_1}\right)^2\cdot\frac{h_2}{h_1}="
+            + bracket(side)
+            + r"^2\cdot"
+            + bracket(height)
+        )
+        + line(
+            "V_2="
+            + value(volume)
+            + r"\cdot"
+            + value(side**2 * height)
+            + "="
+            + value(m.answer)
+        )
+    )
+
+
 def render(m):
     if m.kind.startswith("scale_"):
         return scale(m)
@@ -212,6 +235,7 @@ def render(m):
     if m.kind in {"square_midpoint", "midline_cut"}:
         return _quarter(m)
     return {
+        "independent_volume_scale": _independent_volume_scale,
         "edge_cut": _edge,
         "hex_whole": _hex,
         "cube_center": _sixth,

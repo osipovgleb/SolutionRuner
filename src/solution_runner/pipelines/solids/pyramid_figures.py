@@ -1,5 +1,6 @@
 """Retain native pyramid roles and restore reviewed compatible method diagrams."""
 
+import re
 from dataclasses import replace
 
 from bs4 import BeautifulSoup
@@ -53,9 +54,11 @@ def _correct_condition(context, condition, source):
         return html.replace(*typo, 1)
     floor = DATA["floor"].get(source, {})
     if "printed_height" in floor:
-        suffix = f" равно {floor['printed_height']}.</p>"
-        if html.endswith(suffix):
-            return html.removesuffix(suffix) + f" равно {floor['dimensions'][-1]}.</p>"
+        return re.sub(
+            rf" равно {floor['printed_height']}\.(?=(?:<img\b[^>]*>)?</p>$)",
+            f" равно {floor['dimensions'][-1]}.",
+            html,
+        )
     return html
 
 

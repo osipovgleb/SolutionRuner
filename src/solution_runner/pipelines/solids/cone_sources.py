@@ -40,6 +40,7 @@ LIQUID = (
     "c8b9ce2b-9745-47cf-b744-97d8e5368523",
 )
 NUMBERED = "30afa840-b907-426f-9ae9-910c180b5526"
+EQUILATERAL_INSPHERE = "09a3a916-a2c5-46a2-9b05-d17b359d93df"
 
 
 def compatible(m, source):
@@ -53,6 +54,8 @@ def compatible(m, source):
         allowed = ("d97c3614-2d40-4659-aaac-24ddd93dd314",)
     elif m.input_kind == "slant_angle":
         allowed = BASIC + (NUMBERED,)
+    elif m.mode == "insphere":
+        allowed = (EQUILATERAL_INSPHERE,) if m.slant == 2 * m.radius else ()
     else:
         allowed = AXIAL if m.kind == "axial" else BASIC
     if source not in allowed or source == NUMBERED and m.given != (44, 30):

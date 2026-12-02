@@ -24,7 +24,9 @@ def select_proof(a, image, selection_image, system_image):
         from .exam_trigonometric_global_radical_proof import selection
 
         second = selection(a)
-    elif a.log_polynomial is not None and a.log_polynomial.alternative_selection:
+    elif a.selection_method == "circle_and_line" or (
+        a.log_polynomial is not None and a.log_polynomial.alternative_selection
+    ):
         from .exam_trigonometric_log_selection import selection
 
         second = selection(a, image)

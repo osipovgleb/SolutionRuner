@@ -6,7 +6,7 @@ import sympy as sp
 
 from ..calculus.common import T, answer, real_roots
 from ..probability.common import UnsupportedCondition, finish
-from . import common, formula_proof, inverse_proof
+from . import common, formula_proof, inverse_proof, verified_conditions
 from .formula_questions import D, H, L, P, Q, Question, R, S, V, parse
 from .inverse_patterns import KINDS as INVERSE_KINDS
 
@@ -203,11 +203,16 @@ def calculate(context):
 
 
 def build_context_repair_plan(context):
-    data, analysis = calculate(context)
+    prepared, original, corrected = verified_conditions.repair(context)
+    data, analysis = calculate(prepared)
     condition, ans, solution, _ = data
     proof = (
         inverse_proof.proof
         if analysis.question.kind in INVERSE_KINDS
         else formula_proof.proof
     )
-    return finish(condition, ans, solution, answer(analysis.result), proof(analysis))
+    rendered = answer(
+        analysis.result, allow_latex_fraction=analysis.question.kind == "boiler"
+    )
+    plan = finish(condition, ans, solution, rendered, proof(analysis))
+    return verified_conditions.with_repair(plan, original, corrected)

@@ -77,6 +77,8 @@ def read_parts(context):
         .split()
     )
     second = re.sub(r"\s+([.,:;])", r"\1", second)
+    if second.startswith("найдите "):
+        second = "Н" + second[1:]
     if not re.fullmatch(FIRST, first):
         raise UnsupportedCondition("the entire equation instruction must match")
     return parts, equation, second
@@ -183,6 +185,7 @@ def endpoint(text):
 
 
 def repair(parts, answer, answer_html, html):
+    from ..core.content_readback import _presentation_html
     from ..word_problems.common import RepairPlan, rewrite
 
     condition, ans, solution = parts
@@ -191,6 +194,8 @@ def repair(parts, answer, answer_html, html):
         (ans, "answer", "Ответ", answer_html),
         (solution, "solution", "Решение", html),
     ):
-        if item is None or item.get("html") != expected:
+        if item is None or _presentation_html(item.get("html", "")) != (
+            _presentation_html(expected)
+        ):
             transformations.append(rewrite(item, key, title, expected))
     return RepairPlan(answer, condition["html"], html, tuple(transformations))

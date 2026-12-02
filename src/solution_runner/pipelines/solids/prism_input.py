@@ -8,7 +8,9 @@ from ..core.errors import ContentPlanError
 from ..triangles.right.altitude_input import _text
 from ..triangles.right.altitude_solver import AltitudeSolveError
 
-LETTERS = str.maketrans({"А": "A", "В": "B", "С": "C", "Д": "D", "Е": "E", "Ф": "F"})
+LETTERS = str.maketrans(
+    {"А": "A", "В": "B", "С": "C", "Д": "D", "Е": "E", "Ф": "F", "М": "M"}
+)
 
 
 def _inline(soup, tag, value):
@@ -73,13 +75,20 @@ def text(html, source=None, *, labels="ABCDEF"):
         _inline(soup, tag, label)
     for sub in list(soup.find_all("sub")):
         previous = sub.previous_sibling
+        if sub.attrs or sub.find(True) or sub.get_text() != "1":
+            raise ContentPlanError(
+                "only a canonical adjacent vertex subscript one is supported"
+            )
+        if isinstance(previous, str):
+            bare = re.search(rf"(?<!\w)([{alphabet}])$", previous.translate(LETTERS))
+            if bare:
+                previous.replace_with(previous[:-1])
+                _inline(soup, sub, bare[1] + "_1")
+                continue
         while isinstance(previous, str) and not previous.strip():
             previous = previous.previous_sibling
         if (
-            sub.attrs
-            or sub.find(True)
-            or sub.get_text() != "1"
-            or not getattr(previous, "attrs", None)
+            not getattr(previous, "attrs", None)
             or set(previous.attrs) != {"data-inline-latex"}
             or not re.fullmatch(label_pattern, previous["data-inline-latex"])
             or not previous["data-inline-latex"].endswith(tuple(labels))

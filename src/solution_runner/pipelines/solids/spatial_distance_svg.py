@@ -108,18 +108,27 @@ def scene_projection(m, meta):
 
 def render(m, *, slot=None):
     from . import (
+        axial_and_oblique_prism_distances,
+        box_and_prism_section_distances,
         box_line_projection_svg,
         box_parallel_plane_svg,
+        prism_distance_sections,
         prism_pentagon_cut_svg,
         prism_split_svg,
+        pyramid_equal_inclination,
         pyramid_skew_triangle_svg,
         pyramid_vertex_projection_svg,
         regular_triangle_cut_svg,
         spatial_plane_svg,
+        square_pyramid_height_section,
+        square_pyramid_parallel_svg,
         tetra_symmetry_projection_svg,
     )
 
     slot_renderers = {
+        "right_prism_perpendicular_section_distance": prism_distance_sections.section_svg,
+        "hexagonal_prism_axial_section_line_plane_distance": axial_and_oblique_prism_distances.axial_svg,
+        "stacked_triangular_prism_midpoint_section_distance": box_and_prism_section_distances.section_svg,
         "triangle_prism_split_edge_projection_angle": prism_split_svg.render,
         "triangle_pyramid_midpoint_skew_cosine": pyramid_skew_triangle_svg.render,
     }
@@ -132,6 +141,9 @@ def render(m, *, slot=None):
         "box_parallel_plane_angle": box_parallel_plane_svg.render,
         "trapezoid_prism_pentagon_area": prism_pentagon_cut_svg.render,
         "regular_triangle_general_cut_area": regular_triangle_cut_svg.render,
+        "square_pyramid_parallel_face_distance": square_pyramid_parallel_svg.render,
+        "square_pyramid_height_parallel_section_distance": square_pyramid_height_section.figure_svg,
+        "tetrahedron_equal_inclination_skew_distance": pyramid_equal_inclination.figure_svg,
         "ratio_plane_distance": spatial_plane_svg.render,
     }
     if m.mode in renderers:

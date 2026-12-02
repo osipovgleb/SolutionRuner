@@ -92,7 +92,9 @@ def duration(analysis):
     q = analysis.question
     v = latex(q.variable)
     html = "<p>Нужно найти продолжительность промежутка, на котором выполняется условие:</p>"
-    html += line(q.quantity + "(" + v + r")\geq" + latex(q.target))
+    html += line(
+        q.quantity + "(" + v + (")>" if q.strict else r")\geq") + latex(q.target)
+    )
     html += equation_steps(analysis)
     if analysis.interval is None:
         return (
@@ -101,8 +103,13 @@ def duration(analysis):
             + line(r"\Delta t=0")
         )
     start, end = analysis.interval
-    html += "<p>Ветви параболы направлены вниз. Между граничными моментами значение не меньше требуемого. Учитываем, что время отсчитывается с нуля:</p>"
-    html += line(r"t\geq0,\quad t\in[" + latex(start) + ";" + latex(end) + "]")
+    if q.strict and start == end:
+        return html + "<p>Строгое неравенство не выполняется.</p>" + line(r"\Delta t=0")
+    level = "больше" if q.strict else "не меньше"
+    html += f"<p>Ветви параболы направлены вниз. Между граничными моментами значение {level} требуемого. Учитываем, что время отсчитывается с нуля:</p>"
+    left = "(" if q.strict and start == analysis.roots[0] else "["
+    right = ")" if q.strict else "]"
+    html += line(r"t\geq0,\quad t\in" + left + latex(start) + ";" + latex(end) + right)
     html += "<p>Искомая продолжительность равна разности конца и начала промежутка:</p>"
     html += line(
         r"\Delta t="

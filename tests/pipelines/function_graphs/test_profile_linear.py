@@ -220,3 +220,92 @@ def test_audited_point_data_must_agree_with_independently_read_geometry(monkeypa
     monkeypatch.setattr(model, "registry", lambda: original)
     with pytest.raises(ContentPlanError, match="disagrees"):
         plan(case)
+
+
+@pytest.mark.parametrize(
+    "graphs",
+    ["линейных функций", 'функций вида <span data-inline-latex="f(x)=kx+b"></span>'],
+)
+def test_question_with_named_intersection_point_selects_the_requested_coordinate(
+    graphs,
+):
+    from solution_runner.pipelines.function_graphs.linear_questions import parse
+
+    example = case_for("509197")
+    context = deepcopy(example["context"])
+    condition = next(
+        s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
+    )
+    image = BeautifulSoup(condition["html"], "html.parser").img
+    condition["html"] = (
+        f"<p>{image}На рисунке изображены графики {graphs}, которые пересекаются "
+        'в точке <var data-math-identifier="A">A</var>. Найдите абсциссу точки '
+        '<var data-math-identifier="A">A</var>.</p>'
+    )
+    assert parse(context) == ("intersection_x", None)
+    condition["html"] = condition["html"].replace("абсциссу", "ординату")
+    assert parse(context) == ("intersection_y", None)
+
+
+def test_reviewed_raster_replaces_only_the_condition_picture():
+    context = deepcopy(case_for("509197")["context"])
+    content = context["normalized_content"]
+    condition = next(s for s in content["sections"] if s["key"] == "condition")
+    asset = content["assets"][0]
+    source_id = "d3fd9b9d-d6a6-4ccb-9faa-cbe065c65fe1"
+    entry = next(v for v in model.registry().values() if source_id in v["asset_ids"])
+    original = (model.ASSET_DIR / entry["source_file"]).read_bytes()
+    condition["html"] = condition["html"].replace(asset["asset_id"], source_id)
+    condition["html"] = (
+        condition["html"].replace("\u00ad", "").replace("абсциссу", "ординату")
+    )
+    soup = BeautifulSoup(condition["html"], "html.parser")
+    del soup.img["data-transformation-target-id"]
+    condition["html"] = str(soup)
+    asset.update(asset_id=source_id, url=f"/assets/{source_id}")
+    (diagram,) = model.diagram_specs(context, condition_asset_bytes=original)
+    prepared = {
+        "asset_key": "image_1",
+        "sha256": diagram["sha256"],
+        "source_asset_id": "reviewed-vector",
+        "url": "/assets/reviewed-vector",
+    }
+
+    planned = model.build_context_repair_plan(
+        context,
+        condition_asset_bytes=original,
+        current_asset_content_type="image/png",
+        generated_solution_assets=(prepared,),
+    )
+    assert planned.answer == "26"
+    by_target = {t["transformation_target_id"]: t for t in planned.transformations}
+    assert by_target["asset:image_1"]["value"]["asset_id"] == "reviewed-vector"
+    updated = next(
+        t["value"]["html"]
+        for key, t in by_target.items()
+        if key.startswith("section:condition")
+    )
+    assert BeautifulSoup(updated, "html.parser").get_text() == soup.get_text()
+    assert linear_svg.read(diagram["svg_text"].encode()) == entry["lines"]
+    assert model.diagram_specs(context, condition_asset_bytes=original + b" ") == ()
+
+
+def test_unmarked_line_accepts_only_reviewed_points_on_the_lattice():
+    context = deepcopy(case_for("508895")["context"])
+    asset = context["normalized_content"]["assets"][0]
+    condition = next(
+        s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
+    )
+    source_id = "c6795cc3-87b7-4de1-99b9-e6efcb9fffba"
+    entry = next(v for v in model.registry().values() if source_id in v["asset_ids"])
+    data = (model.ASSET_DIR / entry["source_file"]).read_bytes()
+    condition["html"] = condition["html"].replace(asset["asset_id"], source_id)
+    asset.update(asset_id=source_id, url=f"/assets/{source_id}")
+    result = model.build_context_repair_plan(
+        context, condition_asset_bytes=data, current_asset_content_type="image/svg+xml"
+    )
+    assert all("отмеченн" not in t["value"]["html"] for t in result.transformations)
+    assert "узл" in result.solution_html
+    line = {**entry["lines"][0], "points": [[-2, 1], [0, -1]]}
+    with pytest.raises(ContentPlanError, match="lie on"):
+        linear_svg.read(data, reference_lines=(line,))

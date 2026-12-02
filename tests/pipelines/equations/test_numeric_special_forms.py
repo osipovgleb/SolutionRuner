@@ -51,6 +51,14 @@ def test_conjugate_runner_accepts_two_radical_terms_and_dot() -> None:
     assert r"(\sqrt{7})^{2}-(\sqrt{5})^{2}=7-5=2" in plan.transformations[0]["value"]["html"]
 
 
+def test_conjugate_product_accepts_find_value_wording_in_first_person() -> None:
+    context = _context(r"(\sqrt{13}-2)\cdot(\sqrt{13}+2)")
+    condition = context["normalized_content"]["sections"][0]
+    condition["html"] = condition["html"].replace("<p>", "<p>Найдём значение выражения ")
+
+    assert build_conjugate_product_plan(context).answer == "9"
+
+
 def test_radical_factor_runner_simplifies_before_multiplying() -> None:
     from solution_runner.pipelines.equations.numeric_special_forms import build_radical_factor_plan
 

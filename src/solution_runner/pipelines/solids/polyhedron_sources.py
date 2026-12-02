@@ -256,12 +256,18 @@ PARENTS.update(
         "solid-polyhedron-corner-volume": (
             "2cc6487d-8ac3-4a64-81ca-d7e364d1417a",
             (("image_1", "2cc6487d-8ac3-4a64-81ca-d7e364d1417a"),),
-            "82f526358167ba517a24c50448c733ed65f936b0538be0fb85fd9b6d999214ce",
+            (
+                "82f526358167ba517a24c50448c733ed65f936b0538be0fb85fd9b6d999214ce",
+                "1225f594e770207ba23478f8d58c2b3cbaa7f4f107d7d6f7c0d700a5e1e71c58",
+            ),
         ),
         "solid-polyhedron-rectangular-face-volume": (
             "184f9e75-5413-48f8-be41-ad8601b19de5",
             (("image_2", "f108f74f-d151-4fde-847d-2863baa6c38b"),),
-            "765acd845788d87c26254afbe611dcea1ee53f479054b714584576923093fdf8",
+            (
+                "765acd845788d87c26254afbe611dcea1ee53f479054b714584576923093fdf8",
+                "849cb8b97b9614373d7624edf5dfa01256376c020f64ff61d1abafef109db0d6",
+            ),
         ),
     }
 )

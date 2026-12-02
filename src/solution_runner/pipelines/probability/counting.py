@@ -156,7 +156,12 @@ def solve(text):
         if result is not None:
             n, m, html, symbol = result
             answer, calculation = probability(
-                m, n, places, symbol=symbol, combine_steps=True
+                m,
+                n,
+                places,
+                symbol=symbol,
+                combine_steps=True,
+                allow_latex_fraction=True,
             )
             for old, new in (
                 (r"\mathrm{благ}", r"\mathrm{подх}"),

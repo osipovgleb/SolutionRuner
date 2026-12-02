@@ -154,3 +154,52 @@ def test_fractional_powers_and_logarithms_are_not_silently_rounded():
 def test_nonpositive_parameters_and_negative_progress_are_refused(task, old, new):
     with pytest.raises(ValueError, match="positive"):
         changed(task, old, new)
+
+
+def test_diving_bell_accepts_spelled_units_and_omitted_pressure_symbol():
+    text = (
+        "Водолазный колокол, содержащий v=2 моля воздуха при давлении p_1=1,75 атмосферы, "
+        "медленно опускают на дно водоема. При этом происходит изотермическое сжатие воздуха "
+        "до конечного давления p_2. Работа, совершаемая водой при сжатии воздуха, "
+        r"определяется выражением A=\alpha v T\log_2 \frac{p_2}{p_1}, где "
+        r"\alpha=13,3\frac{Дж}{\mathrm{моль}\cdot \mathrm{К}} — постоянная, "
+        "T=300 K — температура воздуха. Найдите, какое давление(в атм)будет иметь воздух "
+        "в колоколе, если при сжатии воздуха была совершена работа в 15 960 Дж."
+    )
+    assert model.analyze(log_questions.parse(text)).result == 7
+    with pytest.raises(ValueError, match="contradicts"):
+        log_questions.parse(text.replace(r"\frac{p_2}{p_1}", r"\frac{p_1}{p_2}"))
+
+
+def test_water_repair_restores_initial_temperature_and_preserves_equation():
+    import re
+    from copy import deepcopy
+
+    case = sample("27995")
+    context = deepcopy(case["context"])
+    condition = next(
+        s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
+    )
+    condition["html"], count = re.subn(
+        r"(охла­жда­ет­ся) от на­чаль­ной тем­пе­ра­ту­ры "
+        r'(<span data-inline-latex="T_\{\\mathrm\{в\}\}=[^"]+"></span>) '
+        r'до тем­пе­ра­ту­ры <span data-inline-latex="T\([^\"]+\)"></span>',
+        r"\1 от на­чаль­ной тем­пе­ра­ту­ры до тем­пе­ра­ту­ры  \2",
+        condition["html"],
+    )
+    assert count == 1
+    result = plan(case, context)
+    assert result.answer == "30"
+    repair = next(
+        t
+        for t in result.transformations
+        if t["transformation_target_id"].startswith("section:condition")
+    )
+    corrected = repair["value"]["html"]
+    assert 'до температуры <span data-inline-latex="T"></span>' in corrected
+    assert corrected.count(r"\log_") == condition["html"].count(r"\log_")
+    condition["html"] = corrected
+    assert not any(
+        t["transformation_target_id"].startswith("section:condition")
+        for t in plan(case, context).transformations
+    )

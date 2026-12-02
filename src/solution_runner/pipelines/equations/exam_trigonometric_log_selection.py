@@ -33,6 +33,14 @@ def source(context):
         expected.add(entry["log_selection_line"]["source_id"])
     originals = [a for a in assets if a.get("asset_key") != KEY]
     generated = [a for a in assets if a.get("asset_key") == KEY]
+    raster = entry["log_selection_line"].get("raster_id")
+    if raster:
+        line = next((a for a in originals if a.get("asset_key") == "image_2"), None)
+        if line is None or generated:
+            raise UnsupportedCondition(
+                "one original or rebuilt number line is required"
+            )
+        expected.add(line["asset_id"])
     if (
         len(originals) != len(expected)
         or {a.get("asset_id") for a in originals} != expected
@@ -75,8 +83,9 @@ def diagram_specs(context):
     if found is None:
         return None
     model = found[1]["log_selection_line"]
+    key = "image_2" if model.get("raster_id") else KEY
     return (
-        (solution_diagrams.spec(KEY, (DIRECTORY / model["file"]).read_text()),)
+        (solution_diagrams.spec(key, (DIRECTORY / model["file"]).read_text()),)
         if model.get("file")
         else ()
     )
@@ -87,13 +96,28 @@ def line_image(content, entry, generated):
 
     model = entry["log_selection_line"]
     if model.get("file"):
-        return solution_diagrams.image(
+        raster = model.get("raster_id")
+        key = "image_2" if raster else KEY
+        if raster:
+            current = next(a for a in content["assets"] if a["asset_key"] == key)
+            if not any(
+                item["asset_key"] == key
+                and current["asset_id"] in (raster, item["source_asset_id"])
+                for item in generated
+            ):
+                raise UnsupportedCondition("the reviewed number-line asset changed")
+        markup, key, changes = solution_diagrams.image(
             content,
-            KEY,
+            key,
             "Отбор корней на числовой оси",
             svg=(DIRECTORY / model["file"]).read_text(),
             generated=generated,
         )
+        if raster and changes:
+            [change] = changes
+            change["operation"] = "rewrite"
+            change["value"]["position"] = 1
+        return markup, key, changes
     if generated:
         raise UnsupportedCondition("an existing compatible number line needs no upload")
     aid = model["source_id"]
@@ -136,11 +160,15 @@ def image(context, a, generated):
 
     asset, entry = source(context)
     model = entry["log_selection_line"]
-    if (
-        a.log_polynomial is None
-        or not a.log_polynomial.alternative_selection
-        or a.selection_method != "log_dual_selection"
-    ):
+    raster = model.get("raster_id")
+    reviewed = (
+        a.selection_method == "circle_and_line"
+        if raster
+        else a.selection_method == "log_dual_selection"
+        and a.log_polynomial is not None
+        and a.log_polynomial.alternative_selection
+    )
+    if not reviewed:
         raise UnsupportedCondition(
             "both original interval-selection methods must be preserved"
         )
@@ -155,14 +183,18 @@ def image(context, a, generated):
             "the number line must match the complete roots, interval and selected labels"
         )
     validate(entry, a)
-    first, key, changes = line_image(context["normalized_content"], entry, generated)
+    content = context["normalized_content"]
+    first, key, changes = line_image(content, entry, generated)
     second, other, edits = solution_diagrams.image(
         context["normalized_content"],
         asset["asset_key"],
-        "Отбор корней на окружности",
+        asset.get("alt", "Отбор корней на окружности")
+        if raster
+        else "Отбор корней на окружности",
         source_id=asset["asset_id"],
     )
-    return (first, second), (key, other), [*changes, *edits]
+    keys = (other, key) if raster else (key, other)
+    return (first, second), keys, [*changes, *edits]
 
 
 def selection(a, images):
@@ -187,6 +219,11 @@ def selection(a, images):
             + (r"\le" if a.bounds[3] else "<")
             + pi(a.bounds[1])
         )
+    if a.selection_method == "circle_and_line":
+        circle = selection_proof(
+            replace(a, selection_method="circle", image_position="selection"), second
+        )
+        return circle + "<p><b>Второй способ.</b></p>" + html
     html += "<p>Приведём другое решение пункта б). Выясним, какие из найденных корней принадлежат тому же промежутку, при помощи тригонометрической окружности:</p>"
     return html + selection_proof(
         replace(a, selection_method="circle", image_position="selection"), second

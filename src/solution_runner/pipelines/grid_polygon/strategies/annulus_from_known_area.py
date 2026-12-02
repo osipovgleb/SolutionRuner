@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from ...core.numbers import format_answer, format_latex_fraction
 from ..models import GeometryAnalysis, GroupProfile, PreparedGridRing
 from .protocol import (
     StrategyError,
@@ -11,37 +12,11 @@ from .protocol import (
 )
 
 
-def _format_ratio(value: Fraction) -> str:
-    """Render one exact radius ratio without restricting its denominator."""
-
-    if value.denominator == 1:
-        return str(value.numerator)
-    return rf"\frac{{{value.numerator}}}{{{value.denominator}}}"
-
-
 def _format_area(value: Fraction, *, latex: bool = False) -> str:
-    """Render one exact terminating decimal using the source decimal comma."""
+    """Render a terminating decimal or an exact rational fraction."""
 
-    denominator = value.denominator
-    twos = fives = 0
-    while denominator % 2 == 0:
-        denominator //= 2
-        twos += 1
-    while denominator % 5 == 0:
-        denominator //= 5
-        fives += 1
-    if denominator != 1:
-        raise StrategyError("solution area is not a terminating decimal")
-    places = max(twos, fives)
-    scaled = abs(value.numerator) * (10**places // value.denominator)
-    sign = "-" if value < 0 else ""
-    if places == 0:
-        return f"{sign}{scaled}"
-    power = 10**places
-    whole, remainder = divmod(scaled, power)
-    digits = f"{remainder:0{places}d}".rstrip("0")
-    separator = "{,}" if latex else ","
-    return f"{sign}{whole}{separator}{digits}"
+    text = format_answer(value, allow_latex_fraction=True)
+    return text.replace(",", "{,}") if latex else text
 
 
 class AnnulusFromKnownAreaStrategy:
@@ -126,22 +101,18 @@ class AnnulusFromKnownAreaStrategy:
         ratio = analysis.details["radius_area_ratio"]
         ratio_formula = (
             rf"\frac{{R^2}}{{r^2}}=\frac{{{outer_squared}}}{{{inner_squared}}}="
-            f"{_format_ratio(ratio)}"
+            f"{format_latex_fraction(ratio)}"
         )
         known_side = analysis.details["known_circle_area"]
         given = _format_area(analysis.details["given_circle_area"], latex=True)
         if known_side == "inner":
             derived = _format_area(analysis.details["outer_circle_area"], latex=True)
             derived_prose = "Поэтому площадь внешнего круга равна"
-            derived_formula = (
-                rf"S_{{\text{{внеш.}}}}={given}\cdot {_format_ratio(ratio)}={derived}"
-            )
+            derived_formula = rf"S_{{\text{{внеш.}}}}={given}\cdot {format_latex_fraction(ratio)}={derived}"
         else:
             derived = _format_area(analysis.details["inner_circle_area"], latex=True)
             derived_prose = "Поэтому площадь внутреннего круга равна"
-            derived_formula = (
-                rf"S_{{\text{{внутр.}}}}={given}:{_format_ratio(ratio)}={derived}"
-            )
+            derived_formula = rf"S_{{\text{{внутр.}}}}={given}:{format_latex_fraction(ratio)}={derived}"
         return (
             centered_formula_html(
                 "Площади кругов относятся как квадраты их радиусов.",
@@ -157,4 +128,7 @@ class AnnulusFromKnownAreaStrategy:
     def build_answer_html(self, analysis: GeometryAnalysis) -> str:
         """Return the exact shaded annulus area."""
 
-        return f'<p><span data-effect="spaced">{_format_area(analysis.area)}</span></p>'
+        answer = _format_area(analysis.area)
+        if answer.startswith(r"\frac{"):
+            return f'<p><span data-inline-latex="{answer}"></span></p>'
+        return f'<p><span data-effect="spaced">{answer}</span></p>'

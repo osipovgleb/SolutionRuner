@@ -63,6 +63,10 @@ def raster(data, entry):
 
 def svg(data, entry):
     root = ET.fromstring(data)
+    if "class_colors" in entry:
+        for node in root.iter():
+            for name, value in entry["class_colors"].get(node.get("class"), {}).items():
+                node.attrib.setdefault(name, value)
     axes = frame(root, grid_color=entry["grid_color"])
     for key, color in (
         ("curve_points", entry["curve_color"]),

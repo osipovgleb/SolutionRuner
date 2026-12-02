@@ -12,12 +12,14 @@ PARENTS = {
     "general-triangle-317337-midline-small-area-to-total": "afea1676efa4cfb0ea1ddd92979e6cb8234d02e8617f068364da4696bbd495ff",
     "general-triangle-319058-midline-trapezoid-area": "11008c32b34ae38faa67fa4b93c125f6af4a7878668cd8782ce9553bb4077e89",
 }
+PUBLISHED_TRAPEZOID_PARENT = "8690151a9d89fb73f7f48620c1f8506ea3491f88c84e76a8eedb35aae62c65b1"
 
 
 def review_parent(html, rule):
-    if not isinstance(html, str) or hashlib.sha256(
-        html.encode()
-    ).hexdigest() != PARENTS.get(rule):
+    allowed = {PARENTS.get(rule)}
+    if rule == "general-triangle-319058-midline-trapezoid-area":
+        allowed.add(PUBLISHED_TRAPEZOID_PARENT)
+    if not isinstance(html, str) or hashlib.sha256(html.encode()).hexdigest() not in allowed:
         raise ContentPlanError("the complete midline parent method must be reviewed")
 
 

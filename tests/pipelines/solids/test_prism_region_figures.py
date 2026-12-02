@@ -9,7 +9,37 @@ from prism_region_source_cases import CASES, GROUPS, plan, read
 
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.handler_registry import get_handler
+from solution_runner.pipelines.solids.prism_model import read_question
+from solution_runner.pipelines.solids.prism_region import solve
+from solution_runner.pipelines.solids.prism_region_figures import validate
 from solution_runner.pipelines.solids.prism_sources import DATA, source_bytes
+
+
+def test_half_of_the_hexagonal_prism_keeps_the_reviewed_highlight():
+    vertices = ("A", "B", "C", "D", "A_1", "B_1", "C_1", "D_1")
+    model = solve("hexagon", vertices, ("6", "2"))
+    assert model.answer == 6
+    asset = {"asset_id": "8e1d2127-5dc4-4e76-a751-2593023f6e70"}
+    validate(model, {"image_2": asset}, {"image_2": "solution"})
+    other_half = ("B", "C", "D", "E", "B_1", "C_1", "D_1", "E_1")
+    with pytest.raises(ContentPlanError, match="highlighted prism vertices"):
+        validate(
+            solve("hexagon", other_half, ("6", "2")),
+            {"image_2": asset},
+            {"image_2": "solution"},
+        )
+
+
+def test_plain_vertex_letters_with_subscripts_in_the_source_question():
+    model = read_question(
+        "<p>Найдите объем многогранника, вершинами которого являются точки "
+        "A, B, C, D, A<sub>1</sub>, B<sub>1</sub>, C<sub>1</sub>, D<sub>1</sub> "
+        "правильной шестиугольной призмы "
+        "<i>ABCDEFA<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub>E<sub>1</sub>F<sub>1</sub></i>, "
+        "площадь основания которой равна 6, а боковое ребро равно 2.</p>"
+    )
+    assert model.vertices == ("A", "B", "C", "D", "A_1", "B_1", "C_1", "D_1")
+    assert model.answer == 6
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

@@ -1,4 +1,4 @@
-"""Align the one audited prose weight with its explicit four-criterion formula."""
+"""Align reviewed prose weights with explicit rating formulas."""
 
 import re
 

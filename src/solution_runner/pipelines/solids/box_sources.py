@@ -1,5 +1,7 @@
 """Reviewed box parent methods and exact compatible source identities."""
 
+HALF_EDGES_FIGURE = "597a9255-4957-4bc1-800c-9835f4ba81d1"
+
 RULES = {
     "solid-box-square-face-volume": "square_face_volume",
     "solid-box-edge-from-surface": "edge_from_surface",
@@ -9,6 +11,7 @@ RULES = {
     "solid-box-edge-from-face": "edge_from_face",
     "solid-box-edge-from-volume": "edge_from_volume",
     "solid-box-cube-edge-from-edges": "cube_edge_from_edges",
+    "solid-box-half-edges-volume": "half_edges_volume",
     "solid-box-volume-from-diagonal": "volume_from_diagonal",
     "solid-box-diagonal-from-volume": "diagonal_from_volume",
     "solid-box-surface-from-edges": "surface_from_edges",
@@ -17,6 +20,14 @@ RULES = {
 }
 
 PARENTS = {
+    "solid-box-half-edges-volume": (
+        HALF_EDGES_FIGURE,
+        (("image_1", HALF_EDGES_FIGURE),),
+        (
+            "dae078414b20d03408afce4c942767f83e3c25de89762b1138895f63a54c5751",
+            "af74e160c4094bf977352faa72435c32ac53cfd032445d82c9efa60adfec0e56",
+        ),
+    ),
     "solid-box-square-face-volume": (
         "08c7d343-8614-486e-9908-f1fecbfcc25a",
         (("image_2", "4a7ae0f0-49ed-4c45-8a86-4bad3555fe03"),),
@@ -85,6 +96,10 @@ PARENTS = {
 }
 
 SOURCES = {
+    HALF_EDGES_FIGURE: (
+        HALF_EDGES_FIGURE,
+        "b626398d79d328831e94cabd3a0e1caccfa92a2cb4ca1adb3443f2c9322e92db",
+    ),
     "08c7d343-8614-486e-9908-f1fecbfcc25a": (
         "08c7d343-8614-486e-9908-f1fecbfcc25a",
         "6e67f722d74c2458d1f2e461e8fb99c2007b79f12cb9d421eff5c6d05f19ff0c",

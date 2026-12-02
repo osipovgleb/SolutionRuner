@@ -10,12 +10,114 @@ from .pyramid_model import regular, root
 from .spatial_metric_model import hex_points, model
 
 MODES = {
+    "square_pyramid_parallel_face_distance",
+    "cube_face_centres_distance",
+    "cube_parallel_plane_distance",
+    "box_perpendicular_line_distance",
+    "pyramid_centroid_skew_distance",
+    "cube_extended_skew_distance",
+    "regular_prism_midpoint_skew_distance",
+    "regular_tetrahedron_midpoint_skew_distance",
+    "cube_face_diagonals_distance",
+    "right_prism_perpendicular_skew_distance",
+    "prism_vertical_face_distance",
+    "prism_dihedral_face_distance",
     "prism_projection_height",
     "pyramid_skew_height",
     "hex_prism_distance",
     "ratio_plane_distance",
     "ratio_plane_angle",
 }
+SQUARE_PARALLEL_FACE = (
+    r"[ВB] правильной четырехугольной пирамиде SABCD сторона основания AB равна (.+?), "
+    r"а боково(?:е|ве) ребро SA (?:=|равно)\s*(.+?)\. "
+    r"На ребрах CD и SC отмечены точки N и K соответственно, причем "
+    r"DN\s*:\s*NC\s*=\s*SK\s*:\s*KC\s*=\s*(.+?)\s*:\s*(.+?)\. "
+    r"Плоскость α содержит прямую KN и параллельна прямой BC\. "
+    r"Докажите, что плоскость α делит ребро (AB|SB) в отношении (.+?)\s*:\s*(.+?), "
+    r"считая от вершины (A|S)\. Найдите расстояние между прямыми SA и KN\."
+)
+CUBE_FACE_CENTRES = (
+    r"[ВB] кубе ABCDA_1B_1C_1D_1 точка O_1 [—–-] центр квадрата ABCD, "
+    r"точка O_2 [—–-] центр квадрата CC_1D_1D\. "
+    r"Докажите, что прямые A_1O_1 и B_1O_2 скрещиваются\. "
+    r"Найдите расстояние между прямыми A_1O_1 и B_1O_2, если ребро куба равно (.+?)\."
+)
+CUBE_PARALLEL_PLANES = (
+    r"Дан куб ABCDA_1B_1C_1D_1 с ребром (.+?)\. "
+    r"Докажите, что плоскости A_1BD и B_1D_1C параллельны\. "
+    r"Найдите расстояние между плоскостями A_1BD и B_1D_1C\."
+)
+BOX_PERPENDICULAR_LINES = (
+    r"[ВB] прямоугольном параллелепипеде ABCDA_1B_1C_1D_1\s*AB\s*=\s*(.+?), "
+    r"AA_1\s*=\s*(.+?), AD\s*=\s*(.+?)\. "
+    r"Докажите, что прямые A_1B и B_1D перпендикулярны\. "
+    r"Найдите расстояние между прямыми A_1B и B_1D\."
+)
+SQUARE_CENTROID_SKEW = (
+    r"[ВB] правильной четырехугольной пирамиде PABCD сторона основания ABCD равна (.+?), "
+    r"боковое ребро PA [―—–-] (.+?)\. Через вершину A проведена плоскость α, перпендикулярная прямой PC "
+    r"и пересекающая ребро PC в точке K\. Докажите, что плоскость α делит высоту PH пирамиды PABCD "
+    r"в отношении 2\s*:\s*1, считая от вершины P\. Найдите расстояние между прямыми PH и BK\."
+)
+TRIANGLE_CENTROID_SKEW = (
+    r"Основание пирамиды PABC [―—–-] правильный треугольник ABC, сторона которого равна (.+?), "
+    r"боковое ребро PA [―—–-] (.+?)\. Высота пирамиды PH делит высоту AM треугольника ABC пополам\. "
+    r"Через вершину A проведена плоскость, перпендикулярная прямой PM и пересекающая прямую PM в точке K\. "
+    r"Докажите, что плоскость делит высоту PH пирамиды PABC в отношении 2\s*:\s*1, считая от вершины P\. "
+    r"Найдите расстояние между прямыми PH и CK\."
+)
+CUBE_EXTENDED_SKEW = (
+    r"[ВB] кубе ABCDA_1B_1C_1D_1 ребра равны (.+?)\. "
+    r"На продолжении отрезка A_1C_1 за точку C_1 отмечена точка M так, что A_1C_1\s*=\s*C_1M, "
+    r"а на продолжении отрезка B_1C за точку C отмечена точка N так, что B_1C\s*=\s*CN\. "
+    r"Докажите, что MN\s*=\s*MB_1\. Найдите расстояние между прямыми B_1C_1 и MN\."
+)
+PRISM_MIDPOINT_SKEW = (
+    r"[ВB] правильной треугольной призме ABCA_1B_1C_1 все ребра равны (.+?)\. "
+    r"Точка M [—–-] середина ребра AA_1\. Докажите, что прямые MB и B_1C перпендикулярны\. "
+    r"Найдите расстояние между прямыми MB и B_1C\."
+)
+TETRAHEDRON_MIDPOINT_SKEW = (
+    r"Дан правильный тетраэдр MABC с ребром (.+?)\. Докажите, что CM\\perp AB\. "
+    r"Найдите расстояние между прямыми AL и MO, где L [—–-] середина ребра MC, O [—–-] центр грани ABC\."
+)
+RIGHT_PRISM_PERPENDICULAR = (
+    r"Основанием прямой треугольной призмы ABCA_1B_1C_1 является прямоугольный треугольник ABC с прямым углом C\. "
+    r"Грань ACC_1A_1 является квадратом\. Докажите, что прямые CA_1 и AB_1 перпендикулярны\. "
+    r"Найдите расстояние между прямыми CA_1 и AB_1, если AC\s*=\s*(.+?), BC\s*=\s*(.+?)\."
+)
+PRISM_PERPENDICULAR_CONVERSE = (
+    r"Основанием прямой треугольной призмы ABCA_1B_1C_1 является прямоугольный треугольник ABC с прямым углом C\. "
+    r"Прямые CA_1 и AB_1 перпендикулярны\. Докажите, что AA_1\s*=\s*AC\. "
+    r"Найдите расстояние между прямыми CA_1 и AB_1, если AC\s*=\s*(.+?) и BC\s*=\s*(.+?)\."
+)
+CUBE_FACE_DIAGONALS = (
+    r"[ВB] кубе ABCDA_1B_1C_1D_1 все ребра равны (.+?)\. "
+    r"Докажите, что угол между прямыми AC и BC_1 равен 60°\. "
+    r"Найдите расстояние между прямыми AC и BC_1\."
+)
+PRISM_EDGE_DISTANCES = (
+    r"Расстояние между боковыми ребрами AA_1 и BB_1 (?P<header>прямой треугольной призмы ABCA_1B_1C_1 )?"
+    r"равно (?P<ab>.+?), а расстояние между боковыми ребрами AA_1 и CC_1 равно (?P<ac>.+?)\. "
+)
+PRISM_FACE_REQUEST = r"Найдите расстояние от прямой AA_1 до плоскости BC_1C\."
+PRISM_DIHEDRAL_LENGTH = (
+    PRISM_EDGE_DISTANCES
+    + r"Двугранный угол призмы при ребре AA_1 равен 60°\. Докажите, что расстояние между боковыми ребрами BB_1 и CC_1 равно (?P<bc>.+?)\. "
+    + PRISM_FACE_REQUEST
+)
+PRISM_DIHEDRAL_ANGLE = (
+    r"Дана прямая треугольная призма ABCA_1B_1C_1, двугранный угол призмы при ребре AA_1 равен 60°\. "
+    r"Докажите, что угол BA_1C_1 больше угла BAC\. "
+    + PRISM_EDGE_DISTANCES
+    + PRISM_FACE_REQUEST
+)
+VERTICAL_FACE = (
+    r"[ВB] правильной треугольной призме ABCA_1B_1C_1(?: все ребра равны|, все ребра которой равны) (.+?)\. "
+    r"Докажите, что расстояние между прямыми AA_1 и BC_1 равно расстоянию между прямой AA_1 и плоскостью BCC_1\. "
+    r"Найдите это расстояние\."
+)
 PROJECTION = (
     r"[ВB] основании прямой призмы ABCA_1B_1C_1 лежит прямоугольный треугольник ABC, у которого угол C равен 90°, угол A равен (.+?)°, AC\s*=\s*(.+?)\. "
     r"Диагональ боковой грани B_1C составляет угол (.+?)° с плоскостью AA_1B_1\. (?:Отрезок )?CE [—–−-] высота треугольника ABC\. "
@@ -53,6 +155,182 @@ RATIO_ANGLE = (
     r"Плоскость α содержит прямую KM и параллельна прямой BC\. Докажите, что плоскость α параллельна прямой SA\. "
     r"Найдите угол между плоскостями α и SBC\."
 )
+
+
+def _square_parallel_face(groups):
+    side, edge, left, right, cut_edge, observed_left, observed_right, origin = groups
+    a, e, numerator, denominator = map(positive, (side, edge, left, right))
+    ratio = numerator / denominator
+    if (cut_edge, origin) not in {("AB", "A"), ("SB", "S")} or ratio != positive(
+        observed_left
+    ) / positive(observed_right):
+        raise ContentPlanError("the claimed division ratio disagrees with the section")
+    q = regular("square", {"a": a, "e": e})
+    q["fraction"] = numerator / (numerator + denominator)
+    q["PT"] = a**2 / (2 * q["l"])
+    q["HT"] = a * q["H"] / q["l"]
+    return model(
+        "square_pyramid_parallel_face_distance",
+        (("a", a), ("e", e), ("ratio", ratio)),
+        q,
+        (cut_edge,),
+        q["fraction"] * q["HT"],
+    )
+
+
+def _cube_face_centres(groups):
+    a = positive(groups[0])
+    return model(
+        "cube_face_centres_distance", (("a", a),), {"a": a}, (), a / sp.sqrt(3)
+    )
+
+
+def _cube_parallel_planes(groups):
+    a = positive(groups[0])
+    return model(
+        "cube_parallel_plane_distance", (("a", a),), {"a": a}, (), a / sp.sqrt(3)
+    )
+
+
+def _box_perpendicular_lines(groups):
+    a, height, b = map(positive, groups)
+    if a != height:
+        raise ContentPlanError("the claimed perpendicularity requires a square face")
+    diagonal = root(2 * a**2 + b**2)
+    return model(
+        "box_perpendicular_line_distance",
+        (("a", a), ("b", b)),
+        {"a": a, "b": b, "diagonal": diagonal},
+        (),
+        a * b / (sp.sqrt(2) * diagonal),
+    )
+
+
+def _pyramid_centroid_skew(groups, body):
+    a, edge = map(positive, groups)
+    if body == "square":
+        base_line = a * sp.sqrt(2)
+        leg = base_line / 2
+        offset = base_line / 4
+    else:
+        base_line = a * sp.sqrt(3) / 2
+        leg = a / 2
+        offset = base_line / 4
+    if edge != base_line:
+        raise ContentPlanError(
+            "the claimed division ratio requires an equilateral section"
+        )
+    projection = root(leg**2 + offset**2)
+    return model(
+        "pyramid_centroid_skew_distance",
+        (("a", a), ("edge", edge)),
+        {
+            "a": a,
+            "base_line": base_line,
+            "leg": leg,
+            "offset": offset,
+            "projection": projection,
+        },
+        (body,),
+        leg * offset / projection,
+    )
+
+
+def _cube_extended_skew(groups):
+    a = positive(groups[0])
+    return model(
+        "cube_extended_skew_distance",
+        (("a", a),),
+        {"a": a, "length": a * sp.sqrt(5)},
+        (),
+        2 * a / sp.sqrt(5),
+    )
+
+
+def _prism_midpoint_skew(groups):
+    a = positive(groups[0])
+    face_diagonal = a * sp.sqrt(2)
+    height = a * sp.sqrt(3) / 2
+    hb = a / 2
+    hk = hb / sp.sqrt(5)
+    b1h = a * sp.sqrt(5) / 2
+    return model(
+        "regular_prism_midpoint_skew_distance",
+        (("a", a),),
+        {
+            "a": a,
+            "CH": height,
+            "B1H": b1h,
+            "HK": hk,
+            "B1K": b1h - hk,
+            "B1C": face_diagonal,
+        },
+        (),
+        (b1h - hk) * height / face_diagonal,
+    )
+
+
+def _tetrahedron_midpoint_skew(groups):
+    a = positive(groups[0])
+    op = a / (2 * sp.sqrt(3))
+    an = a / 2
+    pn = 2 * op
+    ap = root(an**2 + pn**2)
+    return model(
+        "regular_tetrahedron_midpoint_skew_distance",
+        (("a", a),),
+        {"a": a, "OP": op, "AN": an, "PN": pn, "AP": ap},
+        (),
+        op * an / ap,
+    )
+
+
+def _perpendicular_prism(groups, names=()):
+    a, b = map(positive, groups)
+    diagonal = root(2 * a**2 + b**2)
+    return model(
+        "right_prism_perpendicular_skew_distance",
+        (("a", a), ("b", b)),
+        {"a": a, "b": b, "AB1": diagonal},
+        names,
+        a * b / (sp.sqrt(2) * diagonal),
+    )
+
+
+def _cube_face_diagonals(groups):
+    a = positive(groups[0])
+    return model(
+        "cube_face_diagonals_distance", (("a", a),), {"a": a}, (), a / sp.sqrt(3)
+    )
+
+
+def _dihedral_face(match, variant):
+    ab, ac = (positive(match[key]) for key in ("ab", "ac"))
+    bc = root(ab**2 + ac**2 - ab * ac)
+    if variant == "length" and (not match["header"] or positive(match["bc"]) != bc):
+        raise ContentPlanError(
+            "the claimed third edge distance differs from the cosine law"
+        )
+    foot = sp.simplify((bc**2 + ab**2 - ac**2) / (2 * bc**2))
+    if not 0 < foot < 1:
+        raise ContentPlanError(
+            "the perpendicular foot must lie on the pictured base edge"
+        )
+    double_area = ab * ac * sp.sqrt(3) / 2
+    return model(
+        "prism_dihedral_face_distance",
+        (("AB", ab), ("AC", ac)),
+        {"AB": ab, "AC": ac, "BC": bc, "double_area": double_area},
+        (variant,),
+        double_area / bc,
+    )
+
+
+def _vertical_face(groups):
+    a = positive(groups[0])
+    return model(
+        "prism_vertical_face_distance", (("a", a),), {"a": a}, (), a * sp.sqrt(3) / 2
+    )
 
 
 def _projection(groups, renamed):
@@ -189,7 +467,30 @@ def _ratio(groups, angle):
 
 
 def read(raw):
+    if match := re.fullmatch(SQUARE_PARALLEL_FACE, raw.replace(r"\colon", ":")):
+        return _square_parallel_face(match.groups())
+    for pattern, variant in (
+        (PRISM_DIHEDRAL_LENGTH, "length"),
+        (PRISM_DIHEDRAL_ANGLE, "angle"),
+    ):
+        if match := re.fullmatch(pattern, raw):
+            return _dihedral_face(match, variant)
     for pattern, solve in (
+        (CUBE_FACE_CENTRES, _cube_face_centres),
+        (CUBE_PARALLEL_PLANES, _cube_parallel_planes),
+        (BOX_PERPENDICULAR_LINES, _box_perpendicular_lines),
+        (SQUARE_CENTROID_SKEW, lambda g: _pyramid_centroid_skew(g, "square")),
+        (TRIANGLE_CENTROID_SKEW, lambda g: _pyramid_centroid_skew(g, "triangle")),
+        (CUBE_EXTENDED_SKEW, _cube_extended_skew),
+        (PRISM_MIDPOINT_SKEW, _prism_midpoint_skew),
+        (TETRAHEDRON_MIDPOINT_SKEW, _tetrahedron_midpoint_skew),
+        (
+            PRISM_PERPENDICULAR_CONVERSE,
+            lambda g: _perpendicular_prism(g, ("converse",)),
+        ),
+        (RIGHT_PRISM_PERPENDICULAR, _perpendicular_prism),
+        (CUBE_FACE_DIAGONALS, _cube_face_diagonals),
+        (VERTICAL_FACE, _vertical_face),
         (PROJECTION, lambda g: _projection(g, False)),
         (RENAMED, lambda g: _projection(g, True)),
         (TANGENT, _tangent),

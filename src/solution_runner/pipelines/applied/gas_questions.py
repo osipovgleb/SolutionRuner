@@ -15,6 +15,12 @@ _SINGLE = (
 )
 _PATTERNS = (
     (
+        "absolute_max",
+        re.compile(
+            r"При адиабатическом процессе для идеального газа выполняется закон pV\^\{k\}=\\mathrm\{const\}, где p — давление газа в паскалях, V — объем газа в кубических метрах\. В ходе эксперимента с одноатомным идеальным газом\(для него k=(?P<exponent>.+?)\)из начального состояния, в котором \\mathrm\{const\}=(?P<constant>.+?)\s*Па\s*\\cdot\s*м\^\{(?P<dimension>.+?)\},? газ начинают сжимать\. Какой наибольший объем V может занимать газ при давлениях p не ниже (?P<pressure>.+?) Па\? Ответ выразите в кубических метрах\."
+        ),
+    ),
+    (
         "absolute",
         re.compile(
             r"При адиабатическом процессе для идеального газа выполняется закон pV\^\{k\}=(?P<constant>.+?)\s*Па\s*\\cdot\s*м\^\{(?P<dimension>.+?)\}, где p [—-] давление газа(?: в паскалях|\(в Па\)), V [—-] объем газа(?: в кубических метрах|\(в м\^\{3\}\)), k=(?P<exponent>.+?)\. Найдите, какой объем V\(в (?:куб\. м|м\^\{3\})\)будет занимать газ при давлении p, равном (?P<pressure>.+?) Па\."
@@ -23,7 +29,7 @@ _PATTERNS = (
     (
         "factor",
         re.compile(
-            r"Уравнение процесса, в котором участвовал газ, записывается в виде pV\^\{a\}=const, где p\(Па\)— давление газа, V — объем газа в кубических метрах, a — положительная константа\. При каком наименьшем значении константы a (?P<volume_direction>уменьшение|увеличение) (?:(?:в (?P<volume_factor>.+?) (?:раза|раз))|(?P<volume_word>вчетверо)) объема газа, участвующего в этом процессе, приводит к (?P<pressure_direction>увеличению|уменьшению) давления не менее,? чем в (?P<pressure_factor>.+?) раз(?:а)?\?"
+            r"Уравнение процесса, в котором участвовал газ, записывается в виде pV\^\{a\}=const, где p\(Па\)— давление газа, V — объем газа в кубических метрах, a — положительная константа\. При каком наименьшем значении константы a (?P<volume_direction>уменьшение|увеличение) (?:(?:в (?P<volume_factor>.+?) (?:раза|раз))|(?P<volume_word>вдвое|вчетверо)) объема газа, участвующего в этом процессе, приводит к (?P<pressure_direction>увеличению|уменьшению) давления не менее,? чем в (?P<pressure_factor>.+?) раз(?:а)?\?"
         ),
     ),
     (
@@ -75,10 +81,15 @@ def parse(text):
             if k not in ["volume_direction", "pressure_direction", "volume_word"]
         }
         if fields.get("volume_word"):
-            values["volume_factor"] = sp.Integer(4)
+            values["volume_factor"] = sp.Integer(
+                {"вдвое": 2, "вчетверо": 4}[fields["volume_word"]]
+            )
         if any(v <= 0 for v in values.values()):
             raise UnsupportedCondition("positive gas parameters are required")
-        if kind == "absolute" and values["dimension"] != 3 * values["exponent"]:
+        if (
+            kind.startswith("absolute")
+            and values["dimension"] != 3 * values["exponent"]
+        ):
             raise UnsupportedCondition(
                 "the gas constant units contradict the volume exponent"
             )

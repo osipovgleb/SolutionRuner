@@ -9,6 +9,8 @@ PARENTS = {
         (
             "156ff5ef7ba030e4a94b3884c936c865e6958cd4f848ddfbeabad700715da08d",
             "20752089c021e00778b2f0e8611532dd3322eff4cdb805cfc20518a5681dee85",
+            "c6eeff614fde2856ca30ade3d8ab8837bd9be3007f10641f01c69fcb9ed0cce8",
+            "e566a8bbea83d840c04bf028eaa7c37dbd6a6adeb8c58deff82d9ed45a733597",
         ),
     ),
     "solid-sphere-great-circle-surface": (

@@ -111,3 +111,18 @@ def test_gum_automata_table_uses_correct_product_and_inconsistent_product_fails(
     context["normalized_content"]["sections"][0]["html"] = f"<p>{wrong}</p>"
     with pytest.raises(ValueError):
         joint_events._input(context)
+
+
+def test_admission_accepts_singular_score_unit_and_missing_open_quotes():
+    text = (
+        "Чтобы поступить в институт на специальность Международное право», абитуриент должен набрать на ЕГЭ не менее "
+        "71 балла по каждому из трех предметов — математика, русский язык и иностранный язык. "
+        "Чтобы поступить на специальность Таможенное дело», нужно набрать не менее 71 балла по каждому из трех "
+        "предметов — математика, русский язык и обществознание. Вероятность того, что абитуриент А. получит не менее "
+        "71 балла по математике, равна 0,7, по русскому языку — 0,8, по иностранному языку — 0,7 и по обществознанию — 0,9. "
+        "Найдите вероятность того, что А. сможет поступить хотя бы на одну из двух упомянутых специальностей."
+    )
+    context = {"normalized_content": {"format": "teacherhelper-normalized", "schema_version": 3,
+        "sections": [{"key": "condition", "html": f"<p>{text}</p>"}]}}
+    *_, values = admission._input(context)
+    assert admission.admission_probability(*values) == F(5432, 10000)

@@ -267,3 +267,54 @@ def test_train_recognizes_the_repeated_source_word():
 def test_train_has_no_minimum_with_a_strict_difference():
     with pytest.raises(ValueError, match="attained"):
         changed("27971", "не менее чем на 10", "более чем на 10")
+
+
+def test_lens_accepts_the_short_source_request_and_inline_unit():
+    text = common.read(sample("27970")["context"])[3]
+    text = text.replace("f=30 см", r"f=30\,\mathrm{см}").replace(
+        "Укажите, на каком наименьшем расстоянии от линзы можно",
+        "На каком наименьшем расстоянии от линзы нужно",
+    )
+    assert model.analyze(fraction_questions.parse(text)).result == 36
+
+
+@pytest.mark.parametrize(("part", "expected"), [("пятнадцатую", 90), ("треть", 180)])
+def test_resonance_uses_a_fraction_of_the_original_amplitude(part, expected):
+    a = changed("27974", r"12{,}5\%", "одну " + part)
+    assert a.result == expected
+    assert "Процентное" not in model.fraction_proof.proof(a)
+
+
+def test_engine_and_load_exact_requests_use_equality():
+    engine = changed(
+        "27976",
+        "минимальной температуре нагревателя T_1 КПД этого двигателя будет не меньше",
+        "температуре нагревателя T_1 КПД этого двигателя будет",
+    )
+    load = changed(
+        "27979",
+        "наименьшем значении сопротивления нагрузки напряжение на ней будет не менее",
+        "значении сопротивления нагрузки напряжение на ней будет равно",
+    )
+    assert engine.question.relation == load.question.relation == "eq"
+    assert engine.result == 400 and load.result == 5
+    assert engine.feasible == sp.FiniteSet(400) and load.feasible == sp.FiniteSet(5)
+
+
+def test_doppler_constants_accept_inline_math_units():
+    text = common.read(sample("27980")["context"])[3]
+    text = text.replace("150 Гц", r"150\,\mathrm{Гц}").replace(
+        "u=10 м/с", r"u=10\,м/\mathrm{с}"
+    )
+    assert model.analyze(fraction_questions.parse(text)).result == 390
+
+
+def test_sonar_speed_limit_selects_the_largest_reflected_frequency():
+    text = common.read(sample("27981")["context"])[3]
+    text = text.replace(
+        "Определите частоту отраженного сигнала в МГц, если скорость погружения батискафа равна 2 м/с.",
+        "Определите наибольшую возможную частоту отраженного сигнала f, если скорость погружения батискафа не должна превышать 2 м/с. Ответ выразите в МГц.",
+    )
+    a = model.analyze(fraction_questions.parse(text))
+    assert a.question.relation == "le" and a.question.maximum and a.result == 751
+    assert a.feasible == sp.Interval(749, 751)

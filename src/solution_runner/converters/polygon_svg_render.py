@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from .polygon_contours import refine_grid_corners
     from .polygon_grid_geometry import (
         _snap_quad_to_alpha_grid,
         _source_grid_coordinates,
@@ -17,6 +18,7 @@ if __package__:
         _replace_points,
     )
 else:
+    from polygon_contours import refine_grid_corners
     from polygon_grid_geometry import _snap_quad_to_alpha_grid, _source_grid_coordinates
     from polygon_image_masks import largest_component
     from polygon_svg_template import (
@@ -152,6 +154,8 @@ def svg_for_mask(
 
     if alpha_grid is None:
         raise ValueError("alpha_grid_required")
+    if expected_vertices == 4:
+        source_quad = refine_grid_corners(comp, source_quad, alpha_grid)
     snapped_source_quad, grid_indices = _snap_quad_to_alpha_grid(
         source_quad, alpha_grid
     )

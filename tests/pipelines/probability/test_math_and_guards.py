@@ -64,8 +64,7 @@ def test_invalid_probability_counts_fail_closed(m, n):
 def test_bag_quality_counts_use_the_event_asked_for(event, answer):
     condition = (
         "Фабрика выпускает сумки. В среднем на 92 качественных сумки приходится "
-        "8 сумок, имеющих скрытые дефекты. Найдите вероятность того, что "
-        + event + "."
+        "8 сумок, имеющих скрытые дефекты. Найдите вероятность того, что " + event + "."
     )
     actual, _ = solve_counting(condition)
     assert actual == answer
@@ -90,11 +89,14 @@ def test_at_least_two_equal_suffix_digits_includes_three_equal_digits():
     assert solve_counting(condition)[0] == "0,28"
 
 
-@pytest.mark.parametrize(("m", "n", "decimal_fraction"), [
-    (42, 48, r"\frac{875}{1000}"),
-    (57, 60, r"\frac{95}{100}"),
-    (36, 45, r"\frac{8}{10}"),
-])
+@pytest.mark.parametrize(
+    ("m", "n", "decimal_fraction"),
+    [
+        (42, 48, r"\frac{875}{1000}"),
+        (57, 60, r"\frac{95}{100}"),
+        (36, 45, r"\frac{8}{10}"),
+    ],
+)
 def test_combined_probability_shows_decimal_denominator(m, n, decimal_fraction):
     _, html = probability(m, n, combine_steps=True)
     assert decimal_fraction in html
@@ -287,15 +289,22 @@ def test_festival_orders_use_distinct_labels_even_for_equal_country_initials():
 def test_ticket_topic_must_match_the_requested_event_after_wording_variants():
     text = (
         'В сборнике билетов по химии всего 40 билетов, в 20 из них встречается вопрос теме "Соли". '
-        'Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику '
+        "Найдите вероятность того, что в случайно выбранном на экзамене билете школьнику "
         'достанется вопрос по теме "Соли".'
     )
     assert solve_counting(text)[0] == "0,5"
     with pytest.raises(ValueError):
-        solve_counting(text.replace('достанется вопрос по теме "Соли"', 'достанется вопрос по теме "Кислоты"'))
+        solve_counting(
+            text.replace(
+                'достанется вопрос по теме "Соли"',
+                'достанется вопрос по теме "Кислоты"',
+            )
+        )
 
 
-@pytest.mark.parametrize("target, expected", [("второй", "0,22"), ("первый", "0,34"), ("последний", "0,22")])
+@pytest.mark.parametrize(
+    "target, expected", [("второй", "0,22"), ("первый", "0,34"), ("последний", "0,22")]
+)
 def test_conference_all_remaining_days_share_the_remainder(target, expected):
     text = (
         "Научная конференция проводится в 4 дня. Всего запланировано 50 докладов — "
@@ -310,11 +319,169 @@ def test_conference_all_remaining_days_share_the_remainder(target, expected):
 
 def test_solution_readback_escaping_does_not_trigger_an_identical_rewrite():
     from bs4 import BeautifulSoup
+
     from solution_runner.pipelines.probability.common import finish
 
     html = '<center><span data-inline-latex="f&#x27;(x)=1"></span></center>'
     solution = {"key": "solution", "html": str(BeautifulSoup(html, "html.parser"))}
     answer = {"key": "answer", "html": "<p>1</p>"}
-    assert finish({"html": "<p>Condition</p>"}, answer, solution, "1", html).transformations == ()
-    changed = finish({"html": "<p>Condition</p>"}, answer, solution, "1", html.replace("=1", "=2"))
+    assert (
+        finish(
+            {"html": "<p>Condition</p>"}, answer, solution, "1", html
+        ).transformations
+        == ()
+    )
+    changed = finish(
+        {"html": "<p>Condition</p>"}, answer, solution, "1", html.replace("=1", "=2")
+    )
     assert len(changed.transformations) == 1
+
+
+def test_clock_stopped_wording_keeps_the_forward_arc_across_twelve():
+    condition = (
+        "Механические часы с двенадцатичасовым циферблатом в какой-то момент "
+        "сломались и перестали ходить. Найдите вероятность того, что часовая "
+        "стрелка застыла, достигнув отметки 10, но не дойдя до отметки 1 час."
+    )
+    answer, proof = solve_integer(condition)
+    assert answer == "0,25"
+    assert "(12-10)+1=3" in proof
+
+
+def test_track_and_field_draw_uses_only_the_requested_country():
+    condition = (
+        "В соревнованиях по лёгкой атлетике участвуют 6 спортсменов из Финляндии, "
+        "7 спортсменов из Дании, 9 спортсменов из Словении и 8 — из Норвегии. "
+        "Порядок, в котором выступают спортсмены, определяется жребием. "
+        "Найдите вероятность того, что спортсмен, который выступает последним, "
+        "окажется из Словении."
+    )
+    assert solve_counting(condition)[0] == "0,3"
+
+
+def test_coin_sequence_checks_the_grouped_ordinals_against_the_letters():
+    prefix = "В случайном эксперименте симметричную монету бросают трижды. Найдите вероятность того, что наступит исход "
+    explanation = "(в первый и третий разы выпадает решка, во второй — орел)."
+    assert parse_coin(prefix + "РОР " + explanation).sequence == (0, 1, 0)
+    with pytest.raises(ValueError, match="conflicts"):
+        parse_coin(prefix + "ОРР " + explanation)
+
+
+def test_coin_events_accept_no_heads_and_the_same_side_twice():
+    prefix = "В случайном эксперименте симметричную монету бросают дважды. Найдите вероятность того, что "
+    assert coin_outcomes(parse_coin(prefix + "орел не выпадет ни разу."))[1] == [(0, 0)]
+    assert coin_outcomes(
+        parse_coin(prefix + "оба раза монетка упадет одной и той же стороной.")
+    )[1] == [(1, 1), (0, 0)]
+
+
+def test_dice_sum_wording_and_quoted_outcome_count():
+    from solution_runner.pipelines.probability.dice import parse, render
+
+    text = "В случайном эксперименте бросают две игральные кости. Найдите вероятность того, что сумма выпавших очков равна 5. Результат округлите до сотых."
+    assert render(parse(text))[0] == "0,11"
+    text = "Игральный кубик бросают дважды. Сколько элементарных исходов опыта благоприятствуют событию А = «сумма очков равна 9»?"
+    assert render(parse(text))[0] == "4"
+
+
+def test_contest_schedule_accepts_the_short_source_wording():
+    text = (
+        "Конкурс исполнителей проводится в 3 дня. Всего заявлено 60 выступлений − по одному от каждой страны. "
+        "В первый день 36 выступлений, остальные распределены поровну между оставшимися днями. "
+        "Порядок выступлений определяется жеребьевкой. Каковы вероятность того, что выступление "
+        "представителя России состоится в третий день конкурса?"
+    )
+    assert solve_counting(text)[0] == "0,2"
+
+
+def test_chess_pairing_excludes_the_named_player_and_requires_an_even_field():
+    text = (
+        "Перед началом турнира по шахматам участников случайным образом разбивают на пары с помощью жребия. "
+        "Всего зарегистрировано 26 шахматистов, среди которых 18 спортсменов из Санкт-Петербурга, "
+        "в том числе и Алексей Журавлёв. Найдите вероятность, что Алексей Журавлёв будет играть "
+        "с шахматистом из Санкт-Петербурга."
+    )
+    assert solve_counting(text)[0] == "0,68"
+    with pytest.raises(ValueError, match="even positive population"):
+        solve_counting(text.replace("26 шахматистов", "25 шахматистов"))
+
+
+def test_task_count_complement_includes_the_stated_boundary():
+    text = (
+        "Вероятность того, что на тестировании по истории учащийся Т. верно решит больше 8 задач, равна 0,76. "
+        "Найдите вероятность того, что Т. верно решит ровно 8 задач или меньше."
+    )
+    answer, proof = solve_rates(text)
+    assert answer == "0,24"
+    assert r"P(X\le 8)=1-P(X&gt;8)" in proof
+
+
+def test_nested_tail_counts_may_be_spelled_out():
+    text = (
+        "Вероятность того, что на тестировании по математике учащийся А. верно решит больше четырёх задач, равна 0,73. "
+        "Вероятность того, что А. верно решит больше трёх задач, равна 0,86. "
+        "Найдите вероятность того, что А. верно решит ровно 4 задачи."
+    )
+    assert solve_rates(text)[0] == "0,13"
+
+
+def test_tourist_can_be_selected_to_shop_without_a_store_in_the_first_sentence():
+    text = (
+        "В группе туристов 8 человек. С помощью жребия они выбирают двух человек, которые должны идти в село за продуктами. "
+        "Какова вероятность того, что турист Б., входящий в состав группы, пойдёт в магазин?"
+    )
+    assert solve_counting(text)[0] == "0,25"
+
+
+def test_thirtieth_diver_draw_has_the_same_probability_as_other_positions():
+    text = (
+        "На чемпионате по прыжкам в воду выступают 50 спортсменов, среди них 4 прыгуна из Украины "
+        "и 6 прыгунов из Канады. Порядок выступлений определяется жеребьевкой. Найдите вероятность "
+        "того, что тридцатым будет выступать прыгун из Канады."
+    )
+    assert solve_counting(text)[0] == "0,12"
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        (
+            "На клавиатуре телефона 10 цифр, от 0 до 9. Какова вероятность того, что случайно нажатая цифра будет меньше 4?",
+            "0,4",
+        ),
+        (
+            "На клавиатуре телефона 10 цифр, от 0 до 9. Какова вероятность того, что случайно нажатая цифра будет чётной и больше 3?",
+            "0,3",
+        ),
+        (
+            "Какова вероятность того, что случайно выбранное натуральное число от 16 до 43 делится на 4?",
+            "0,25",
+        ),
+        (
+            "Из множества натуральных чисел от 87 до 98 наудачу выбирают одно число. Какова вероятность того, что оно делится на 2? Какова вероятность того, что случайно выбранное натуральное число от 87 до 98 делится на 2?",
+            "0,5",
+        ),
+        (
+            "Рома, Миша, Петя, Инна и Жанна бросили жребий — кому начинать игру. Найдите вероятность того, что начинать игру должна будет девочка.",
+            "0,4",
+        ),
+        (
+            "Вика, Рита, Ульяна и Боря бросили жребий — кому начинать игру. Найдите вероятность того, что начинать игру должен будет мальчик.",
+            "0,25",
+        ),
+    ],
+)
+def test_complete_uniform_outcome_variants(question, expected):
+    solver = solve_counting if "бросили жребий" in question else solve_integer
+    assert solver(question)[0] == expected
+
+
+def test_counting_keeps_nonterminating_probability_exact():
+    question = (
+        "На олимпиаде по русскому языку 450 участников разместили в трёх аудиториях. "
+        "В первых двух удалось разместить по 120 человек, оставшихся перевели в запасную аудиторию в другом корпусе. "
+        "Найдите вероятность того, что случайно выбранный участник писал олимпиаду в запасной аудитории."
+    )
+    answer, proof = solve_counting(question)
+    assert answer == r"\frac{7}{15}"
+    assert r"\frac{210}{450}=\frac{7}{15}" in proof

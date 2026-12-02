@@ -42,6 +42,15 @@ def transfer(given):
     )
 
 
+def recast(given):
+    height, factor = map(positive, given)
+    if factor <= 1:
+        raise ContentPlanError("the prism side comparison factor must exceed one")
+    return PrismQuantity(
+        "ice_recast", (height, factor), sp.simplify(6 * height / factor**2)
+    )
+
+
 def scale(given):
     area, raw, direction = given
     area, factor = positive(area), positive(raw, words=True)

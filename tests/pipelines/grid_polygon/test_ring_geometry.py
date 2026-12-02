@@ -115,7 +115,7 @@ def test_parse_ring_svg_recovers_both_circles_from_one_compound_path() -> None:
       <line x1="0" y1="0" x2="0" y2="220"/>
       <line x1="20" y1="0" x2="20" y2="220"/>
       <path d="M100,20 c-40,0 -80,40 -80,80 c0,40 40,80 80,80z
-               M120,60 c-20,0 -40,20 -40,40 c0,20 20,40 40,40z"/>
+               M120,140 c-20,0-40-20-40-40 c0,-20 20,-40 40,-40z"/>
     </svg>'''
 
     geometry = parse_ring_svg(svg)

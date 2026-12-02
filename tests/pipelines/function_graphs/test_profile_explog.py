@@ -45,6 +45,26 @@ def analysis(case):
     return model.analyze(q, points, entry), marked
 
 
+def test_logarithmic_shift_from_zero_and_negative_ordinate():
+    q = explog_questions.Question("log_horizontal", "argument", sp.Integer(-3))
+    points = [(-1, 0), (0, -1), (2, -2)]
+    result = model.analyze(
+        q, [tuple(map(sp.Rational, p)) for p in points], {"vertical_asymptote": -2}
+    )
+    assert (result.base, result.shift, result.result) == (sp.Rational(1, 2), 2, 6)
+
+
+def test_exponential_value_with_explicit_value_word():
+    case = next(case for case in CASES if case["task"] == "509089")
+    context = changed(
+        case,
+        lambda html: html.replace("\u00ad", "").replace(
+            "Найдите ", "Найдите значение "
+        ),
+    )
+    assert explog_questions.parse(context) == explog_questions.parse(case["context"])
+
+
 def solution(result):
     return BeautifulSoup(
         next(

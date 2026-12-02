@@ -20,6 +20,12 @@ PROFILES = tuple(
     )
     for key, uid, index, rule in (
         (
+            "661073",
+            "5e188a37-d941-4db0-9bdc-42f70f03ded2",
+            32,
+            "solid-box-half-edges-volume",
+        ),
+        (
             "27103",
             "8f5f72ae-5105-476a-ac5b-a3f523c36fdd",
             9,

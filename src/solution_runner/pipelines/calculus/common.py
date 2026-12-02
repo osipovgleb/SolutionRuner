@@ -88,10 +88,12 @@ def real_roots(expression, variable):
     )
 
 
-def answer(value):
+def answer(value, *, allow_latex_fraction=False):
     value = sp.simplify(value)
     if value.is_Rational is not True:
         raise UnsupportedCondition(
             "the requested calculus value is not an exact rational"
         )
-    return format_answer(Fraction(int(value.p), int(value.q)))
+    return format_answer(
+        Fraction(int(value.p), int(value.q)), allow_latex_fraction=allow_latex_fraction
+    )

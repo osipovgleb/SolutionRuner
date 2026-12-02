@@ -65,15 +65,23 @@ def compile_quotients(values, atoms, denominators, *, preferred=None):
         cleared, source = denominator, raw
         if sp.Poly(denominator, S, C).total_degree() == 1:
             raw = sp.expand(sp.rem(raw, S * S + C * C - 1, S if S in poles else C))
-        elif preferred in (S, C):
-            reduced = sp.expand(
-                sp.rem(raw, S * S + C * C - 1, S if preferred == C else C)
+        else:
+            variables = (
+                preferred,
+                *sorted(denominator.free_symbols - {preferred}, key=str),
             )
-            if (
-                reduced.free_symbols == {preferred}
-                and sp.degree(reduced, preferred) <= 2
+            for variable in (
+                candidate for candidate in variables if candidate in (S, C)
             ):
-                raw = reduced
+                reduced = sp.expand(
+                    sp.rem(raw, S * S + C * C - 1, S if variable == C else C)
+                )
+                if (
+                    reduced.free_symbols == {variable}
+                    and sp.degree(reduced, variable) <= 2
+                ):
+                    raw = reduced
+                    break
     identities = tuple(
         dict.fromkeys(
             (a.text.replace(r"\alpha", "x"), compiled[s]) for s, a in atoms.items()

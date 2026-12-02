@@ -26,6 +26,15 @@ def exact_scalar(context, model, html, keys, changes):
     return _prepare(context, exact_value(model.answer), html, keys, changes)
 
 
+def exact_pair(context, model, html, keys, changes):
+    from .volume_section_format import value as exact_value
+
+    first = exact_value(model.q["first_answer"])
+    second = exact_value(model.answer)
+    answer = r"\text{а) }" + first + r";\qquad\text{б) }" + second
+    return _prepare(context, answer, html, keys, changes)
+
+
 def volume_ratio(context, model, html, keys, changes):
     numerator, denominator = model.answer.as_numer_denom()
     return _prepare(

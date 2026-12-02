@@ -61,10 +61,14 @@ HANDLERS += (
         inputs=(
             ("condition_asset_bytes", "condition_asset_bytes"),
             ("current_asset_content_type", "current_asset_content_type"),
+            ("generated_solution_assets", "generated_solution_assets"),
         ),
         requires_parent_condition_asset=False,
         inspect_current_asset_type=True,
         requires_condition_asset_download=True,
+        allow_non_svg_condition_asset=True,
+        diagram_builder="solution_runner.pipelines.function_graphs.linear_models:diagram_specs",
+        diagram_builder_uses_condition_bytes=True,
     ),
 )
 
@@ -106,10 +110,13 @@ HANDLERS += (
         inputs=(
             ("condition_asset_bytes", "condition_asset_bytes"),
             ("current_asset_content_type", "current_asset_content_type"),
+            ("generated_solution_assets", "generated_solution_assets"),
         ),
         requires_parent_condition_asset=False,
         inspect_current_asset_type=True,
         requires_condition_asset_download=True,
+        diagram_builder="solution_runner.pipelines.function_graphs.explog_models:diagram_specs",
+        diagram_builder_uses_condition_bytes=True,
     ),
 )
 

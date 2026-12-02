@@ -11,7 +11,13 @@ from ..equations.linear_system_intervals import interval_latex
 from ..probability import condition_diagram, solution_diagrams
 from ..probability.common import UnsupportedCondition, line, normalize, rewrite
 from ..triangles.right.basic_parent import _targeted
-from . import graph_input, graph_stationary, primitive_svg, raster_primitive
+from . import (
+    graph_input,
+    graph_monotonic,
+    graph_stationary,
+    primitive_svg,
+    raster_primitive,
+)
 
 KEY = "primitive_stationary_points"
 ALT = "Экстремумы первообразной на заданном промежутке"
@@ -73,7 +79,7 @@ def _read(context, *, primitive_only=True):
     return question, condition, asset
 
 
-def required_assets(context):
+def _reviewed_graph(context):
     condition = next(
         s for s in context["normalized_content"]["sections"] if s["key"] == "condition"
     )
@@ -82,7 +88,16 @@ def required_assets(context):
         for a in context["normalized_content"]["assets"]
         if a["asset_key"] in condition.get("asset_keys", [])
     ]
-    if len(assets) == 1 and assets[0]["asset_id"] in graph_input.EVIDENCE:
+    if len(assets) == 1:
+        return graph_input.EVIDENCE.get(assets[0]["asset_id"], {})
+    return {}
+
+
+def required_assets(context):
+    evidence = _reviewed_graph(context)
+    if evidence.get("primitive_group_minimum"):
+        return graph_monotonic.required_assets(context)
+    if evidence:
         return graph_stationary.required_assets(context)
     return ()
 
@@ -107,6 +122,10 @@ def _model(context, data):
 
 
 def diagram_specs(context, *, condition_asset_bytes=None):
+    if _reviewed_graph(context).get("primitive_group_minimum"):
+        return graph_monotonic.diagram_specs(
+            context, condition_asset_bytes=condition_asset_bytes
+        )
     data = condition_asset_bytes
     if not isinstance(data, bytes):
         return ()
@@ -237,6 +256,12 @@ def _native_plan(context, data, generated):
 def _build_context_repair_plan(
     context, *, condition_asset_bytes=None, generated_solution_assets=()
 ):
+    if _reviewed_graph(context).get("primitive_group_minimum"):
+        return graph_monotonic.build_context_repair_plan(
+            context,
+            condition_asset_bytes=condition_asset_bytes,
+            generated_solution_assets=generated_solution_assets,
+        )
     data = condition_asset_bytes
     if not isinstance(data, bytes):
         raise UnsupportedCondition("current primitive diagram bytes are required")

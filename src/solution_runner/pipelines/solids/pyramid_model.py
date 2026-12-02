@@ -77,6 +77,35 @@ def measured(kind, body, given, fields, target, names=()):
     return Pyramid(kind, values, q[target], body, q, names)
 
 
+def side_from_face_tangent(body, given):
+    edge, tangent = map(positive, given)
+    _, _, circum, inradius = BASES[body]
+    height_side = sp.simplify(inradius * tangent)
+    edge_side = root(circum**2 + height_side**2)
+    side = sp.simplify(edge / edge_side)
+    q = regular(body, {"a": side, "H": side * height_side})
+    q.update(
+        height_side=height_side,
+        edge_side=edge_side,
+        edge_tangent=sp.simplify(height_side / circum),
+        edge_cosine=sp.simplify(circum / edge_side),
+    )
+    return Pyramid("side_from_face_tangent", (edge, tangent), side, body, q)
+
+
+def base_midpoint_dihedral(given):
+    height, diagonal = map(positive, given)
+    radius = diagonal / 2
+    half_radius = radius / 2
+    return Pyramid(
+        "base_midpoint_dihedral",
+        (height, diagonal),
+        sp.simplify(height / half_radius),
+        "square",
+        {"OC": radius, "OH": half_radius},
+    )
+
+
 def base_volume(kind, given, shape, target, names=()):
     values = tuple(positive(v) for v in given)
     if shape == "rectangle":

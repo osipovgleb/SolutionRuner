@@ -1,14 +1,13 @@
 """Normalization constants and customer/expert ratings from checked laws."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import sympy as sp
 
 from ..calculus.common import answer
 from ..equations.logarithm_arithmetic import power
-from ..probability.common import UnsupportedCondition, finish, rewrite
-from ..triangles.isosceles.planner import _normalized_content, _section
-from . import common, rating_condition, rating_proof
+from ..probability.common import UnsupportedCondition, finish
+from . import common, rating_condition, rating_proof, verified_conditions
 from .rating_questions import Question, parse
 
 
@@ -67,18 +66,16 @@ def calculate(context):
 
 
 def build_context_repair_plan(context):
-    data, a = calculate(context)
+    prepared, original, corrected = verified_conditions.repair(context)
+    data, a = calculate(prepared)
     condition, ans, solution, _ = data
-    result = finish(condition, ans, solution, answer(a.result), rating_proof.proof(a))
+    result = finish(
+        condition,
+        ans,
+        solution,
+        answer(a.result, allow_latex_fraction=True),
+        rating_proof.proof(a),
+    )
     if a.question.repair_weight:
-        original = _section(_normalized_content(context), "condition")
         corrected = rating_condition.repaired(original["html"])
-        return replace(
-            result,
-            condition_html=corrected,
-            transformations=(
-                rewrite(original, "condition", "Условие", corrected),
-                *result.transformations,
-            ),
-        )
-    return result
+    return verified_conditions.with_repair(result, original, corrected)

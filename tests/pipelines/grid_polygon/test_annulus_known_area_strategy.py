@@ -14,7 +14,9 @@ from solution_runner.pipelines.grid_polygon.strategies import get_solution_strat
 from solution_runner.pipelines.grid_polygon.strategies.protocol import StrategyError
 
 
-def _prepared(tmp_path: Path, *, known_side: str, given_area: Fraction) -> PreparedGridRing:
+def _prepared(
+    tmp_path: Path, *, known_side: str, given_area: Fraction
+) -> PreparedGridRing:
     """Return an offset nested ring with exact squared radii 16 and 4."""
 
     artifact = tmp_path / "ring.svg"
@@ -86,7 +88,9 @@ def test_known_area_annulus_strategy_requires_task_detection(tmp_path: Path) -> 
         )
 
 
-def test_known_area_annulus_strategy_displays_non_half_radius_ratio(tmp_path: Path) -> None:
+def test_known_area_annulus_strategy_displays_non_half_radius_ratio(
+    tmp_path: Path,
+) -> None:
     """Keep exact quarter ratios in prose while allowing a half-integer answer."""
 
     prepared = replace(
@@ -123,4 +127,22 @@ def test_known_area_annulus_strategy_keeps_exact_quarter_answer(tmp_path: Path) 
     assert "404{,}25" in strategy.build_solution_html(analysis, profile)
     assert strategy.build_answer_html(analysis) == (
         '<p><span data-effect="spaced">404,25</span></p>'
+    )
+
+
+def test_known_area_annulus_preserves_a_nonterminating_rational_answer(tmp_path):
+    prepared = replace(
+        _prepared(tmp_path, known_side="inner", given_area=Fraction(16)),
+        outer_radius_squared=25,
+        inner_radius_squared=9,
+    )
+    strategy = get_solution_strategy("annulus-from-known-area")
+    profile = get_group_profile("315124")
+    analysis = strategy.analyze(prepared, profile)
+    assert analysis.area == Fraction(256, 9)
+    assert r"S=\frac{400}{9}-16=\frac{256}{9}" in strategy.build_solution_html(
+        analysis, profile
+    )
+    assert strategy.build_answer_html(analysis) == (
+        r'<p><span data-inline-latex="\frac{256}{9}"></span></p>'
     )

@@ -13,6 +13,7 @@ from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
 from solution_runner.pipelines.equations.power_arithmetic import ScalarParser
+from solution_runner.pipelines.solids.sphere_model import read_question
 from solution_runner.pipelines.solids.sphere_sources import CORRECTIONS
 
 
@@ -73,6 +74,21 @@ def test_known_source_errors_are_corrected_from_condition_without_changing_fixtu
     assert m.input_kind == "diameter" and m.answer == 64
     html = solution_html(plan(diameter))
     assert r"\frac{d_2}{d_1}" in html and r"\sqrt[3]" not in html
+
+
+@pytest.mark.parametrize("surface, expected", [(132, 33), (184, 46)])
+def test_central_section_uses_the_great_circle_method(surface, expected):
+    condition = (
+        f"<p>Площадь поверхности шара равна {surface}. Найдите площадь сечения "
+        "шара плоскостью, проходящей через его центр.</p>"
+    )
+    model = read_question(condition)
+    assert model.mode == "great_circle_from_surface"
+    assert model.answer == expected
+    assert (
+        get_group_profile("707173").content_rule_key
+        == get_group_profile("525372").content_rule_key
+    )
 
 
 @pytest.mark.parametrize("group", GROUPS)

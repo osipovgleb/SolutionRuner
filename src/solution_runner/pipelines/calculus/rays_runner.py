@@ -183,6 +183,22 @@ def proof(m, operation="difference"):
     return html
 
 
+def _with_asset_target(figure, content, key):
+    if not key:
+        return figure
+    target_id = "asset:" + key
+    markup = BeautifulSoup(figure, "html.parser")
+    image = markup.img
+    if any(
+        asset.get("transformation_target_id") == target_id
+        and asset["asset_id"] == image["data-asset-id"]
+        for asset in content["assets"]
+    ):
+        image["data-transformation-target-id"] = target_id
+        return str(markup)
+    return figure
+
+
 def _native_plan(context, data):
     parsed, question, native = graph_integrals.calculate(context)
     content, condition, ans, solution, _, entry, source = parsed
@@ -197,6 +213,19 @@ def _native_plan(context, data):
         **content,
         "assets": [a for a in content["assets"] if a["asset_id"] not in obsolete],
     }
+    solution_asset = entry.get("solution_asset")
+    if solution_asset:
+        # Materialization uses the alt text of the existing source asset.
+        current = next(
+            (
+                a
+                for a in filtered["assets"]
+                if a["asset_id"] == solution_asset["source_id"]
+            ),
+            {},
+        )
+        if isinstance(current.get("alt"), str):
+            entry = {**entry, "solution_alt": current["alt"]}
     figure, key, changes = graph_input.figure(filtered, entry)
     model = Area(
         native.lower,
@@ -212,7 +241,7 @@ def _native_plan(context, data):
         ans,
         solution,
         answer(model.result),
-        figure + proof(model, question.operation),
+        _with_asset_target(figure, filtered, key) + proof(model, question.operation),
         (key,) if key else (),
         removed + tuple(changes),
     )
@@ -240,7 +269,7 @@ def build_context_repair_plan(
             next((s for s in content["sections"] if s["key"] == "solution"), None)
         ),
         answer(m.result),
-        figure + proof(m, q.operation),
+        _with_asset_target(figure, content, key) + proof(m, q.operation),
         (key,),
         changes,
     )

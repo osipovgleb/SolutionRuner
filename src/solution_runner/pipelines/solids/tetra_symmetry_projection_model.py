@@ -12,10 +12,15 @@ from .spatial_metric_model import model
 from .spatial_plane_model import parallel_cut_geometry
 
 MODES = {
+    "symmetric_tetrahedron_opposite_edge_distance",
     "symmetric_tetrahedron_line_plane_angle",
     "triangle_pyramid_parallel_rectangle_distance",
     "tetra_parallel_midpoint_diagonal_angle",
 }
+OPPOSITE_EDGES = (
+    r"Дана пирамида SABC, в которой SC\s*=\s*SB\s*=\s*AB\s*=\s*AC\s*=\s*(.+?), SA\s*=\s*BC\s*=\s*(.+?)\. "
+    r"Докажите, что ребро SA перпендикулярно ребру BC\. Найдите расстояние между ребрами BC и SA\."
+)
 CLAIM = r"Докажите, что (?:ребро SA перпендикулярно ребру BC|прямая SA перпендикулярна прямой BC)\. Найдите угол между прямой SA и плоскостью SBC\."
 PARENT = (
     r"Дана пирамида SABC, в которой SC\s*=\s*SB\s*=\s*(.+?), AB\s*=\s*AC\s*=\s*(.+?), SA\s*=\s*BC\s*=\s*(.+?)\. "
@@ -37,6 +42,19 @@ DIAGONALS = (
     r"Докажите, что получившееся сечение является прямоугольником\. "
     r"Найдите угол между диагоналями этого прямоугольника, если (DC|DA)\s*=\s*(.+?), (AB|BC)\s*=\s*(.+?)\."
 )
+
+
+def _opposite_edges(groups):
+    a, b = map(positive, groups)
+    half = b / 2
+    median_squared = a**2 - half**2
+    return model(
+        "symmetric_tetrahedron_opposite_edge_distance",
+        (("a", a), ("b", b)),
+        {"a": a, "half": half, "AN2": median_squared},
+        (),
+        root(median_squared - half**2),
+    )
 
 
 def _diagonals(groups):
@@ -122,6 +140,8 @@ def _rectangle(groups):
 
 
 def read(raw):
+    if match := re.fullmatch(OPPOSITE_EDGES, raw):
+        return _opposite_edges(match.groups())
     for pattern, kind in (
         (PARENT, "parent"),
         (VARIANT, "variant"),

@@ -88,7 +88,7 @@ def proof(a):
             + "}="
             + sp.latex(a.boundary)
         )
-    else:
+    elif q.kind != "range" or q.relation != "eq":
         html += line(trig(q) + value_relation + sp.latex(a.boundary))
     return html + inverse_proof(a)
 
@@ -108,8 +108,40 @@ def full_angle(a):
     )
 
 
+def exact_range_proof(a):
+    angle = a.question.angle
+    doubled = 2 * a.angle
+    roots = sorted({doubled, 180 - doubled})
+    general = r"\;\text{или}\;".join(
+        "2" + angle + "=" + sp.latex(root) + "°+360°k" for root in roots
+    )
+    local_roots = r"\;\text{или}\;".join(
+        "2" + angle + "=" + sp.latex(root) + "°" for root in roots
+    )
+    return (
+        line(
+            r"\begin{aligned}"
+            + trig(a.question)
+            + "="
+            + sp.latex(a.boundary)
+            + r"&\Longleftrightarrow\left("
+            + general
+            + r"\right),\quad k\in\mathbb Z\\"
+            + r"&\overset{2"
+            + angle
+            + r"\in(0°;180°)}{\Longleftrightarrow}\left("
+            + local_roots
+            + r"\right)\end{aligned}"
+        )
+        + "<p>Делим найденные значения на 2 и выбираем наименьший угол:</p>"
+        + line("{" + angle + r"}_{\min}=" + sp.latex(a.result) + "°")
+    )
+
+
 def inverse_proof(a):
     q = a.question
+    if q.kind == "range" and q.relation == "eq":
+        return exact_range_proof(a)
     increasing = q.function == "sin"
     returning_sine = increasing and q.domain.end * q.argument_multiplier == 180
     html = ""

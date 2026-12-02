@@ -78,6 +78,38 @@ def _calculation(m):
     )
 
 
+def _opposite_edges(m, picture):
+    q = m.q
+    half = value(q["half"])
+    first = (
+        _claim()
+        + "<p>Треугольники ABC и SBC равны по трём сторонам, поэтому AN = SN. Пусть M — середина SA. В равнобедренном треугольнике ASN медиана NM перпендикулярна SA. Поскольку BC перпендикулярна плоскости ASN, отрезок NM перпендикулярен и BC. Его длина равна расстоянию между прямыми BC и SA.</p>"
+    )
+    second = (
+        line(r"BN=\frac{BC}{2}=\frac{SA}{2}=AM=" + half)
+        + "<p>Применим теорему Пифагора сначала в треугольнике ABN, затем в треугольнике AMN:</p>"
+        + line(
+            r"AN^2=AB^2-BN^2="
+            + bracket(q["a"])
+            + "^2-"
+            + bracket(q["half"])
+            + "^2="
+            + value(q["AN2"])
+        )
+        + line(
+            r"NM=\sqrt{AN^2-AM^2}=\sqrt{"
+            + value(q["AN2"])
+            + "-"
+            + bracket(q["half"])
+            + "^2}="
+            + value(m.answer)
+        )
+    )
+    return "<center>" + picture + "</center>" + parts(first, second)
+
+
 def render(m, pictures):
     picture = pictures.get("image_1", pictures.get("box_distance_solution", ""))
+    if m.mode == "symmetric_tetrahedron_opposite_edge_distance":
+        return _opposite_edges(m, picture)
     return parts(picture + _claim(), _calculation(m))

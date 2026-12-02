@@ -186,8 +186,13 @@ def test_inertia_uses_only_nonnegative_radial_addition():
 
 def test_star_surface_unit_may_follow_the_number_without_text_spacing():
     context = sample("27969")["context"]
-    text = common.read(context)[3].replace(r" м^{2}, а мощность", r"\,м^{2}, а мощность")
-    assert model.analyze(formula_questions.parse(text)).result == model.calculate(context)[1].result
+    text = common.read(context)[3].replace(
+        r" м^{2}, а мощность", r"\,м^{2}, а мощность"
+    )
+    assert (
+        model.analyze(formula_questions.parse(text)).result
+        == model.calculate(context)[1].result
+    )
 
 
 @pytest.mark.parametrize(
@@ -374,3 +379,40 @@ def test_thermal_500894_accepts_inline_units_and_hyphens_and_substitutes_new_len
     assert formulas[4] == r"0{,}000144t=0{,}0036"
     assert r"t=\frac{0{,}0036}{0{,}000144}=25" in formulas[5]
     assert "l(t)-l_0" not in html
+
+
+@pytest.mark.parametrize("mass_label", ["m", r"\eta"])
+def test_boiler_boil_wording_preserves_the_exact_nonterminating_answer(mass_label):
+    case = sample("27977")
+    context = deepcopy(case["context"])
+    text = formula_questions.normalize(common.read(context)[3])
+    text = text.replace(r"Дж\div(кг\cdot \circ C)", r" Дж/(кг \cdot К)")
+    text = text.replace(
+        "m_w=83 кг воды от 10 °C до 100 °C",
+        f"{mass_label}=160 кг воды от 20°C до кипения",
+    )
+    text = text.replace("не больше 21%", r"не больше 21\%")
+    q = formula_questions.parse(text)
+    assert q.values["end"] == 100
+    analysis = model.analyze(q)
+    assert analysis.result == sp.Rational(2560, 83)
+    html = model.inverse_proof.proof(analysis)
+    answer = model.answer(analysis.result, allow_latex_fraction=True)
+    assert answer == r"\frac{2560}{83}" and answer in html
+    repair = model.finish({}, None, None, answer, html)
+    section = next(
+        t["value"]
+        for t in repair.transformations
+        if t["transformation_target_id"].startswith("section:answer")
+    )
+    assert (
+        BeautifulSoup(section["html"], "html.parser").span["data-inline-latex"]
+        == answer
+    )
+    assert len(model.finish({}, section, None, answer, html).transformations) == 1
+
+
+def test_traction_mass_accepts_a_duplicate_symbol_font_equals():
+    text = common.read(sample("27989")["context"])[3]
+    text = text.replace("m=2160", "m=\uf03d2160")
+    assert model.analyze(formula_questions.parse(text)).result == 30

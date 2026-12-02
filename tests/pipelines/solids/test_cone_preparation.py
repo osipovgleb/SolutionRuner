@@ -20,7 +20,44 @@ from sphere_formula_oracle import PiParser
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
+from solution_runner.pipelines.solids.cone_figures import prepare
 from solution_runner.pipelines.solids.cone_model import read_question
+
+
+def test_insphere_keeps_the_reviewed_solution_cross_section():
+    asset_id = "09a3a916-a2c5-46a2-9b05-d17b359d93df"
+    url = f"/assets/{asset_id}"
+    condition = "Шар вписан в конус. Радиус основания конуса равен 6, а образующая равна {}. Найдите площадь поверхности шара, делённую на π."
+    context = {
+        "normalized_content": {
+            "format": "teacherhelper-normalized",
+            "schema_version": 3,
+            "sections": [
+                {"key": "condition", "html": f"<p>{condition.format(12)}</p>"},
+                {
+                    "key": "solution",
+                    "asset_keys": ["image_1"],
+                    "html": f'<p><img data-asset-key="image_1" data-asset-id="{asset_id}" src="{url}"/></p>',
+                },
+            ],
+            "assets": [
+                {
+                    "asset_id": asset_id,
+                    "asset_key": "image_1",
+                    "kind": "ordinary_image",
+                    "url": url,
+                }
+            ],
+        }
+    }
+    rule = "solid-cone-insphere-surface"
+    model, changes, image, keys = prepare(context, (), rule=rule)
+    assert model.answer == 48 and not changes and keys == ("image_1",)
+    assert url in image
+    assert get_group_profile("676923-combined").content_rule_key == rule
+    section(context, "condition")["html"] = f"<p>{condition.format(13)}</p>"
+    with pytest.raises(ContentPlanError, match="dimensions"):
+        prepare(context, (), rule=rule)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])

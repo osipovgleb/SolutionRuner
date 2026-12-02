@@ -100,6 +100,10 @@ def prepare(
         from .box_bisector_answer import exact_scalar
 
         return exact_scalar(context, model, html, keys, changes)
+    if "first_answer" in model.q:
+        from .box_bisector_answer import exact_pair
+
+        return exact_pair(context, model, html, keys, changes)
     return repair_answer(
         repair_quantity(context, model.answer, html, keys, changes),
         context,

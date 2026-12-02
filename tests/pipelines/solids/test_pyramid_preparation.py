@@ -11,7 +11,42 @@ from sphere_formula_oracle import PiParser
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.core.group_profiles import get_group_profile
 from solution_runner.pipelines.core.handler_registry import get_handler
+from solution_runner.pipelines.solids.pyramid_proofs import render
 from solution_runner.pipelines.solids.pyramid_reader import read as read_question
+
+
+@pytest.mark.parametrize(
+    "volume,height,side,answer",
+    [(16, "2", "1,5", 72), (9, "1,5", "2", 54), (4, "3", "2", 48)],
+)
+def test_independent_pyramid_scaling_squares_only_the_base_side(
+    volume, height, side, answer
+):
+    question = (
+        f"<p>Даны две правильные четырёхугольные пирамиды. Объём первой пирамиды равен {volume}. "
+        f"У второй пирамиды высота в {height} раза больше, а сторона основания в {side} раза "
+        "больше, чем у первой. Найдите объём второй пирамиды.</p>"
+    )
+    model = read_question(question)
+    assert model.kind == "independent_volume_scale" and model.answer == answer
+
+
+@pytest.mark.parametrize(
+    "base,edge,tangent,answer",
+    [
+        ("четырёхугольной", 22, r"\sqrt{14}", 11),
+        ("треугольной", 5, r"0{,}25\sqrt{11}", 8),
+    ],
+)
+def test_base_side_from_edge_and_face_tangent(base, edge, tangent, answer):
+    question = (
+        f"<p>В правильной {base} пирамиде боковое ребро равно {edge}, "
+        "а тангенс угла между боковой гранью и плоскостью основания равен "
+        f'<span data-inline-latex="{tangent}"></span>. Найти сторону основания пирамиды.</p>'
+    )
+    model = read_question(question)
+    assert model.answer == answer
+    assert r"\tg" in render(model, {})
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["task"])
@@ -88,3 +123,14 @@ def test_unknown_instruction_fails_closed(group):
 def test_nonphysical_conditions_fail_closed(text):
     with pytest.raises(ContentPlanError):
         read_question("<p>" + text + "</p>")
+
+
+def test_dihedral_angle_of_square_pyramid_base_midpoints():
+    model = read_question(
+        "<p>В правильной четырёхугольной пирамиде SABCD высота SO равна 13, "
+        "диагональ основания BD равна 8. Точки K и <i>М</i> — середины ребер CD и "
+        "<i>ВС</i> соответственно. Найдите тангенс угла между плоскостью SMK "
+        "и плоскостью основания <i>AВС</i>.</p>"
+    )
+    assert model.q["OH"] == 2
+    assert model.answer * 2 == 13

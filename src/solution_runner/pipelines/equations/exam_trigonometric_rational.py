@@ -9,6 +9,39 @@ from .trig_angles import C as NUMERIC_C
 from .trig_angles import S as NUMERIC_S
 
 
+def compile_half_angle_fraction(values, atoms, denominators, preferred):
+    half_angles = {symbol for symbol, atom in atoms.items() if atom.coefficient.q == 2}
+    if (
+        not half_angles
+        or half_angles == atoms.keys()
+        or not any(d.has(*half_angles) for d in denominators)
+    ):
+        return None
+
+    from .exam_trigonometric_methods import Equation
+    from .exam_trigonometric_radical_equation import compile_values
+
+    (left, right), poles, identities = compile_values(values, atoms, denominators)
+    fraction = sp.cancel(left - right)
+    numerator, denominator = sp.fraction(fraction)
+    if (
+        not poles
+        or denominator.free_symbols - {S, C}
+        or any(
+            not pole.is_polynomial(S, C) or sp.Poly(pole, S, C).total_degree() > 2
+            for pole in poles
+        )
+    ):
+        raise UnsupportedCondition("the original half-angle poles must be bounded")
+    return Equation(
+        reviewed_numerator(numerator, preferred),
+        identities,
+        sp.S.One,
+        poles,
+        fraction=fraction,
+    )
+
+
 def compile_fraction(values, compiled, poles, scale, identities, preferred=None):
     from .exam_trigonometric_methods import Equation
 

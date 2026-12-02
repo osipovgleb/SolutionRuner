@@ -123,7 +123,9 @@ def selection(context):
     source = SOURCES[model.mode]
     source_bytes(source)
     first = (
-        spec(CONDITION_KEY, _remapped(model, source)) if model.vertex != "C" else None
+        spec(CONDITION_KEY, _remapped(model, source))
+        if model.vertex != "C" or model.swap_endpoints
+        else None
     )
     second = (
         spec(SOLUTION_KEY, _remapped(model, SECOND))

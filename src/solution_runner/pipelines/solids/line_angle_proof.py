@@ -8,7 +8,7 @@ from . import box_coordinates as c
 from .distance_proofs import _face, html_name, label
 
 
-def render(m, picture):
+def render(m, picture, *, centered=False):
     a, b = c.endpoints(m.diagonal)
     right = m.right
     adjacent, opposite = right + b, a + right
@@ -26,8 +26,7 @@ def render(m, picture):
     length = sp.sqrt(c.squared_length(m.diagonal, m.squares))
     side = sp.sqrt(c.squared_length(opposite, m.squares))
     return (
-        "<p>"
-        + picture
+        ("<center>" + picture + "</center><p>" if centered else "<p>" + picture)
         + parallel
         + "Искомый синус равен синусу острого угла "
         + html_name(angle)

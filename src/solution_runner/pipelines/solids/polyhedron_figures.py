@@ -1,6 +1,9 @@
 """Reuse exact compatible solids and restore the parent's condition/solution roles."""
 
+import json
 from functools import partial
+from hashlib import sha256
+from importlib.resources import files
 
 from bs4 import BeautifulSoup
 
@@ -10,6 +13,8 @@ from ..quadrilaterals.parallelogram.midpoint_figures import _attach
 from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import _identity
+from ..triangles.right.basic_parent import _targeted
+from ..word_problems.common import rewrite
 from .distance_figures import _condition_change
 from .polyhedron_model import read_question
 from .polyhedron_sources import (
@@ -23,6 +28,12 @@ from .polyhedron_svg import figure_svg
 
 CONDITION = "box_polyhedron_condition"
 SOLUTION = "box_polyhedron_solution"
+# Each reviewed variant pins its prototype rule, original condition and exact volume.
+RECTANGULAR_CONDITIONS = json.loads(
+    files(__package__)
+    .joinpath("assets/polyhedron-rectangular-conditions.json")
+    .read_text()
+)
 
 
 def compatible(model, source, expected):
@@ -47,7 +58,19 @@ def selection(context, *, rule):
     if images:
         images[0]["data-asset-key"] = "image_1"
         images[0]["data-transformation-target-id"] = "asset:image_1"
-    m = read_question(str(soup), source, preferred_axis=STYLES[rule]["preferred_axis"])
+    restored = str(soup)
+    review = RECTANGULAR_CONDITIONS.get(context.get("problem_id"))
+    repaired = review and review[:2] == [
+        rule,
+        sha256(condition["html"].encode()).hexdigest(),
+    ]
+    if repaired:
+        restored += "<p>Параллелепипед прямоугольный.</p>"
+    m = read_question(restored, source, preferred_axis=STYLES[rule]["preferred_axis"])
+    if repaired and str(m.answer) != review[2]:
+        raise ContentPlanError(
+            "the reviewed rectangular variant has a different volume"
+        )
     for key, asset in assets.items():
         if key in {"image_1", "image_2"}:
             if asset["asset_id"] not in SOLIDS:
@@ -107,7 +130,14 @@ def selection(context, *, rule):
             key = old["asset_key"]
         drawing = None if source else spec(key, figure_svg(m, base))
         figures.append((role, old, source or base, key, drawing))
-    return m, condition, assets, owners, figures
+    return (
+        m,
+        condition,
+        restored if repaired else condition["html"],
+        assets,
+        owners,
+        figures,
+    )
 
 
 def diagram_specs(context, *, rule):
@@ -127,7 +157,7 @@ face_volume_specs = partial(
 
 
 def prepare(context, generated, *, rule):
-    m, condition, assets, owners, figures = selection(context, rule=rule)
+    m, condition, restored, assets, owners, figures = selection(context, rule=rule)
     expected = {f[3] for f in figures if f[4]}
     if (
         len(generated) != len(expected)
@@ -158,13 +188,20 @@ def prepare(context, generated, *, rule):
         desired.add(key)
         if role == "condition":
             changes.extend(
-                _condition_change(
-                    condition, condition["html"], image, old, key, identifier
-                )
+                _condition_change(condition, restored, image, old, key, identifier)
             )
         else:
             picture = image
             keys.append(key)
+    if restored != condition["html"] and not any(f[0] == "condition" for f in figures):
+        condition_edit = rewrite(
+            _targeted(condition),
+            "condition",
+            condition.get("title", "Условие"),
+            restored,
+        )
+        condition_edit["value"]["asset_keys"] = condition.get("asset_keys", [])
+        changes.append(condition_edit)
     for key in set(assets) - desired:
         if not any(
             t["transformation_target_id"] == "asset:" + key

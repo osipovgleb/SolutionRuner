@@ -26,6 +26,11 @@ def prepare(
         model, changes, picture, keys = box_square_face_figures.prepare(
             context, generated_solution_assets
         )
+    elif RULES[content_rule_key] == "half_edges_volume":
+        if generated_solution_assets:
+            raise ContentPlanError("the reviewed half-scale diagram needs no copies")
+        model, picture = box_figures.half_edges_figure(context)
+        changes, keys = (), ("image_1",)
     else:
         model, condition, current = box_figures.selection(context)
         changes = box_figures.prepare(

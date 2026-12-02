@@ -71,8 +71,8 @@ def test_altered_or_augmented_conditions_have_no_transcription(entry):
 def test_transcription_records_change_only_the_reviewed_formula_and_are_packaged():
     hashes = {e["condition_sha256"] for e in ALL_ENTRIES}
     assert len(hashes) == len(ALL_ENTRIES)
-    assert len(ALL_ENTRIES) == 26 + len(LOGARITHM_RATIOS) + len(LOGARITHM_SVG)
-    assert len(ENTRIES) == 16
+    assert len(ALL_ENTRIES) == 69 + len(LOGARITHM_RATIOS) + len(LOGARITHM_SVG)
+    assert len(ENTRIES) == 53
     for e in ALL_ENTRIES:
         assert (
             hashlib.sha256(e["before_html"].encode()).hexdigest()
@@ -85,7 +85,13 @@ def test_transcription_records_change_only_the_reviewed_formula_and_are_packaged
         ).items():
             soup.select("[data-inline-latex]")[int(index)]["data-inline-latex"] = value
         assert str(soup) == e["after_html"]
-        assert e["source_url"].startswith("https://math-ege.sdamgia.ru/problem?id=")
+        assert e["source_url"].startswith(
+            (
+                "https://math-ege.sdamgia.ru/problem?id=",
+                "https://mathb-ege.sdamgia.ru/problem?id=",
+                "https://math-oge.sdamgia.ru/problem?id=",
+            )
+        )
         assert all(
             len(im["svg_sha256"]) == 64 and im["url"].endswith(".svg")
             for im in e["source_images"]
@@ -107,6 +113,7 @@ def test_all_transcribed_values_follow_independent_exact_identities():
         "65815": a**-1 * b / ((6 * a) ** 2 * b**4) * 36 / (a**-3 * b**-3),
         "77400": sp.Integer(7) ** (sp.Rational(1, 5) + 2 * sp.Rational(9, 10)),
         "26735": sp.sqrt(65**2 - 56**2),
+        "525373": sp.sqrt(89**2 - 39**2),
         "26830": (8 - 6) + (10 - 8),
         "67617": (5 - 3) + (9 - 5),
         "67669": (3 - 2) + (4 - 3),

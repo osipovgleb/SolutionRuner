@@ -78,6 +78,21 @@ def test_numeric_rational_expression_normalizes_legacy_text_fraction_tokens() ->
     assert build_context_repair_plan(_context(r"\text{onehalf}+33\text{over}50")).answer == "1,16"
 
 
+def test_source_transcription_recovers_the_two_fractions_of_480349() -> None:
+    context = _context(r"1\overline{25}+43\overline{50}")
+    condition = context["normalized_content"]["sections"][0]
+    condition["html"] = (
+        '<p>Най­ди­те зна­че­ние вы­ра­же­ния '
+        r'<span data-inline-latex="1\overline{25}+43\overline{50}"></span> .</p>'
+    )
+
+    plan = build_context_repair_plan(context)
+
+    assert plan.answer == "0,9"
+    assert plan.transformations[0]["transformation_target_id"] == "section:condition:1"
+    assert r"\frac{1}{25}+\frac{43}{50}" in plan.transformations[0]["value"]["html"]
+
+
 def test_simple_fraction_sum_shows_common_and_decimal_denominators() -> None:
     solution = build_context_repair_plan(_context(r"\frac{1}{4}+\frac{37}{20}")).transformations[0]["value"]["html"]
     assert r"\frac{5}{20}+\frac{37}{20}=\frac{42}{20}" in solution

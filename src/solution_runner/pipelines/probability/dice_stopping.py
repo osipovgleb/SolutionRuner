@@ -4,9 +4,11 @@ import re
 from dataclasses import replace
 from fractions import Fraction
 
+from bs4 import BeautifulSoup
+
 from . import exceed_figures as figures
 from . import solution_diagrams as diagrams
-from .bernoulli import fmt
+from .bernoulli import fmt, result
 from .common import (
     COUNT,
     UnsupportedCondition,
@@ -31,7 +33,7 @@ _CLARIFIED = re.compile(
     r"Правильный игральный кубик бросали до первого момента, когда сумма всех выпавших очков стала не меньше (?P<total>\d+)\. Известно, что в этот момент сумма оказалась равна (?P<same>\d+)\. Найдите условную вероятность того, что к этому моменту было сделано ровно (?P<throws>\d+) бросков\. Ответ округлите до сотых\."
 )
 _EXCEED = re.compile(
-    rf"(?:Игральный кубик|Игральную кость) бросали до тех пор, пока сумма всех выпавших очков не превысила число (?P<threshold>\d+)\. Какова вероятность того, что для этого потребовалось (?:ровно )?(?P<throws>{COUNT}) брос(?:ок|ка|ков)\? Ответ округлите до тысячных\."
+    rf"(?:Игральный кубик|Игральную кость) бросали до тех пор, пока сумма всех выпавших очков не превысила число (?P<threshold>\d+)\. Какова вероятность того, что для этого потребовалось (?:ровно )?(?P<throws>{COUNT}) брос(?:ок|ка|ков)\?(?P<rounding> Ответ округлите до тысячных\.)?"
 )
 _REUSE = {
     (4, 1): "fb5809fb-c1dc-4db5-9d75-4748838fb3c5",
@@ -50,11 +52,13 @@ def _input(context):
     if exceed:
         threshold = int(exceed["threshold"])
         throws = count(exceed["throws"])
-        if not 1 <= threshold <= 4 or not 1 <= throws <= min(3, threshold + 1):
+        limit = 10 if throws == 2 else 4
+        if not 1 <= threshold <= limit or not 1 <= throws <= min(3, threshold + 1):
             raise UnsupportedCondition(
-                "illustrated crossing supports boundaries 1–4 and at most three throws"
+                "the illustrated crossing is outside the supported chart dimensions"
             )
-        return content, condition, answer, solution, threshold + 1, throws, "exceed", ""
+        mode = "exceed" if exceed["rounding"] else "exceed_exact"
+        return content, condition, answer, solution, threshold + 1, throws, mode, ""
     stopped = _STOPPED.fullmatch(text)
     incomplete = _INCOMPLETE.fullmatch(text)
     clarified = _CLARIFIED.fullmatch(text)
@@ -161,7 +165,7 @@ def render_svg(total, throws):
 
 def required_assets(context):
     *_, total, throws, stopped, _clarification = _input(context)
-    if stopped == "exceed":
+    if stopped in {"exceed", "exceed_exact"}:
         pair = (total - 1, throws)
         return tuple(
             {"source_asset_id": source, "section_id": "solution:1", "alt_text": alt}
@@ -181,7 +185,7 @@ def required_assets(context):
 
 def diagram_specs(context):
     *_, total, throws, stopped, _clarification = _input(context)
-    if stopped == "exceed":
+    if stopped in {"exceed", "exceed_exact"}:
         threshold = total - 1
         pair = (threshold, throws)
         return tuple(
@@ -235,9 +239,18 @@ def build_context_repair_plan(context, *, generated_solution_assets=()):
         stopped,
         clarification,
     ) = _input(context)
-    if stopped == "exceed":
+    if stopped in {"exceed", "exceed_exact"}:
         answer, html, keys, changes = _render_exceed(
-            content, total - 1, throws, generated_solution_assets
+            content,
+            total - 1,
+            throws,
+            generated_solution_assets,
+            places=3 if stopped == "exceed" else None,
+        )
+        changes.extend(
+            {"transformation_target_id": "asset:" + key, "operation": "remove"}
+            for key in (solution or {}).get("asset_keys", [])
+            if key not in keys
         )
         return diagrams.repair(
             condition, answer_section, solution, answer, html, keys, changes
@@ -328,7 +341,7 @@ def first_exceed_probability(threshold, throws):
     return Fraction(count, 6**throws), count, tuple(rows)
 
 
-def _render_exceed(content, threshold, throws, generated):
+def _render_exceed(content, threshold, throws, generated, *, places):
     value, numerator, rows = first_exceed_probability(threshold, throws)
     prefixes = figures.eligible_prefixes(threshold, throws)
     html = f"<p>Способ 1. Сумма должна впервые превысить {threshold} именно на броске {throws}. До него сумма не больше {threshold}. Дополним ранние остановки произвольными результатами до общей длины {throws}: все {6**throws} полных последовательностей равновероятны, но ранние остановки в нужное событие не входят.</p>"
@@ -373,6 +386,9 @@ def _render_exceed(content, threshold, throws, generated):
             svg=renderer(threshold, throws),
             generated=generated,
         )
+        markup = BeautifulSoup(figure, "html.parser")
+        markup.img["data-transformation-target-id"] = "asset:" + key
+        figure = str(markup)
         keys.append(key)
         for change in added:
             change["value"]["position"] = index
@@ -393,6 +409,5 @@ def _render_exceed(content, threshold, throws, generated):
             html += figure + line(
                 rf"P=\frac{{{numerator}}}{{6^{{{throws}}}}}={fmt(value)}"
             )
-    answer = rounded(value, 3)
-    html += line(rf"P\approx {answer.replace(',', '{,}')}")
+    answer, html = result(value, html, places)
     return answer, html, tuple(keys), changes

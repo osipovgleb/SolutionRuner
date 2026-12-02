@@ -130,15 +130,22 @@ def test_standard_quadratics_accept_catalog_wording_variants(
     assert build_repair_plan(context, parent_condition_asset_id=None).answer == expected
 
 
-def test_named_sign_root_request_remains_fail_closed() -> None:
-    context = _context(r"x^{2}-x-6=0", kind="меньший")
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [(r"x^{2}-x-6=0", "-2"), (r"x^{2}+3x+2=0", None), (r"x^{2}-3x+2=0", None)],
+)
+def test_negative_root_request_requires_a_unique_negative_root(formula, expected) -> None:
+    context = _context(formula)
     context["normalized_content"]["sections"][0]["html"] = (
         "<p>Най­ди­те от­ри­ца­тель­ный ко­рень урав­не­ния "
-        '<span data-inline-latex="x^{2}-x-6=0"></span>.</p>'
+        f'<span data-inline-latex="{formula}"></span>.</p>'
     )
 
-    with pytest.raises(RightTrianglePlanError, match="condition does not match"):
-        build_repair_plan(context, parent_condition_asset_id=None)
+    if expected is None:
+        with pytest.raises(RightTrianglePlanError, match="unique negative root"):
+            build_repair_plan(context, parent_condition_asset_id=None)
+    else:
+        assert build_repair_plan(context, parent_condition_asset_id=None).answer == expected
 
 
 @pytest.mark.parametrize(

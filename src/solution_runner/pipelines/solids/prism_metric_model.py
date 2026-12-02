@@ -1,6 +1,6 @@
 """Compute prism metrics from actual vertices, then select the parent's geometric witness."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import sympy as sp
 
@@ -27,6 +27,7 @@ class PrismMetric:
     helper: tuple[str, ...] = ()
     cosine: sp.Expr = sp.S.Zero
     tangent: sp.Expr = sp.S.Zero
+    translated_from: str = ""
 
     @property
     def points(self):
@@ -48,6 +49,53 @@ class PrismMetric:
 
 def _layer(point):
     return int(point.endswith("_1"))
+
+
+def tangent_between_lines(body, edge, lines, height_ratio):
+    points = g.frame(body, height_ratio)
+    segments = [g.names(line, 2) for line in lines]
+    vectors = [g.vector(points, line) for line in lines]
+    vertical = [i for i, (a, b) in enumerate(segments) if a[0] == b[0]]
+    if body != "hexagon" or len(vertical) != 1:
+        raise ContentPlanError(
+            "one vertical edge in a regular hexagonal prism is required"
+        )
+    edge_index = vertical[0]
+    diagonal = segments[1 - edge_index]
+    if (
+        _layer(diagonal[0]) == _layer(diagonal[1])
+        or sp.simplify(
+            vectors[1 - edge_index].dot(vectors[1 - edge_index]) - height_ratio**2
+        )
+        != 4
+    ):
+        raise ContentPlanError("the line must project onto a long base diagonal")
+    reference = segments[edge_index][0][0]
+    vertex, far = sorted(
+        diagonal, key=lambda n: (points[n[0]] - points[reference]).norm()
+    )
+    foot = vertex[0] + ("_1" if _layer(far) else "")
+    angle = solve("metric_tangent", body, edge, (foot, vertex, far), height_ratio)
+    return replace(angle, translated_from=lines[edge_index])
+
+
+def triangular_face_angle(lines, height_ratio):
+    points = g.frame("triangle", height_ratio)
+    u, v = (g.vector(points, line) for line in lines)
+    _, (bottom, _, upper) = _line_witness("triangle", points, lines)
+    cosine = g.cosine(u, v, lines=True)
+    return PrismMetric(
+        "metric_line_angle",
+        "triangle",
+        sp.S.One,
+        lines,
+        g.degrees(cosine),
+        "rectangular_face_tangent",
+        height_ratio,
+        (upper, upper[0], bottom),
+        cosine,
+        sp.simplify(1 / height_ratio),
+    )
 
 
 def _right_vertex(requested):

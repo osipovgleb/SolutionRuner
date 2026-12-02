@@ -34,21 +34,34 @@ def segments(raw):
         if tokens[index].isalpha():
             command = tokens[index]
             index += 1
-        size = {"M": 2, "m": 2, "C": 6, "c": 6, "S": 4, "s": 4, "L": 2, "l": 2}.get(
-            command
-        )
+        size = {
+            "M": 2,
+            "m": 2,
+            "C": 6,
+            "c": 6,
+            "S": 4,
+            "s": 4,
+            "L": 2,
+            "l": 2,
+            "H": 1,
+            "h": 1,
+            "V": 1,
+            "v": 1,
+        }.get(command)
         if size is None or index + size > len(tokens):
-            raise ContentPlanError(
-                "only inspected M/C/c/S/s/L/l source curve commands are supported"
-            )
+            raise ContentPlanError("unsupported source curve command")
         try:
             values = list(map(float, tokens[index : index + size]))
         except ValueError as exc:
             raise ContentPlanError("source curve coordinates are incomplete") from exc
+        if command in {"H", "h"}:
+            values.append(0 if command == "h" else current[1])
+        elif command in {"V", "v"}:
+            values.insert(0, 0 if command == "v" else current[0])
         points = list(zip(values[::2], values[1::2], strict=True))
         if command.islower():
             points = [(x + current[0], y + current[1]) for x, y in points]
-        if command in {"L", "l"}:
+        if command in {"L", "l", "H", "h", "V", "v"}:
             end = points[-1]
             result.append(straight(current, end))
             control = None

@@ -1,4 +1,4 @@
-"""Explicit bindings for all seven eligible sphere groups."""
+"""Explicit bindings for reviewed sphere groups."""
 
 from ..core.profile_definitions import _profile
 
@@ -19,6 +19,12 @@ PROFILES = tuple(
         rewrite_existing_solution=True,
     )
     for key, uid, index, rule in (
+        (
+            "707173",
+            "bf3cf8f1-3385-4e91-aa8f-6da94b6cceba",
+            8,
+            "solid-sphere-great-circle-from-surface",
+        ),
         (
             "525372",
             "cb9e170a-30d5-480b-aa16-6ac68505cc40",

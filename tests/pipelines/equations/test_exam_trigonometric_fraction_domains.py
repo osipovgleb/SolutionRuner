@@ -17,6 +17,7 @@ from solution_runner.pipelines.equations.exam_trigonometric import (
 from solution_runner.pipelines.equations.exam_trigonometric_circle import (
     read,
 )
+from solution_runner.pipelines.equations.exam_trigonometric_compile import C
 
 DATA = json.loads(
     (
@@ -390,3 +391,23 @@ def test_geometric_note_line_represents_the_same_normalized_system():
     for end in ("1", "2"):
         x, y = (float(lines[0].get(axis + end)) for axis in ("x", "y"))
         assert abs((x - cx) / radius + (cy - y) / radius + 1) < 0.03
+
+
+def test_half_angle_denominator_is_retained_when_the_equation_reduces_to_sine():
+    formula = r"\frac{\sin x}{\sin^{2}(\frac{x}{2})}=4\cos^{2}(\frac{x}{2})"
+    interval = r"[-\frac{9\pi}{2};-3\pi]"
+    parent_html = (
+        "<p>Будем последовательно перебирать отрицательные значения параметра."
+        " Меньшим значениям соответствуют корни, которые не лежат на отрезке.</p>"
+        r'<span data-inline-latex="\sin x=1"></span>'
+        '<span data-inline-latex="k=-1"></span>'
+        '<span data-inline-latex="k=-2"></span>'
+    )
+    a = analyze(
+        formula, interval, (-9 * sp.pi / 2, -3 * sp.pi, True, True), parent_html
+    )
+    assert a.selection_method == "neighbors"
+    assert a.residues == (sp.Rational(1, 2), sp.Integer(1))
+    assert a.selected == (sp.Rational(-7, 2), sp.Integer(-3))
+    assert len(a.poles) == 1
+    assert a.poles[0].subs(C, 1) == 0

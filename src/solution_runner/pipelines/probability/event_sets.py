@@ -89,6 +89,7 @@ def solve(text):
         .replace("°С", "°C")
         .replace("{,}", ",")
     )
+    text = re.sub(r"(?<=\d)\s+°C", "°C", text)
     text = re.sub(r"\s*\^\{\\circ\}\s*[CС]", "°C", text)
     text = re.sub(r"\s*°C", "°C", text)
     if match := _TEMP.fullmatch(text):
@@ -114,7 +115,10 @@ def solve(text):
                 + line(rf"P(D<{fmt(lo)}\lor D>{fmt(hi)})=1-{fmt(p)}")
             )
             return result(1 - p, html)
-        return _complement(p, "Диаметр либо отклоняется от заданного не больше допуска, либо лежит строго вне этого интервала.")
+        return _complement(
+            p,
+            "Диаметр либо отклоняется от заданного не больше допуска, либо лежит строго вне этого интервала.",
+        )
     if match := _LIFETIME.fullmatch(text):
         p, q = checked(parse_rational(match["p"])), checked(parse_rational(match["q"]))
         if p < q:
@@ -173,6 +177,19 @@ def solve(text):
 
 
 def build_context_repair_plan(context):
-    _, condition, answer_section, solution, text = require_content(context)
+    content = context.get("normalized_content") or {}
+    sections = [
+        {
+            **item,
+            "html": item["html"].replace(
+                '°<var data-math-identifier="C">C</var>', "°C"
+            ),
+        }
+        if item.get("key") == "condition" and isinstance(item.get("html"), str)
+        else item
+        for item in content.get("sections", [])
+    ]
+    readable = {**context, "normalized_content": {**content, "sections": sections}}
+    _, condition, answer_section, solution, text = require_content(readable)
     answer, html = solve(text)
     return finish(condition, answer_section, solution, answer, html)

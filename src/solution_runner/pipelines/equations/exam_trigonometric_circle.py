@@ -328,7 +328,7 @@ def image(context, a, generated, *, parent_html=""):
     markup, key, changes = solution_diagrams.image(
         context["normalized_content"],
         "image_1",
-        alt,
+        asset.get("alt", alt),
         source_id=asset["asset_id"],
     )
     return (

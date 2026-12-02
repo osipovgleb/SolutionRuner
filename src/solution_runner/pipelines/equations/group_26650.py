@@ -38,6 +38,7 @@ from .exponential_affine import (
     _variable_first_latex,
 )
 from .solution_formatting import vertical_derivation
+from .verified_expression_repair import repair_verified_condition
 
 RULE = "exponential-26650-common-base-affine-exponent"
 
@@ -371,10 +372,12 @@ def build_context_repair_plan(context: dict[str, Any]) -> RepairPlan:
     )
     if condition is None or tuple(condition.get("asset_keys") or ()):
         raise UnsupportedCondition("canonical condition is required")
-    formula, normalize_condition, matched = _condition_formula(
-        str(condition.get("html") or "")
-    )
-    planned = build_repair_plan(formula)
+    _, condition_repair = repair_verified_condition(context)
+    condition_html = str(condition.get("html") or "")
+    if condition_repair is not None:
+        condition_html = condition_repair["value"]["html"]
+    formula, normalize_condition, matched = _condition_formula(condition_html)
+    planned = build_repair_plan(formula.removesuffix("."))
     changes = []
     solution_html = vertical_derivation(planned.solution_html)
     if normalize_condition:
@@ -387,6 +390,8 @@ def build_context_repair_plan(context: dict[str, Any]) -> RepairPlan:
                 f'<p>{intro} <span data-inline-latex="{formula}"></span>{end}</p>',
             )
         )
+    elif condition_repair is not None:
+        changes.append(condition_repair)
     if solution is None or _solution_signature(
         str(solution.get("html") or "")
     ) != _solution_signature(solution_html):
@@ -407,7 +412,7 @@ def build_context_repair_plan(context: dict[str, Any]) -> RepairPlan:
         )
     return RepairPlan(
         answer=planned.answer,
-        condition_html=str(condition.get("html") or ""),
+        condition_html=condition_html,
         solution_html=solution_html,
         transformations=tuple(changes),
     )

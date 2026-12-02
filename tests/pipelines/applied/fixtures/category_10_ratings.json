@@ -841,6 +841,134 @@
         }
       },
       "expected_condition_edit": true
+    },
+    {
+      "group": "317096",
+      "task": "317127",
+      "context": {
+        "normalized_content": {
+          "assets": [],
+          "format": "teacherhelper-normalized",
+          "sections": [
+            {
+              "key": "condition",
+              "html": "<p>Не­за­ви­си­мое агент­ство на­ме­ре­но вве­сти рей­тинг  но­вост­ных из­да­ний на ос­но­ве по­ка­за­те­лей ин­фор­ма­тив­но­сти <i>In</i>, опе­ра­тив­но­сти <i>Op</i> и объ­ек­тив­но­сти <i>Tr</i> пуб­ли­ка­ций. Каж­дый по­ка­за­тель  — целое число от 0 до 9.</p><p>Со­ста­ви­те­ли рей­тин­га счи­та­ют, что ин­фор­ма­тив­ность пуб­ли­ка­ций це­нит­ся втрое, а объ­ек­тив­ность  — вдвое до­ро­же, чем опе­ра­тив­ность. Таким об­ра­зом, фор­му­ла при­ня­ла вид</p><center><p><span data-inline-latex=\"R=\\frac{3In+Op+2Tr}{A}\"></span> . </p></center><p>Най­ди­те, каким долж­но быть число  <var data-math-identifier=\"A\">A</var>, чтобы из­да­ние, у ко­то­ро­го все по­ка­за­те­ли макси-маль­ны, по­лу­чи­ло бы рей­тинг 70.</p>",
+              "title": "Условие",
+              "asset_keys": [],
+              "section_id": "condition:1",
+              "transformation_target_id": "section:condition:1"
+            },
+            {
+              "key": "answer",
+              "title": "Ответ",
+              "html": "<p>.</p>",
+              "asset_keys": [],
+              "transformation_target_id": "section:answer:1",
+              "section_id": "answer:1"
+            }
+          ],
+          "schema_version": 3
+        }
+      },
+      "expected_answer": "\\frac{27}{35}"
+    },
+    {
+      "group": "317096",
+      "task": "317161",
+      "context": {
+        "normalized_content": {
+          "assets": [],
+          "format": "teacherhelper-normalized",
+          "sections": [
+            {
+              "key": "condition",
+              "html": "<p>Не­за­ви­си­мое агент­ство на­ме­ре­но вве­сти рей­тинг  но­вост­ных из­да­ний на ос­но­ве по­ка­за­те­лей ин­фор­ма­тив­но­сти <i>In</i>, опе­ра­тив­но­сти <i>Op</i> и объ­ек­тив­но­сти <i>Tr</i> пуб­ли­ка­ций. Каж­дый по­ка­за­тель  — целое число от 1 до 6.</p><p>Со­ста­ви­те­ли рей­тин­га счи­та­ют, что ин­фор­ма­тив­ность пуб­ли­ка­ций це­нит­ся втрое, а объ­ек­тив­ность  — вдвое до­ро­же, чем опе­ра­тив­ность. Таким об­ра­зом, фор­му­ла при­ня­ла вид</p><center><p><span data-inline-latex=\"R=\\frac{3In+Op+2Tr}{A}\"></span> . </p></center><p>Най­ди­те, каким долж­но быть число  <var data-math-identifier=\"A\">A</var>, чтобы из­да­ние, у ко­то­ро­го все по­ка­за­те­ли макси-маль­ны, по­лу­чи­ло бы рей­тинг60.</p>",
+              "title": "Условие",
+              "asset_keys": [],
+              "section_id": "condition:1",
+              "transformation_target_id": "section:condition:1"
+            },
+            {
+              "key": "answer",
+              "title": "Ответ",
+              "html": "<p>.</p>",
+              "asset_keys": [],
+              "transformation_target_id": "section:answer:1",
+              "section_id": "answer:1"
+            }
+          ],
+          "schema_version": 3
+        }
+      },
+      "expected_answer": "0,6"
+    },
+    {
+      "group": "317097",
+      "task": "635960",
+      "context": {
+        "normalized_content": {
+          "assets": [],
+          "format": "teacherhelper-normalized",
+          "sections": [
+            {
+              "key": "condition",
+              "html": "<p>Рей­тинг <var data-math-identifier=\"R\">R</var> ин­тер­нет-ма­га­зи­на вы­чис­ля­ет­ся по фор­му­ле</p><center><p><span data-inline-latex=\"R=r_{\\mathrm{пок}}-\\frac{r_{\\mathrm{пок}}-r_{\\mathrm{экс}}}{(K+1)^{m}}\"></span> , </p></center> <p>где <span data-inline-latex=\"m=\\frac{0{,}02K}{r_{\\mathrm{пок}}+0{,}1}\"></span> ,  где <i>r</i><sub>пок</sub>  — сред­няя оцен­ка ма­га­зи­на по­ку­па­те­ля­ми, <i>r</i><sub>экс</sub>  — оцен­ка ма­га­зи­на, дан­ная экс­пер­та­ми, <var data-math-identifier=\"K\">K</var>  — число по­ку­па­те­лей, оце­нив­ших ма­га­зин. Най­ди­те рей­тинг ин­тер­нет-ма­га­зи­на, если число по­ку­па­те­лей, оце­нив­ших ма­га­зин, равно 24, их сред­няя оцен­ка равна 0,86, а оцен­ка экс­пер­тов равна 0,36.</p>",
+              "title": "Условие",
+              "asset_keys": [],
+              "section_id": "condition:1",
+              "transformation_target_id": "section:condition:1"
+            },
+            {
+              "key": "answer",
+              "html": "<p><span data-effect=\"spaced\">0,76</span></p>",
+              "title": "Ответ",
+              "asset_keys": [],
+              "section_id": "answer:1",
+              "transformation_target_id": "section:answer:1"
+            },
+            {
+              "key": "solution",
+              "html": "<p>Под­ста­вим зна­че­ния в фор­му­лы: <span data-inline-latex=\"m=\\frac{0{,}02\\cdot 24}{0{,}86+0{,}1}=0{,}5\"></span>, </p><center><p><span><span data-inline-latex=\"R=r_{\\mathrm{пок}}-\\frac{r_{\\mathrm{пок}}-r_{\\mathrm{экс}}}{(K+1)^{m}}=0{,}86-\\frac{0{,}86-0{,}36}{(24+1)^{0{,}5}}=0{,}86-\\frac{0{,}5}{25^{0{,}5}}=0{,}86-0{,}1=0{,}76\"></span>. </span></p></center>",
+              "title": "Решение",
+              "asset_keys": [],
+              "section_id": "solution:1",
+              "transformation_target_id": "section:solution:1"
+            }
+          ],
+          "schema_version": 3
+        }
+      },
+      "expected_answer": "0,76"
+    },
+    {
+      "group": "317097",
+      "task": "635857",
+      "context": {
+        "normalized_content": {
+          "assets": [],
+          "format": "teacherhelper-normalized",
+          "sections": [
+            {
+              "key": "condition",
+              "html": "<p>Рей­тинг <var data-math-identifier=\"R\">R</var> ин­тер­нет-ма­га­зи­на вы­чис­ля­ет­ся по фор­му­ле</p><center><p><span data-inline-latex=\"R=r_{\\mathrm{пок}}-\\frac{r_{\\mathrm{пок}}-r_{\\mathrm{экс}}}{(K+1)^{m}}\"></span> , </p></center> <p>где <span data-inline-latex=\"m=\\frac{0{,}02K}{r_{\\mathrm{пок}}+0{,}1}\"></span> ,  где <i>r</i><sub>пок</sub>  — сред­няя оцен­ка ма­га­зи­на по­ку­па­те­ля­ми, <i>r</i><sub>экс</sub>  — оцен­ка ма­га­зи­на, дан­ная экс­пер­та­ми, <var data-math-identifier=\"K\">K</var>  — число по­ку­па­те­лей, оце­нив­ших ма­га­зин. Най­ди­те рей­тинг ин­тер­нет-ма­га­зи­на, если число по­ку­па­те­лей, оце­нив­ших ма­га­зин, равно 15, их сред­няя оцен­ка равна 0,5, а оцен­ка экс­пер­тов равна 0,22.</p>",
+              "title": "Условие",
+              "asset_keys": [],
+              "section_id": "condition:1",
+              "transformation_target_id": "section:condition:1"
+            },
+            {
+              "key": "answer",
+              "html": "<p><span data-effect=\"spaced\">0,43</span></p>",
+              "title": "Ответ",
+              "asset_keys": [],
+              "section_id": "answer:1",
+              "transformation_target_id": "section:answer:1"
+            }
+          ],
+          "schema_version": 3
+        }
+      },
+      "expected_answer": "0,43"
     }
   ]
 }

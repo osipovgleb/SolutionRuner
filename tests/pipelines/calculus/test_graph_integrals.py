@@ -215,6 +215,27 @@ def test_bibliographic_scans_are_removed_only_from_the_local_plan():
         plan(case, context)
 
 
+def test_native_ray_plan_uses_alt_from_the_reused_asset():
+    case = sample("323078")
+    context = deepcopy(case["context"])
+    assets = context["normalized_content"]["assets"]
+    asset = next(asset for asset in assets if asset["asset_key"] == "image_2")
+    asset.update(alt="", transformation_target_id="asset:image_2")
+
+    planned = plan(case, context)
+    assert BeautifulSoup(solution(planned), "html.parser").img["alt"] == ""
+    _apply_local(context, planned.transformations)
+    saved_solution = next(
+        section
+        for section in context["normalized_content"]["sections"]
+        if section["key"] == "solution"
+    )
+    saved = BeautifulSoup(saved_solution["html"], "html.parser")
+    saved.img["data-transformation-target-id"] = asset["transformation_target_id"]
+    saved_solution["html"] = str(saved)
+    assert plan(case, context).transformations == ()
+
+
 def test_explicit_integral_uses_the_single_trapezoid_area_method():
     case = sample("500890")
     html = solution(plan(case, case["context"]))

@@ -1,5 +1,6 @@
 """Recover exact bases and shifts from independently read graph coordinates."""
 
+import hashlib
 from dataclasses import dataclass
 
 import sympy as sp
@@ -7,8 +8,9 @@ import sympy as sp
 from ..calculus.common import answer
 from ..core.errors import ContentPlanError
 from ..probability.common import finish
+from ..probability.solution_diagrams import spec
 from ..triangles.isosceles.planner import _normalized_content, _section
-from . import explog_questions, explog_svg
+from . import explog_questions, explog_svg, graph_questions
 
 A = sp.Symbol("a", positive=True)
 
@@ -97,6 +99,14 @@ def exponential_horizontal_parameters(pair):
 def polynomial_parameters(model, pair):
     (x1, y1), (x2, y2) = pair
     if model == "log_horizontal":
+        if y1 == 0 and not 0 <= y2 <= 3:
+            shift = 1 - x1
+            argument = x2 + shift
+            if argument <= 0:
+                raise ContentPlanError(
+                    "the logarithmic graph needs a positive argument"
+                )
+            return sp.simplify(argument ** (1 / y2)), shift, None, pair
         if any(y.is_Integer is not True or not 0 <= y <= 3 for _, y in pair):
             raise ContentPlanError(
                 "the logarithmic point system requires inspected powers 0 through 3"
@@ -193,18 +203,52 @@ def analyze(question, points, entry):
     return Analysis(question, pair, base, shift, equation, result, entry)
 
 
+def diagram_specs(context, *, condition_asset_bytes=None):
+    if not condition_asset_bytes:
+        return ()
+    evidence = explog_svg.registry()
+    source = evidence.get(hashlib.sha256(condition_asset_bytes).hexdigest(), {})
+    replacement = source.get("replacement_sha256")
+    if not replacement:
+        return ()
+    assets = _normalized_content(context)["assets"]
+    if len(assets) != 1 or assets[0]["asset_id"] not in source["source_assets"]:
+        raise ContentPlanError("the reviewed SVG belongs to a different condition")
+    entry = evidence[replacement]
+    drawing = spec("image_1", (explog_svg.ASSET_DIR / entry["source_file"]).read_text())
+    if (
+        drawing["sha256"] != replacement
+        or entry["read_points"] != source["read_points"]
+    ):
+        raise ContentPlanError("the replacement differs from the reviewed graph")
+    return (drawing,)
+
+
 def build_context_repair_plan(
-    context, *, condition_asset_bytes, current_asset_content_type
+    context,
+    *,
+    condition_asset_bytes,
+    current_asset_content_type,
+    generated_solution_assets=(),
 ):
     from .explog_proof import proof
 
     question = explog_questions.parse(context)
+    drawings = diagram_specs(context, condition_asset_bytes=condition_asset_bytes)
+    data = drawings[0]["svg_text"].encode() if drawings else condition_asset_bytes
     entry, points, _ = explog_svg.read(
-        context, condition_asset_bytes, current_asset_content_type, question.model
+        context, data, current_asset_content_type, question.model
     )
     analysis = analyze(question, points, entry)
     content = _normalized_content(context)
     condition, ans, solution = (
         _section(content, key) for key in ("condition", "answer", "solution")
     )
-    return finish(condition, ans, solution, answer(analysis.result), proof(analysis))
+    plan = finish(condition, ans, solution, answer(analysis.result), proof(analysis))
+    if not drawings:
+        if generated_solution_assets:
+            raise ContentPlanError("the native SVG needs no generated replacement")
+        return plan
+    return graph_questions.replace_figure(
+        context, plan, condition, drawings[0], generated_solution_assets
+    )

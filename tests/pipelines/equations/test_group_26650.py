@@ -56,6 +56,35 @@ def test_accepts_tex_sizing_delimiters_around_a_fractional_base():
     )
 
 
+def test_source_transcription_repairs_the_fraction_base_of_506573():
+    condition = (
+        '<p>Най­ди­те ко­рень урав­не­ния <span data-inline-latex="'
+        r'\left(-\frac{1}{4}\right)^{4x-10}=\frac{1}{16}."></span></p>'
+    )
+    section = {"key": "condition", "html": condition, "asset_keys": []}
+    context = {
+        "normalized_content": {
+            "format": "teacherhelper-normalized",
+            "schema_version": 3,
+            "assets": [],
+            "sections": [section],
+        }
+    }
+
+    plan = build_context_repair_plan(context)
+
+    assert plan.answer == "3"
+    assert section["html"] == condition
+    correction = next(
+        change for change in plan.transformations
+        if change["transformation_target_id"] == "section:condition"
+    )
+    assert correction["value"]["html"] == condition.replace(r"\left(-\frac", r"\left(\frac")
+    section["html"] += "<p>Удвойте ответ.</p>"
+    with pytest.raises(ValueError):
+        build_context_repair_plan(context)
+
+
 def test_solves_division_of_powers_with_the_same_base():
     plan = build_repair_plan(
         r"(\frac{1}{5})^{3x+4}\colon (\frac{1}{5})^{-5x-2}=\frac{1}{125}"

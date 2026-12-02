@@ -1,5 +1,7 @@
 """Exact binary-log relations share one inversion and explicit physical domains."""
 
+import re
+from copy import deepcopy
 from dataclasses import dataclass, replace
 
 import sympy as sp
@@ -10,6 +12,12 @@ from ..probability.common import UnsupportedCondition, finish, rewrite
 from ..triangles.isosceles.planner import _normalized_content, _section
 from . import common, decay_condition, log_proof
 from .log_questions import Question, parse
+
+_WATER_INITIAL_TEMPERATURE = re.compile(
+    r"охла­жда­ет­ся\s+(?:от на­чаль­ной тем­пе­ра­ту­ры )?"
+    r'до тем­пе­ра­ту­ры\s+(<span data-inline-latex="T_\{\\mathrm\{в\}\}=[^"]+"></span>)'
+    r"(?=\s*,\s+прич[еe]м\s+<span data-inline-latex=\"x=)"
+)
 
 
 @dataclass(frozen=True)
@@ -52,12 +60,23 @@ def calculate(context):
 
 
 def build_context_repair_plan(context):
+    original = _section(_normalized_content(context), "condition")
+    corrected = None
+    if original:
+        html, count = _WATER_INITIAL_TEMPERATURE.subn(
+            r'охлаждается от начальной температуры \1 до температуры <span data-inline-latex="T"></span>',
+            original["html"],
+        )
+        if count:
+            corrected = html
+            context = deepcopy(context)
+            _section(_normalized_content(context), "condition")["html"] = corrected
     data, a = calculate(context)
     condition, ans, solution, _ = data
     result = finish(condition, ans, solution, answer(a.result), log_proof.proof(a))
     if a.question.repair_decay:
-        original = _section(_normalized_content(context), "condition")
         corrected = decay_condition.repaired(original["html"])
+    if corrected is not None:
         return replace(
             result,
             condition_html=corrected,

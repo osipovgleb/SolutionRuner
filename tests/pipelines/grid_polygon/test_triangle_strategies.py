@@ -155,7 +155,8 @@ def test_base_height_overlay_contains_red_geometry_and_right_angle(
     assert b'stroke="#e22"' in rendered
 
 
-def test_base_height_overlay_maps_a_separate_line_outline(tmp_path: Path) -> None:
+@pytest.mark.parametrize("stroke", ["#000000", "#143B8F"])
+def test_base_height_overlay_maps_a_separate_line_outline(tmp_path: Path, stroke: str) -> None:
     """Catch solution rendering that supports polygon tags but not source line loops."""
 
     coordinates = ((1, 5), (3, 1), (8, 5))
@@ -166,7 +167,7 @@ def test_base_height_overlay_maps_a_separate_line_outline(tmp_path: Path) -> Non
     )
     outline = "".join(
         f'<line x1="{start[0] * 20}" y1="{start[1] * 20}" '
-        f'x2="{end[0] * 20}" y2="{end[1] * 20}" stroke="#000000"/>'
+        f'x2="{end[0] * 20}" y2="{end[1] * 20}" stroke="{stroke}"/>'
         for start, end in zip(coordinates, coordinates[1:] + coordinates[:1])
     )
     path = tmp_path / "line-triangle.svg"

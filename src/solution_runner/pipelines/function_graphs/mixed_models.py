@@ -1,5 +1,6 @@
 """Recover the mixed curves independently, then select the declared intersection."""
 
+import hashlib
 from dataclasses import dataclass
 
 import sympy as sp
@@ -8,7 +9,7 @@ from ..calculus.common import X, answer, real_roots
 from ..core.errors import ContentPlanError
 from ..probability.common import finish
 from ..triangles.isosceles.planner import _normalized_content, _section
-from . import mixed_questions, mixed_svg
+from . import graph_questions, mixed_questions, mixed_svg
 from .linear_models import Line
 from .parabola_models import fit
 
@@ -152,4 +153,31 @@ def build_context_repair_plan(
     condition, ans, solution = (
         _section(content, k) for k in ("condition", "answer", "solution")
     )
-    return finish(condition, ans, solution, answer(a.result), proof(a))
+    plan = finish(condition, ans, solution, answer(a.result), proof(a))
+    replacement = entry.get("replacement")
+    if not replacement:
+        return plan
+    content_asset = content["assets"][0]
+    if content_asset["asset_id"] not in entry["source_assets"]:
+        raise ContentPlanError("the reviewed raster belongs to a different condition")
+    digest = replacement["sha256"]
+    drawing = (mixed_svg.ASSET_DIR / f"source-{digest[:24]}.svg").read_bytes()
+    if hashlib.sha256(drawing).hexdigest() != digest:
+        raise ContentPlanError("the reviewed replacement SVG must match its digest")
+    vector, markers = mixed_svg.read(
+        context, drawing, "image/svg+xml", question.curve_kind
+    )
+    checked = analyze(question, vector, markers)
+    if (checked.expression, checked.line.points, checked.roots, checked.result) != (
+        a.expression,
+        a.line.points,
+        a.roots,
+        a.result,
+    ):
+        raise ContentPlanError("the replacement must preserve both original graphs")
+    identifier = replacement["asset_id"]
+    if identifier not in vector["source_assets"]:
+        raise ContentPlanError("the replacement asset must belong to the reviewed SVG")
+    return graph_questions.replace_figure_asset(
+        context, plan, condition, identifier, "/assets/" + identifier
+    )

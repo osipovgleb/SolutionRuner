@@ -8,8 +8,9 @@ import sympy as sp
 from ..core.errors import ContentPlanError
 from . import box_coordinates as c
 from .box_geometry_input import assignments, text
+from .prism_input import text as prism_text
 
-PATTERN = rf"[ВB] прямоугольном параллелепипеде {c.HEADER} известны длины ребер\s+(.+?)\s*\.\s*Найдите синус угла между прямыми\s+({c.SEGMENT})\s+и\s+({c.SEGMENT})\s*\."
+PATTERN = rf"[ВB] прямоугольном параллелепипеде {c.HEADER} известны длины ребер:?\s+(.+?)\s*\.\s*Найдите синус угла между прямыми\s+({c.SEGMENT})\s+и\s+({c.SEGMENT})\s*\."
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,8 @@ class BoxLineAngle:
 
 
 def read_question(html, source=None):
-    match = re.fullmatch(PATTERN, text(html, source))
+    condition = prism_text(html, source, labels="ABCD") if source else text(html)
+    match = re.fullmatch(PATTERN, condition)
     if match is None:
         raise ContentPlanError("one complete box line-sine question is required")
     given = assignments(match[1])
@@ -43,6 +45,9 @@ def read_question(html, source=None):
             "an edge parallel to a face diagonal's plane is required"
         )
     a, b = c.endpoints(diagonal)
+    if source and a[0] in {n[0] for n in c.endpoints(edge)}:
+        a, b = b, a
+        diagonal = a + b
     axis = c.axes(edge)[0]
     point = list(c.VERTICES[b])
     point[axis] = c.VERTICES[a][axis]

@@ -1,12 +1,17 @@
 """Two-source mixtures and inverse mixture weights with exact probabilities."""
 
+import json
 import re
+from dataclasses import replace
 from fractions import Fraction
+from hashlib import sha256
+from importlib.resources import files
 from math import lcm
 
 from bs4 import BeautifulSoup
 
 from solution_runner.pipelines.core.numbers import parse_rational
+from solution_runner.pipelines.word_problems.common import rewrite
 
 from .bernoulli import checked, fmt, result
 from .common import (
@@ -38,6 +43,17 @@ _HEPATITIS = re.compile(
 )
 _BATTERY = re.compile(
     rf"Автоматическая линия изготавливает батарейки\. Вероятность того, что готовая батарейка неисправна, равна (?P<w>{NUMBER})\. Перед упаковкой каждая батарейка проходит систему контроля(?: качества)?\. Вероятность того, что система забракует неисправную батарейку, равна (?P<a>{NUMBER})\. Вероятность того, что система по ошибке забракует исправную батарейку, равна (?P<b>{NUMBER})\. Найдите вероятность того, что случайно выбранная изготовленная батарейка будет забракована системой контроля\."
+)
+_PACKAGED_BATTERY_QUESTION = (
+    "Най­ди­те ве­ро­ят­ность того, что слу­чай­но вы­бран­ная из упа­ков­ки "
+    "ба­та­рей­ка будет за­бра­ко­ва­на.</p>"
+)
+_BATTERY_QUESTION = (
+    "Найдите вероятность того, что случайно выбранная изготовленная батарейка "
+    "будет забракована системой контроля.</p>"
+)
+_REVIEWED_BATTERY_CONDITIONS = json.loads(
+    files(__package__).joinpath("assets/battery-condition-repairs.json").read_text()
 )
 _PLATES = re.compile(
     rf"На фабрике керамической посуды (?P<d>{NUMBER})% произведенных тарелок имеют дефект\. При контроле качества продукции выявляется (?P<t>{NUMBER})% дефектных тарелок\. Остальные тарелки поступают в продажу\. Найдите вероятность того, что случайно выбранная при покупке тарелка не имеет дефект(?:ов|а)\."
@@ -258,5 +274,24 @@ def solve(text, parent_solution_html=""):
 
 def build_context_repair_plan(context, *, parent_solution_html=""):
     _, condition, answer_section, solution, text = require_content(context)
+    original = condition["html"]
+    corrected = original
+    reviewed = _REVIEWED_BATTERY_CONDITIONS.get(context.get("problem_id"))
+    if reviewed and sha256(original.encode()).hexdigest() == reviewed:
+        if not original.endswith(_PACKAGED_BATTERY_QUESTION):
+            raise UnsupportedCondition("the reviewed packaged battery question changed")
+        corrected = (
+            original.removesuffix(_PACKAGED_BATTERY_QUESTION) + _BATTERY_QUESTION
+        )
+        question = _PACKAGED_BATTERY_QUESTION.replace("\u00ad", "").removesuffix("</p>")
+        text = text.removesuffix(question) + _BATTERY_QUESTION.removesuffix("</p>")
     answer, html = solve(text, parent_solution_html)
-    return finish(condition, answer_section, solution, answer, html)
+    plan = finish(
+        {**condition, "html": corrected}, answer_section, solution, answer, html
+    )
+    if corrected == original:
+        return plan
+    change = rewrite(
+        condition, "condition", condition.get("title", "Условие"), corrected
+    )
+    return replace(plan, transformations=(change, *plan.transformations))

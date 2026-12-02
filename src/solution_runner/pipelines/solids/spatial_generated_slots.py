@@ -5,6 +5,9 @@ from bs4 import BeautifulSoup
 from ..core.errors import ContentPlanError
 
 SLOTS = {
+    "hexagonal_prism_axial_section_line_plane_distance": ("image_2",),
+    "stacked_triangular_prism_midpoint_section_distance": ("image_2",),
+    "right_prism_perpendicular_section_distance": ("image_2",),
     "triangle_prism_split_edge_projection_angle": ("image_1", "image_2", "image_3"),
     "triangle_pyramid_midpoint_skew_cosine": ("image_2",),
 }

@@ -15,10 +15,11 @@ from ..probability.common import finish, line
 from ..triangles.isosceles.planner import _normalized_content, _section
 from ..word_problems.math_common import number as decimal
 from ..word_problems.motion_chase_proof import section
+from .explog_svg import distance
 from .graph_questions import read
 from .hyperbola import number
 from .linear_svg import NS, frame, snap
-from .parabola_svg import curves, point_distance
+from .parabola_svg import curves
 
 ASSET_DIR = Path(__file__).parent / "assets/roots"
 
@@ -76,7 +77,7 @@ def marked_point(data, mime):
     if (
         point[0] <= 0
         or point[1] == 0
-        or any(point_distance(p, actual["#143B8F"], axes) > 0.2 for p in points)
+        or any(distance(p, actual["#143B8F"], axes) > 0.2 for p in points)
     ):
         raise ContentPlanError(
             "the nonzero marked lattice point must lie on the root curve"

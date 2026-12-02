@@ -4,6 +4,15 @@ from solution_runner.pipelines.core.profile_definitions import (
     _profile,
 )
 
+from .area_sources import HEIGHTS, HEIGHTS_SHA256
+
+_AREA_PARENT_SOURCE = {
+    "27623": {
+        "condition_asset_id": HEIGHTS,
+        "condition_asset_sha256": HEIGHTS_SHA256,
+    }
+}
+
 PROFILES = (
     _profile(
         "27591",
@@ -104,6 +113,7 @@ PROFILES = (
                 "317337",
                 "319058",
             },
+            **_AREA_PARENT_SOURCE.get(group_key, {}),
         )
         for group_key, source_group_id, order_index, rule in (
             (

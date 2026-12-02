@@ -152,7 +152,16 @@ def test_normal_prepare_apply_readback_and_shaded_copy(context):
         if s["key"] == "solution"
     )
     assert solution["asset_keys"] == ["integral_shading"]
-    assert len(BeautifulSoup(solution["html"], "html.parser").find_all("img")) == 1
+    html = BeautifulSoup(solution["html"], "html.parser")
+    assert len(html.find_all("img")) == 1
+    html.img["data-transformation-target-id"] = "asset:integral_shading"
+    solution["html"] = str(html)
+    shaded_asset = next(
+        asset
+        for asset in gateway.context["normalized_content"]["assets"]
+        if asset["asset_key"] == "integral_shading"
+    )
+    shaded_asset["transformation_target_id"] = "asset:integral_shading"
     again = _prepared_record(gateway, gateway.context, None, RULE)
     assert again["status"] == "prepared" and again["transformations"] == [], again
     result = _apply_record(gateway, again, None, RULE)

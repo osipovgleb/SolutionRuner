@@ -117,6 +117,31 @@ def synthetic(mode, vertex, value="17{,}5"):
     return case, ctx
 
 
+@pytest.mark.parametrize(
+    ("wording", "boundary"),
+    [
+        ("Площадь треугольника ABC равна 48. DE — средняя линия, параллельная стороне AB.", "ABDE"),
+        ("В треугольнике ABC отрезок DE — средняя линия, параллельная стороне AB. Площадь треугольника ABC равна 48.", "ABED"),
+        ("Площадь треугольника ABC равна 48, DE — средняя линия треугольника, параллельная стороне AB.", "ABED"),
+    ],
+)
+def test_trapezoid_uses_the_label_order_and_wording_of_the_source(wording, boundary):
+    case, context = synthetic("trapezoid", "C", "48")
+    condition = section(context, "condition")
+    image = BeautifulSoup(condition["html"], "html.parser").img
+    condition["html"] = f"<p>{image}{wording} Найдите площадь трапеции {boundary}.</p>"
+    published_parent = deepcopy(case["context"])
+    replay(published_parent, plan(case, published_parent).transformations)
+
+    result = plan(case, context, parent=section(published_parent, "solution")["html"])
+    assert result.answer == "36"
+    model = selection(context)[0]
+    assert model.name("ABED") == boundary
+    replay(context, result.transformations)
+    check_rows(section(context, "solution")["html"], model)
+    assert plan(case, context).transformations == ()
+
+
 @pytest.mark.parametrize("mode", ["small", "total", "trapezoid"])
 @pytest.mark.parametrize("vertex", list("ABC"))
 @pytest.mark.parametrize("value", ["12", "17{,}5", r"\frac{7}{2}"])

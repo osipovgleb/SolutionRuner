@@ -386,3 +386,54 @@ def test_pole_filter_rejects_unreviewed_angle_scales():
     for scale in (sp.Rational(1, 2), 0, 13):
         with pytest.raises(UnsupportedCondition, match="bounded positive integer"):
             without_poles((replace(branch, angle_scale=scale),), a.poles)
+
+
+def test_reciprocal_tangent_preserves_both_selection_figures_in_their_slots():
+    task = deepcopy(case("500637"))
+    content = task["context"]["normalized_content"]
+    condition = next(s for s in content["sections"] if s["key"] == "condition")
+    soup = BeautifulSoup(condition["html"], "html.parser")
+    formula, interval = soup.select("[data-inline-latex]")
+    formula["data-inline-latex"] = r"\frac{1}{\tg^{2} x}-\frac{1}{\sin x}-1=0"
+    interval["data-inline-latex"] = r"[-3\pi;-\frac{3\pi}{2}]"
+    condition["html"] = str(soup)
+    circle = "7e1f1b55-3793-4ddb-962d-4f4f294d8fd0"
+    raster = CIRCLES[circle]["log_selection_line"]["raster_id"]
+    content["assets"] = [
+        {
+            "asset_key": key,
+            "asset_id": asset_id,
+            "alt": "",
+            "kind": "ordinary_image",
+            "url": "/assets/" + asset_id,
+            "transformation_target_id": "asset:" + key,
+        }
+        for key, asset_id in (("image_1", circle), ("image_2", raster))
+    ]
+    solution = next(s for s in content["sections"] if s["key"] == "solution")
+    solution["asset_keys"] = ["image_1", "image_2"]
+    a = analysis(task)
+    assert a.residues == (sp.Rational(1, 6), sp.Rational(5, 6))
+    assert a.selected == (sp.Rational(-11, 6),)
+    assert set(a.poles) == {S, C}
+    prepared = plan(task)
+    [replacement] = [
+        t
+        for t in prepared.transformations
+        if t["transformation_target_id"].startswith("asset:")
+    ]
+    assert replacement["transformation_target_id"] == "asset:image_2"
+    assert replacement["operation"] == "rewrite"
+    assert replacement["value"]["position"] == 1
+    [rewrite] = [
+        t
+        for t in prepared.transformations
+        if t["transformation_target_id"].startswith("section:solution")
+    ]
+    assert rewrite["value"]["asset_keys"] == ["image_1", "image_2"]
+    saved = BeautifulSoup(rewrite["value"]["html"], "html.parser")
+    circle_img, line_img = saved.select("img")
+    assert circle_img["data-asset-key"] == "image_1"
+    assert "окружности" in circle_img.find_previous("p").get_text()
+    assert line_img["data-asset-key"] == "image_2"
+    assert "числовой оси" in line_img.find_previous("p").get_text()

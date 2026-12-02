@@ -311,3 +311,18 @@ def test_frozen_drift_never_uploads_or_writes(drift):
         section(gateway.context, drift)["html"] += "<p>Другие данные.</p>"
     assert apply_offline(gateway, record)["status"] in {"failed", "blocked"}
     assert not gateway.uploads and not gateway.writes
+
+
+def test_named_box_line_sine_reads_inline_subscripts_and_colon():
+    from solution_runner.pipelines.solids.box_line_angle_model import read_question
+
+    model = read_question(
+        '<p><img data-asset-id="test-source" data-asset-key="image_1" src="/assets/test-source"/>'
+        "В прямоугольном параллелепипеде "
+        "<i>ABCDA<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub></i> известны длины рёбер: "
+        'AB = 9, AD = 12, <var data-math-identifier="AA">AA</var><sub>1</sub> = 18. '
+        "Найдите синус угла между прямыми A_1D_1 и AC.</p>",
+        "test-source",
+    )
+    assert model.right == "D"
+    assert model.answer == sp.Rational(3, 5)

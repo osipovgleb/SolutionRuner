@@ -93,6 +93,7 @@ def spring(match):
 
 def parse(text):
     text = text.replace("ω", r"\omega").replace("φ", r"\varphi")
+    text = re.sub(r"\(\\mathrm\{см\}\s*\\div\s*\\mathrm\{с\}\)", "(см/с)", text)
     text = re.sub(r"\bU\s+0\b", "U_0", text)
     for pattern, reader in [(_SENSOR, sensor), (_SPRING, spring)]:
         match = pattern.fullmatch(text)

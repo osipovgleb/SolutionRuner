@@ -27,8 +27,12 @@ def direct_parent(html):
     from .exam_trigonometric_power_equality import parent_equations
 
     soup = BeautifulSoup(html, "html.parser")
-    forms = [n["data-inline-latex"] for n in soup.select("[data-inline-latex]")]
+    forms = [
+        n["data-inline-latex"].replace(r"\left(", "(").replace(r"\right)", ")")
+        for n in soup.select("[data-inline-latex]")
+    ]
     compact = " ".join("".join(f.split()) for f in forms)
+    compact = re.sub(r"(?<==)-\((\d*x)\)(?=\+2\\pi)", r"-\1", compact)
     relations = re.findall(r"(?<![A-Za-z])(-?\d*)x=(-?\d*)x\+2\\pi[knm]", compact)
     if not any(b.startswith("-") for _, b in relations) or not any(
         not b.startswith("-") for _, b in relations
@@ -41,6 +45,7 @@ def direct_parent(html):
     for equation in parent_equations(forms):
         if equation.count(r"\cos") < 2:
             continue
+        equation = re.sub(r"\\cos\{(\(\s*-?\d*\s*x\s*\))\}", r"\\cos\1", equation)
         try:
             polynomial, atoms, _ = literal(equation)
         except UnsupportedCondition:

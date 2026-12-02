@@ -7,7 +7,7 @@ import sympy as sp
 from ..calculus.common import answer
 from ..equations.logarithm_arithmetic import log_ratio, power
 from ..probability.common import UnsupportedCondition, finish
-from . import common, gas_proof
+from . import common, gas_proof, verified_conditions
 from .gas_questions import Question, parse
 
 
@@ -23,7 +23,7 @@ def analyze(q):
     if q.kind == "factor":
         result = log_ratio(v["volume_factor"], v["pressure_factor"])
         ratio = None
-    elif q.kind == "absolute":
+    elif q.kind.startswith("absolute"):
         ratio = v["constant"] / v["pressure"]
         result = power(ratio, 1 / v["exponent"])
     else:
@@ -42,6 +42,8 @@ def calculate(context):
 
 
 def build_context_repair_plan(context):
-    data, a = calculate(context)
+    prepared, original, corrected = verified_conditions.repair(context)
+    data, a = calculate(prepared)
     condition, ans, solution, _ = data
-    return finish(condition, ans, solution, answer(a.result), gas_proof.proof(a))
+    plan = finish(condition, ans, solution, answer(a.result), gas_proof.proof(a))
+    return verified_conditions.with_repair(plan, original, corrected)

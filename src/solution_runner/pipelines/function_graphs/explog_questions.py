@@ -12,6 +12,7 @@ from .hyperbola import number
 FORMULAS = {
     r"f(x)=b+\log_{(a)}x": "log_vertical",
     r"f(x)=\log_{(a)}(x+b)": "log_horizontal",
+    r"f(x)=\log_a(x+b)": "log_horizontal",
     r"f(x)=a^{x}+b": "exp_vertical",
     r"f(x)=a^{x+b}": "exp_horizontal",
     r"f(x)=a^{x}": "exp_plain",
@@ -34,7 +35,7 @@ def parse(context):
         )
     prefix = r"На рисунке изображен график функции(?: вида)? @0@\s*\.\s*Найдите "
     match = None
-    if len(forms) == 2 and re.fullmatch(prefix + r"@1@\s*\.", text):
+    if len(forms) == 2 and re.fullmatch(prefix + r"(?:значение )?@1@\s*\.", text):
         match = re.fullmatch(r"f\((.+)\)", forms[1])
         mode = "value"
     elif len(forms) == 2 and re.fullmatch(

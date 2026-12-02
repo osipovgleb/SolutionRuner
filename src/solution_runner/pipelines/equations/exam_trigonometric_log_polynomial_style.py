@@ -80,9 +80,9 @@ def review(base, argument, polynomial, levels, parent_html):
     degree = sp.degree(polynomial, L)
     if degree == 2 and len(declared) < 2:
         raise UnsupportedCondition("the parent must show both reviewed log levels")
-    if degree == 1 and not (
-        trig_substitution and "=1" in "".join(clean(f) for f in formulas)
-    ):
+    direct_log_level = len(declared) == 1 and substitution is None
+    argument_one = trig_substitution and "=1" in "".join(clean(f) for f in formulas)
+    if degree == 1 and not (direct_log_level or argument_one):
         raise UnsupportedCondition(
             "a bare-log zero needs the reviewed argument-one method"
         )

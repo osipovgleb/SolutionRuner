@@ -4,6 +4,54 @@ import cv2
 import numpy as np
 
 
+def refine_grid_corners(mask, vertices, grid):
+    """Resolve ambiguous lattice corners using the straight contour edges."""
+    origin = np.array([grid[axis]["origin"] for axis in ("x", "y")])
+    step = np.array([grid[axis]["step"] for axis in ("x", "y")])
+    points = np.asarray(vertices)
+    lattice = (points - origin) / step
+    suspect = np.flatnonzero(np.max(abs(lattice - np.rint(lattice)), axis=1) > 0.45)
+    if not len(suspect):
+        return vertices
+
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    contour = max(contours, key=cv2.contourArea).reshape(-1, 2)
+    corners = np.argmin(
+        np.sum((contour[:, None] - points[None, :]) ** 2, axis=2), axis=0
+    )
+    lengths = (np.roll(corners, -1) - corners) % len(contour)
+    if lengths.sum() != len(contour) or min(lengths) < 12:
+        return vertices
+
+    result = list(vertices)
+    for corner in suspect:
+        normals, offsets = [], []
+        for edge in (corner - 1, corner):
+            length = lengths[edge]
+            margin = length // 4
+            indices = (corners[edge] + np.arange(margin, length - margin)) % len(
+                contour
+            )
+            samples = contour[indices].astype(np.float32)
+            vx, vy, x, y = cv2.fitLine(samples, cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
+            normal = np.array([-vy, vx])
+            offset = np.dot([x, y], normal)
+            if np.quantile(abs(samples @ normal - offset), 0.9) > 0.06 * min(step):
+                break
+            normals.append(normal)
+            offsets.append(offset)
+        if len(normals) != 2 or abs(np.linalg.det(normals)) < 0.08:
+            continue
+        point = np.linalg.solve(normals, offsets)
+        grid_point = (point - origin) / step
+        if (
+            max(abs(grid_point - np.rint(grid_point))) <= 0.25
+            and max(abs(grid_point - lattice[corner])) <= 0.75
+        ):
+            result[corner] = tuple(map(float, point))
+    return result
+
+
 def _stable_ordered_contour_polygon(
     contour: np.ndarray,
     expected_vertices: int,

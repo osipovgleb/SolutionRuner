@@ -128,6 +128,8 @@ def _insphere_surface(m):
 
 
 def render(m, picture=""):
+    if m.mode == "insphere" and picture:
+        return "<center>" + picture + "</center>" + _insphere_surface(m)
     return ("<p>" + picture + "</p>" if picture else "") + (
         {
             "geometry": _geometry,

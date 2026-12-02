@@ -93,3 +93,22 @@ def test_transparent_fill_counts_follow_source_line(tmp_path):
             "source=fill.png\nfill_pixels_replaced=4\nembedded_grid_pixels_replaced=2\nsize=1x1\n"
         )
     )
+
+
+def test_shallow_corner_uses_the_two_raster_edges_for_grid_snapping():
+    import cv2
+
+    from solution_runner.converters.polygon_contours import refine_grid_corners
+
+    mask = np.zeros((356, 640), dtype=np.uint8)
+    vertices = np.array([(575, 64), (460, 121), (64, 235), (575, 235)])
+    cv2.fillPoly(mask, [vertices.astype(np.int32)], 255)
+    grid = {
+        "x": {"origin": 65.0, "step": 56.5},
+        "y": {"origin": 66.0, "step": 56.5},
+    }
+    coarse = [(575.0, 64.0), (435.0, 128.0), (64.0, 235.0), (575.0, 235.0)]
+    refined = refine_grid_corners(mask, coarse, grid)
+    origin = np.array([65.0, 66.0])
+    np.testing.assert_array_equal(np.rint((refined[1] - origin) / 56.5), [7, 1])
+    assert refined[:1] == coarse[:1] and refined[2:] == coarse[2:]

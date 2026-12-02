@@ -21,8 +21,13 @@ def absolute(a):
     v = a.question.values
     source = a.question.source
     exponent = sp.latex(v["exponent"])
-    html = "<p>Произведение давления на степень положительного объёма постоянно. Подставим давление и разделим обе части равенства на него:</p>"
+    maximum = a.question.kind == "absolute_max"
+    html = "<p>Произведение давления на степень положительного объёма постоянно.</p>"
     html += line("pV^{" + exponent + "}=" + source["constant"])
+    if maximum:
+        html += "<p>Чем выше давление, тем меньше объём. Нижняя граница давления включена, поэтому подставим её, чтобы найти наибольший объём:</p>"
+    else:
+        html += "<p>Подставим давление и разделим обе части равенства на него:</p>"
     html += line(
         "(" + source["pressure"] + ")V^{" + exponent + "}=" + source["constant"]
     )
@@ -44,7 +49,7 @@ def absolute(a):
         + sp.latex(1 / v["exponent"])
         + "}"
     )
-    return html + final(a, "V", r"\mathrm{м}^3")
+    return html + final(a, r"V_{\max}" if maximum else "V", r"\mathrm{м}^3")
 
 
 def compression(a):
@@ -128,6 +133,7 @@ def factor(a):
 def proof(a):
     return {
         "absolute": absolute,
+        "absolute_max": absolute,
         "factor": factor,
         "compression_min": compression,
         "compression_equal": compression,

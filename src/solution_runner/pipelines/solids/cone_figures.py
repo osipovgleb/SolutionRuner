@@ -8,7 +8,14 @@ from ..quadrilaterals.quantity_content import read_content
 from ..triangles.isosceles.planner import _section
 from ..triangles.isosceles.side_altitude_figures import condition_changes
 from .cone_model import read_question
-from .cone_sources import BASIC, DATA, PARENTS, compatible, source_bytes
+from .cone_sources import (
+    BASIC,
+    DATA,
+    EQUILATERAL_INSPHERE,
+    PARENTS,
+    compatible,
+    source_bytes,
+)
 
 
 def selection(context, *, rule):
@@ -30,10 +37,12 @@ def selection(context, *, rule):
         if PARENTS[rule][1]
         else "condition"
     )
-    if (
-        role not in {"condition", "solution"}
-        or role == "solution"
-        and (m.mode != "geometry" or current and current["asset_id"] not in BASIC)
+    solution_sources = {
+        "geometry": BASIC,
+        "insphere": (EQUILATERAL_INSPHERE,),
+    }.get(m.mode, ())
+    if role == "solution" and not (
+        solution_sources and (not current or current["asset_id"] in solution_sources)
     ):
         raise ContentPlanError("the cone drawing has an unreviewed section role")
     source = current.get("asset_id", PARENTS[rule][0])

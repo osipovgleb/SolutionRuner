@@ -84,6 +84,55 @@ RULES = {
     "solid-hexagonal-pyramid-point-line-distance": "hex_vertex_line_distance",
     "solid-prism-plane-symmetry-altitude": "prism_plane_altitude",
     "solid-prism-square-skew-distance": "prism_square_skew",
+    "solid-triangle-prism-vertical-face-distance": "prism_vertical_face_distance",
+    "solid-triangle-prism-dihedral-length": "prism_dihedral_face_distance",
+    "solid-triangle-prism-dihedral-angle": "prism_dihedral_face_distance",
+    "solid-cube-face-diagonals-distance": "cube_face_diagonals_distance",
+    "solid-cube-extended-skew-distance": "cube_extended_skew_distance",
+    "solid-prism-height-feet-dihedral-tangent": "prism_height_feet_dihedral_tangent",
+    "solid-isosceles-prism-dihedral-skew-distance": "isosceles_prism_dihedral_skew_distance",
+    "solid-equilateral-base-equal-cosine-skew-distance": "equilateral_base_equal_cosine_skew_distance",
+    "solid-right-prism-perpendicular-section-distance": "right_prism_perpendicular_section_distance",
+    "solid-square-prism-parallel-midpoint-sections-distance": "square_prism_parallel_midpoint_sections_distance",
+    "solid-hexagonal-prism-section-skew-distance": "hexagonal_prism_section_skew_distance",
+    "solid-rectangular-pyramid-right-diagonal-skew-distance": "rectangular_pyramid_right_diagonal_skew_distance",
+    "solid-isosceles-prism-dihedral-skew-distance-vertical-reference": "isosceles_prism_dihedral_skew_distance",
+    "solid-vertical-tetrahedron-midpoint-skew-distance-apex-s": "vertical_tetrahedron_midpoint_skew_distance",
+    "solid-box-midpoint-parallel-line-plane-distance": "box_midpoint_parallel_line_plane_distance",
+    "solid-right-prism-perpendicular-skew-distance-converse": "right_prism_perpendicular_skew_distance",
+    "solid-regular-triangle-pyramid-altitude-midpoint-distance": "regular_triangle_pyramid_altitude_midpoint_distance",
+    "solid-square-pyramid-height-parallel-section-distance": "square_pyramid_height_parallel_section_distance",
+    "solid-rhombus-pyramid-altitude-skew-distance": "rhombus_pyramid_altitude_skew_distance",
+    "solid-square-pyramid-midpoint-parallel-section-distance": "square_pyramid_midpoint_parallel_section_distance",
+    "solid-hexagonal-prism-axial-section-line-plane-distance": "hexagonal_prism_axial_section_line_plane_distance",
+    "solid-oblique-triangular-prism-vertical-diagonal-distance": "oblique_triangular_prism_vertical_diagonal_distance",
+    "solid-cylinder-midheight-skew-line-distance": "cylinder_midheight_skew_line_distance",
+    "solid-vertical-tetrahedron-midpoint-skew-distance-projected": "vertical_tetrahedron_midpoint_skew_distance",
+    "solid-rectangular-pyramid-vertical-edge-length": "rectangular_pyramid_vertical_edge_length",
+    "solid-tetrahedron-equal-inclination-skew-distance": "tetrahedron_equal_inclination_skew_distance",
+    "solid-cube-two-edge-midpoints-skew-distance": "cube_two_edge_midpoints_skew_distance",
+    "solid-stacked-triangular-prism-midpoint-section-distance": "stacked_triangular_prism_midpoint_section_distance",
+    "solid-right-isosceles-prism-perpendicular-midpoint-skew-distance": "right_isosceles_prism_perpendicular_midpoint_skew_distance",
+    "solid-hexagonal-prism-sphere-point-line-distance": "hexagonal_prism_sphere_point_line_distance",
+    "solid-regular-tetrahedron-median-plane-point-line-distance": "regular_tetrahedron_median_plane_point_line_distance",
+    "solid-square-pyramid-opposite-vertex-point-line-distance": "square_pyramid_opposite_vertex_point_line_distance",
+    "solid-box-alternating-tetrahedron-point-line-distance": "box_alternating_tetrahedron_point_line_distance",
+    "solid-cube-midpoint-triangle-point-line-distance": "cube_midpoint_triangle_point_line_distance",
+    "solid-cube-midpoint-point-plane-and-line-distance": "cube_midpoint_point_plane_and_line_distance",
+    "solid-extended-triangular-prism-skew-distance": "extended_triangular_prism_skew_distance",
+    "solid-vertical-tetrahedron-midpoint-skew-distance": "vertical_tetrahedron_midpoint_skew_distance",
+    "solid-reflected-square-pyramid-plane-distance": "reflected_square_pyramid_plane_distance",
+    "solid-tetrahedron-edge-angle-distance": "tetra_edge_angle_distance",
+    "solid-tetrahedron-bisector-section-distance": "tetra_bisector_section_distance",
+    "solid-square-pyramid-parallel-face-distance": "square_pyramid_parallel_face_distance",
+    "solid-cube-face-centres-distance": "cube_face_centres_distance",
+    "solid-cube-parallel-plane-distance": "cube_parallel_plane_distance",
+    "solid-box-perpendicular-line-distance": "box_perpendicular_line_distance",
+    "solid-pyramid-centroid-skew-distance": "pyramid_centroid_skew_distance",
+    "solid-regular-prism-midpoint-skew-distance": "regular_prism_midpoint_skew_distance",
+    "solid-regular-tetrahedron-midpoint-skew-distance": "regular_tetrahedron_midpoint_skew_distance",
+    "solid-right-prism-perpendicular-skew-distance": "right_prism_perpendicular_skew_distance",
+    "solid-symmetric-tetrahedron-opposite-edge-distance": "symmetric_tetrahedron_opposite_edge_distance",
     "solid-pyramid-skew-midpoint-distance": "pyramid_skew_midpoint",
     "solid-box-altitude-distance-comparison": "box_altitude_comparison",
 }
@@ -117,6 +166,12 @@ MODE_SOURCES = {
     for mode in ((allowed,) if isinstance(allowed, str) else allowed)
 }
 GENERATED_MODES = {
+    "square_pyramid_height_parallel_section_distance",
+    "tetrahedron_equal_inclination_skew_distance",
+    "square_pyramid_parallel_face_distance",
+    "right_prism_perpendicular_section_distance",
+    "hexagonal_prism_axial_section_line_plane_distance",
+    "stacked_triangular_prism_midpoint_section_distance",
     "triangle_prism_split_edge_projection_angle",
     "triangle_pyramid_midpoint_skew_cosine",
     "symmetric_tetrahedron_line_plane_angle",
@@ -138,6 +193,159 @@ ROLES = {
     **line_projection_sources.ROLES,
     **prism_cut_sources.ROLES,
     **projection_plane_sources.ROLES,
+    "prism_vertical_face_distance": (
+        ("solution", "image_1", "c36d338d-c679-4111-8e7a-3ea3dcd8dfa2"),
+    ),
+    "prism_dihedral_face_distance": (
+        ("solution", "image_1", "686ccaa0-af41-4b19-9066-2cde70168bb8"),
+    ),
+    "cube_face_diagonals_distance": (
+        ("solution", "image_1", "387c1df2-0ba7-4919-967b-182b412dcf64"),
+        ("solution", "image_2", "71d6e275-4b91-4c19-934b-0d636b05cf84"),
+    ),
+    "cube_extended_skew_distance": (
+        ("solution", "image_1", "5b450dd5-4d8a-4ab1-9803-2e0f7f044c24"),
+        ("solution", "image_2", "8baf94ef-666d-4254-b6f4-10f996733b57"),
+        ("solution", "image_3", "4c5ac41b-1225-4374-9e28-d39a16ace970"),
+        ("solution", "image_4", "8654b3b7-1683-4976-af26-fcb1c594d93c"),
+    ),
+    "prism_height_feet_dihedral_tangent": (
+        ("solution", "image_1", "35e32b88-b164-4298-b9f7-07acea66a1ef"),
+    ),
+    "isosceles_prism_dihedral_skew_distance": (
+        ("solution", "image_1", "060e579d-9854-4bf2-973c-6b0ef0c4d0f3"),
+    ),
+    "equilateral_base_equal_cosine_skew_distance": (
+        ("solution", "image_1", "92ac48f2-d215-4065-95af-de14f5543ff0"),
+    ),
+    "right_prism_perpendicular_section_distance": (
+        ("solution", "image_1", "6f3a3455-8a06-4270-9a54-6c9b703d3628"),
+        ("solution", "image_2", "f2a7eda6-c573-42c5-9403-c7a4e042fdb5"),
+    ),
+    "square_prism_parallel_midpoint_sections_distance": (
+        ("solution", "image_1", "bf9fa64f-b053-4c19-ab2e-0b5f6899e6fe"),
+        ("solution", "image_2", "bcf67dfb-3009-4468-85c8-8c82163bb3fd"),
+    ),
+    "hexagonal_prism_section_skew_distance": (
+        ("solution", "image_1", "2106007b-0c9b-42b6-bb9d-408d3eebe787"),
+        ("solution", "image_2", "52944d57-fd04-45ed-b482-2fccb064c093"),
+    ),
+    "rectangular_pyramid_right_diagonal_skew_distance": (
+        ("solution", "image_1", "89461430-cbd0-40b6-9a47-4ab7c97663a1"),
+    ),
+    "box_midpoint_parallel_line_plane_distance": (
+        ("solution", "image_1", "a784e920-bdfa-4b01-b183-13769be36e6f"),
+    ),
+    "regular_triangle_pyramid_altitude_midpoint_distance": (
+        ("solution", "image_1", "5931eb30-b485-4073-8ae6-461e80abec10"),
+    ),
+    "square_pyramid_height_parallel_section_distance": (
+        ("solution", "image_1", "a3df7697-a633-423f-808f-c3b69543f665"),
+    ),
+    "rhombus_pyramid_altitude_skew_distance": (
+        ("solution", "image_1", "748cc748-6129-408b-8f11-6acb37f1042a"),
+        ("solution", "image_2", "fadc7f96-e318-4843-9e1c-1e6b44e71ab6"),
+    ),
+    "square_pyramid_midpoint_parallel_section_distance": (
+        ("solution", "image_1", "bc04a4b7-df9c-4023-9c8f-59bf8368151f"),
+    ),
+    "hexagonal_prism_axial_section_line_plane_distance": (
+        ("solution", "image_1", "c1e2a6ee-c44e-4c08-99c3-91b1d3051616"),
+        ("solution", "image_2", "3302b9dc-3ceb-41a1-9ebd-844eb1073969"),
+    ),
+    "oblique_triangular_prism_vertical_diagonal_distance": (
+        ("solution", "image_1", "d8869429-d8cc-4cc5-9b48-b0ad23fa61d4"),
+    ),
+    "cylinder_midheight_skew_line_distance": (
+        ("solution", "image_1", "be288776-d0ff-4816-80b7-a897c6d237ed"),
+    ),
+    "rectangular_pyramid_vertical_edge_length": (
+        ("solution", "image_1", "9eca906a-45c7-44bd-a16e-e38f02c22f1c"),
+    ),
+    "tetrahedron_equal_inclination_skew_distance": (
+        ("solution", "image_1", "11bb7df3-7479-4c26-9c9b-65d50162ccc5"),
+    ),
+    "cube_two_edge_midpoints_skew_distance": (
+        ("solution", "image_1", "f80c1c08-052c-47b1-97f6-f4d3109059ed"),
+        ("solution", "image_2", "2e00c079-fa20-4aa5-bbdd-878c4894c7d7"),
+    ),
+    "stacked_triangular_prism_midpoint_section_distance": (
+        ("solution", "image_1", "14029817-8750-420d-9ac4-baec3d772c80"),
+        ("solution", "image_2", "2705e023-4824-41a5-a768-c10816e5767d"),
+    ),
+    "right_isosceles_prism_perpendicular_midpoint_skew_distance": (
+        ("solution", "image_1", "6f530aef-bb75-4d60-815a-613e9a17ad04"),
+    ),
+    "hexagonal_prism_sphere_point_line_distance": (
+        ("solution", "image_1", "1602ef03-d2e9-4c7b-b2a4-9d1f3a20e743"),
+    ),
+    "regular_tetrahedron_median_plane_point_line_distance": (
+        ("solution", "image_1", "4ace090d-a87c-427e-b8c5-26f8697b48a9"),
+    ),
+    "square_pyramid_opposite_vertex_point_line_distance": (
+        ("solution", "image_1", "b871cbce-6c8c-462c-975a-21cc4a44fa4c"),
+    ),
+    "box_alternating_tetrahedron_point_line_distance": (
+        ("solution", "image_1", "0771e48a-f32b-4b83-a6d9-4bd525f4b352"),
+    ),
+    "cube_midpoint_triangle_point_line_distance": (
+        ("solution", "image_1", "8567f20b-066d-4a33-9812-c4b378d15fa3"),
+        ("solution", "image_2", "52326801-42db-4580-8155-a99731d6f873"),
+    ),
+    "cube_midpoint_point_plane_and_line_distance": (
+        ("solution", "image_1", "228841e7-e436-47f9-80d1-becc6b9b98a2"),
+        ("solution", "image_2", "01b1f7f2-3d29-4b8b-b6ae-795d7a332923"),
+    ),
+    "extended_triangular_prism_skew_distance": (
+        ("solution", "image_1", "e2db4760-5ed0-469e-98e9-9b4fff756630"),
+    ),
+    "vertical_tetrahedron_midpoint_skew_distance": (
+        ("solution", "image_1", "c7445951-3653-4196-ae62-0e9c8cd892a7"),
+    ),
+    "reflected_square_pyramid_plane_distance": (
+        ("solution", "image_1", "ba998251-3559-4cc5-a40e-e9d9905b2f84"),
+    ),
+    "tetra_edge_angle_distance": (
+        ("solution", "image_1", "746479e3-e903-4f17-8d29-c9f93363b9f4"),
+    ),
+    "tetra_bisector_section_distance": (
+        ("solution", "image_2", "22c23fa5-74ef-466b-bd62-ca942a065a39"),
+    ),
+    "square_pyramid_parallel_face_distance": (
+        ("solution", "image_1", "4455aa3d-6618-42e7-a8ec-9cc33dab3357"),
+    ),
+    "cube_face_centres_distance": (
+        ("solution", "image_1", "2664debc-cf4c-44e0-b412-bc3e6190df5c"),
+        ("solution", "image_2", "3b6ba36f-820f-45cf-b450-025d5ae9454d"),
+    ),
+    "cube_parallel_plane_distance": (
+        ("solution", "image_1", "193d2805-761d-4e75-af9d-9f32d782735d"),
+    ),
+    "box_perpendicular_line_distance": (
+        ("solution", "image_1", "463f7b12-9a68-4aa2-b212-0260738b77af"),
+        ("solution", "image_2", "95e04ea5-063d-485b-b841-a9c6e5770cbf"),
+    ),
+    "pyramid_centroid_skew_distance": (
+        ("solution", "image_1", "2073a8f2-414a-4c74-a0ca-f06c4a3a6705"),
+        ("solution", "image_2", "fa20d145-54fe-4523-bf9d-c8929bc307ef"),
+    ),
+    "regular_prism_midpoint_skew_distance": (
+        ("solution", "image_1", "36904066-490b-49a4-a4bf-0f0616d719b1"),
+        ("solution", "image_2", "d0ad08b7-f073-4ee8-8238-a474db5f0433"),
+        ("solution", "image_3", "9e9f5e16-66a1-4484-8d93-519062c4188c"),
+        ("solution", "image_4", "ef5ddc01-50bf-44f6-98e0-83ae281b18e7"),
+    ),
+    "regular_tetrahedron_midpoint_skew_distance": (
+        ("solution", "image_1", "80de804f-8df5-4ada-adde-a10e51896c95"),
+        ("solution", "image_2", "1eec8224-da49-4ab2-b264-fe38db893a13"),
+    ),
+    "right_prism_perpendicular_skew_distance": (
+        ("solution", "image_1", "0297dce0-a6b8-4b1c-b9b0-538d2463a748"),
+        ("solution", "image_2", "34a85d75-7ef8-40fe-a38d-b9fcae332b4b"),
+    ),
+    "symmetric_tetrahedron_opposite_edge_distance": (
+        ("solution", "image_1", "1ddb0c5c-c605-4a21-9e49-ade374a1672a"),
+    ),
     "pyramid_midline_ratio": (
         ("solution", "image_1", "cb43c350-1e5c-4ce3-b113-8cfb8cdcc85c"),
     ),
@@ -422,6 +630,10 @@ def roles(model):
             ("solution", "image_1", "3bb014eb-a647-4acc-8ada-d83a1afc2a2d"),
             ("solution", "image_2", "5a015c60-a807-463f-a5d0-497b80f85aa9"),
         )
+    if model.mode == "right_prism_perpendicular_skew_distance" and model.names == (
+        "converse",
+    ):
+        return (("solution", "image_1", "b9f28d0f-3ed2-4969-9ced-565fb6a304d8"),)
     return ROLES[model.mode]
 
 

@@ -189,9 +189,29 @@ def _cube(m):
     )
 
 
+def _half_edges_volume(m, picture):
+    a, b, c = m.edges
+    h1, h2, h3 = (value(edge / 2) for edge in m.edges)
+    return (
+        '<section data-content-kind="solution" data-solution-title="Решение">'
+        + picture
+        + "<p>Возьмём половины данных рёбер:</p>"
+        + line(rf"a_1={h1},\qquad a_2={h2},\qquad a_3={h3}")
+        + "<p>Перемножим их длины:</p>"
+        + line(rf"V={h1}\cdot {h2}\cdot {h3}=" + value(m.answer))
+        + '</section><section data-content-kind="solution" data-solution-title="Альтернативное решение">'
+        + "<p>При гомотетии с центром в общей вершине и коэффициентом 2 меньший параллелепипед переходит в больший. Отношение объёмов равно кубу коэффициента:</p>"
+        + line(r"\frac{V_{\mathrm{бол}}}{V}=2^3=8")
+        + line("V=" + r"\frac{" + value(a * b * c) + "}{8}=" + value(m.answer))
+        + "</section>"
+    )
+
+
 def render(m, picture=""):
     if m.mode == "square_face_volume":
         return box_square_face_proof.render(m, picture)
+    if m.mode == "half_edges_volume":
+        return _half_edges_volume(m, picture)
     if m.mode in FACE_MODES:
         return box_face_proofs.render(m)
     if m.mode in {"edge_from_surface", "diagonal_from_surface"}:

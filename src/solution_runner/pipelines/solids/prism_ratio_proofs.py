@@ -32,6 +32,27 @@ def _similar(m):
     )
 
 
+def _recast(m):
+    height, factor = m.given
+    side = value(factor) + "a"
+    return (
+        "<p>Обозначим сторону правильного шестиугольника через a. Выразим сторону треугольника и площади оснований:</p>"
+        + line("a_2=" + side)
+        + line(r"S_1=6\cdot\frac{\sqrt{3}}{4}a^2")
+        + line(r"S_2=\frac{\sqrt{3}}{4}(" + side + ")^2")
+        + "<p>Объём льда сохраняется. Обозначим искомую высоту через h:</p>"
+        + line(r"S_1\cdot " + value(height) + "=S_2h")
+        + line(
+            r"h=\frac{6\cdot "
+            + value(height)
+            + "}{"
+            + bracket(factor)
+            + "^2}="
+            + value(m.answer)
+        )
+    )
+
+
 def _mid_volume(m):
     forward = m.kind == "mid_volume_part"
     final = (
@@ -103,6 +124,7 @@ def _corner(m):
 
 METHODS = {
     "transfer": _transfer,
+    "ice_recast": _recast,
     "similar_surface": _similar,
     "mid_volume_part": _mid_volume,
     "mid_volume_whole": _mid_volume,

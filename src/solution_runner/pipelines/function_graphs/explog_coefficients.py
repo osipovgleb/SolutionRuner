@@ -148,6 +148,11 @@ def logarithmic_system(a):
         [logarithm(A, n(x) + "+b") + "=" + n(y) for x, y in a.points]
     )
     html += system([n(x) + "+b=" + power(A, n(y)) for x, y in a.points])
+    if a.equation is None:
+        html += "<p>Степень с нулевым показателем равна единице. Найдём сдвиг, затем основание по второй точке:</p>"
+        html += line(n(x1) + "+b=1,\\qquad b=" + n(a.shift))
+        html += line(power(A, n(y2)) + "=" + n(x2 + a.shift))
+        return html + line(r"a>0,\quad a\ne1\quad\Longrightarrow\quad a=" + n(a.base))
     html += "<p>Вычтем первое равенство из второго, чтобы исключить b:</p>"
     html += line(power(A, n(y2)) + "-" + power(A, n(y1)) + "=" + n(x2 - x1))
     html += base_roots(a)

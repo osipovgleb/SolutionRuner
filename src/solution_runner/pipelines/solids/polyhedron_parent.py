@@ -25,7 +25,12 @@ def prepare(
     )
     style = STYLES[content_rule_key]
     figure = ""
-    if picture and style.get("center_solution_figure"):
+    reviewed = polyhedron_figures.RECTANGULAR_CONDITIONS.get(context.get("problem_id"))
+    if picture and (
+        style.get("center_solution_figure")
+        or reviewed
+        and reviewed[0] == content_rule_key
+    ):
         figure = "<center>" + picture + "</center>"
         picture = ""
     return repair_quantity(

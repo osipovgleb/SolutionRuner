@@ -97,26 +97,33 @@ def _three_methods(expression, terms):
     if any(v.is_Rational is not True for v in (x, y, z)) or min(a, b, c) <= 0:
         raise UnsupportedCondition("positive bases and rational exponents are required")
     q = lcm(*(int(v.q) for v in (x, y, z)))
+    k = y / x if x > 0 else sp.Integer(0)
     if (
         not 2 <= q <= 100
-        or (x, y, z) != (sp.Rational(1, q), sp.Rational(2, q), sp.Rational(q - 1, q))
-        or c != a * b * b
+        or not 0 < x < 1
+        or x + z != 1
+        or k.is_Integer is not True
+        or not 1 <= k <= 100
+        or c != a * b ** int(k)
     ):
         raise UnsupportedCondition(
             "the base relation for the three source methods does not hold"
         )
     f = format_latex_fraction
+    u, v, w = (int(q * exponent) for exponent in (x, y, z))
     X, Y, Z = (match[k] for k in ("x", "y", "z"))
     html = "<p>Первый способ. Запишем произведение как один корень и объединим множители под корнем:</p>"
 
     def root(text):
         return rf"\sqrt[{q}]" + "{" + text + "}"
 
-    inside = rf"({f(a)})\cdot({f(b)})^2\cdot({f(c)})^{{{q - 1}}}"
+    inside = rf"({f(a)})^{{{u}}}\cdot({f(b)})^{{{v}}}\cdot({f(c)})^{{{w}}}"
     html += line(expression + "=" + root(inside))
-    html += line(rf"({f(a)})\cdot({f(b)})^2={f(c)}")
+    html += line(rf"({f(a)})\cdot({f(b)})^{{{k}}}={f(c)}")
     html += line(
-        root(rf"({f(c)})\cdot({f(c)})^{{{q - 1}}}")
+        root(rf"\bigl(({f(a)})\cdot({f(b)})^{{{k}}}\bigr)^{{{u}}}\cdot({f(c)})^{{{w}}}")
+        + "="
+        + root(rf"({f(c)})^{{{u}}}\cdot({f(c)})^{{{w}}}")
         + "="
         + root(rf"({f(c)})^{{{q}}}")
         + "="
@@ -128,9 +135,11 @@ def _three_methods(expression, terms):
         + main
     )
     html += "<p>Третий способ. Выразим третье основание через первые два:</p>"
-    html += line(rf"{f(c)}=({f(a)})\cdot({f(b)})^2")
-    html += line(rf"{expression}=({f(a)})^{{{X}+{Z}}}\cdot({f(b)})^{{{Y}+2\cdot({Z})}}")
-    html += line(rf"({f(a)})^1\cdot({f(b)})^2={f(c)}")
+    html += line(rf"{f(c)}=({f(a)})\cdot({f(b)})^{{{k}}}")
+    html += line(
+        rf"{expression}=({f(a)})^{{{X}+{Z}}}\cdot({f(b)})^{{{Y}+{k}\cdot({Z})}}"
+    )
+    html += line(rf"({f(a)})^1\cdot({f(b)})^{{{k}}}={f(c)}")
     if answer != c:
         raise UnsupportedCondition("the independent power methods disagree")
     return answer, html

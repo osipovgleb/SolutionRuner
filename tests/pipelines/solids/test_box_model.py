@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from solution_runner.pipelines.core.errors import ContentPlanError
 from solution_runner.pipelines.equations.power_arithmetic import ScalarParser
 from solution_runner.pipelines.solids.box_model import read_question
+from solution_runner.pipelines.solids.box_proofs import render
 
 DATA = json.loads(
     (
@@ -79,3 +80,22 @@ def test_impossible_or_ambiguous_or_other_questions_fail_closed(text):
 )
 def test_decimal_lists_and_nonperfect_positive_roots(text, expected):
     assert sp.simplify(read_question("<p>" + text + "</p>").answer - expected) == 0
+
+
+@pytest.mark.parametrize(
+    "edges, answer",
+    [("5, 6, 8", 30), ("3, 5 и 7", sp.Rational(105, 8))],
+)
+def test_half_edges_box_volume_uses_both_source_methods(edges, answer):
+    question = (
+        "<p>Три ребра прямоугольного параллелепипеда, исходящие из одной вершины, "
+        f"равны {edges}. Найдите объем параллелепипеда, ребра которого равны "
+        "половинам ребер данного параллелепипеда.</p>"
+    )
+    model = read_question(question)
+    assert model.mode == "half_edges_volume"
+    assert model.answer == answer
+    html = render(model, "<center>figure</center>")
+    methods = BeautifulSoup(html, "html.parser").select("section")
+    assert len(methods) == 2 and "figure" in methods[0].get_text()
+    assert "гомотети" in methods[1].get_text()

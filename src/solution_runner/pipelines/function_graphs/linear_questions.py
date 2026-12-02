@@ -11,6 +11,18 @@ _PREFIX = r"На рисунке изображен график функции @
 
 def parse(context):
     forms, text = read(context)
+    if forms in ([], ["f(x)=kx+b"]):
+        graphs = r"функций вида @0@\s*" if forms else r"линейных функций"
+        named = re.fullmatch(
+            r"На рисунке изображены графики "
+            + graphs
+            + r", которые пересекаются в точке [AА]\s*\. Найдите (абсциссу|ординату) точки [AА]\s*\.",
+            text,
+        )
+        if named:
+            return (
+                "intersection_x" if named[1] == "абсциссу" else "intersection_y"
+            ), None
     if not forms:
         match = re.fullmatch(
             r"На рисунке изображены графики двух линейных функций\. Найдите (абсциссу|ординату) точки пересечения графиков\.",

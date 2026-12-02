@@ -10,7 +10,7 @@ from ..triangles.right.planner import RightTrianglePlanError
 _FORMULA = "\ufff0"
 _VALUE = r"[a-z]\s*=\s*[−–-]?\d+(?:[,.]\d+)?"
 _QUESTION = re.compile(
-    rf"(?:Найдите(?: значение выражения)?|Вычислите):? {_FORMULA}"
+    rf"(?:Найдите(?: значение выражения)?|Найд[её]м значение выражения|Вычислите):? {_FORMULA}"
     rf"(?:, если {_FORMULA}(?:(?:, (?:а )?| при |, при |\. При ){_FORMULA})?"
     rf"| при (?:{_FORMULA}|{_VALUE}))?\.?"
 )
@@ -50,7 +50,7 @@ def read_math_markup(context, *, indexed=False):
                 raise RightTrianglePlanError("unsupported expression variable markup")
             tag.unwrap()
         elif (
-            tag.name not in {"p", "br", "nobr", "center", "i", "em", "b", "strong"}
+            tag.name not in {"p", "br", "nobr", "center", "i", "em", "b", "strong", "span"}
             or tag.attrs
         ):
             raise RightTrianglePlanError("unsupported expression condition markup")

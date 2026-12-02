@@ -52,6 +52,14 @@ def read(context):
         ):
             raise UnsupportedCondition("only plain physical subscripts are supported")
         tag.replace_with("_A" if force_index else "_" + index)
+    for tag in soup.find_all("sup"):
+        exponent = tag.get_text().replace("\u2060", "")
+        if (
+            not tag.attrs
+            and tag.find(True) is None
+            and re.fullmatch(r"[-−–][1-9]\d?", exponent)
+        ):
+            tag.replace_with("^{-" + exponent[1:] + "}")
     condition["html"] = str(soup)
     condition, answer, solution, text = read_calculus(prepared)
     text = text.replace("−", "-").replace("–", "-").replace("υ", "v")

@@ -114,13 +114,14 @@ def test_floor_numeric_height_must_match_transcribed_svg():
 
 
 @pytest.mark.parametrize(
-    "source,height,answer",
+    "source,height,answer,image_at_end",
     [
-        ("b79c8b02-2200-4e76-a419-ff18ad81ea72", 8, "96"),
-        ("af3b93b0-7f24-452a-88f0-b9e98cc78a05", 3, "46"),
+        ("b79c8b02-2200-4e76-a419-ff18ad81ea72", 8, "96", False),
+        ("af3b93b0-7f24-452a-88f0-b9e98cc78a05", 3, "46", False),
+        ("af3b93b0-7f24-452a-88f0-b9e98cc78a05", 3, "46", True),
     ],
 )
-def test_reviewed_floor_height_corrections_replay(source, height, answer):
+def test_reviewed_floor_height_corrections_replay(source, height, answer, image_at_end):
     case = next(c for c in CASES if c["task"] == "269541")
     ctx = deepcopy(case["context"])
     condition = section(ctx, "condition")
@@ -128,6 +129,10 @@ def test_reviewed_floor_height_corrections_replay(source, height, answer):
     condition["html"] = condition["html"].replace(image["asset_id"], source)
     assert condition["html"].endswith(" равно 5.</p>")
     condition["html"] = condition["html"].removesuffix("5.</p>") + "8.</p>"
+    if image_at_end:
+        soup = BeautifulSoup(condition["html"], "html.parser")
+        soup.p.append(soup.img.extract())
+        condition["html"] = str(soup)
     image.update(asset_id=source, url="/assets/" + source)
     result = plan(case, ctx)
     assert result.answer == answer

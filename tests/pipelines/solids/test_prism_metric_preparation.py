@@ -82,3 +82,25 @@ def test_exact_new_edge_is_computed_without_answer_lookup():
         r"<p>В правильной шестиугольной призме ABCDEFA_1B_1C_1D_1E_1F_1 все ребра равны 3\sqrt{5}. Найдите расстояние между точками A и D_1.</p>"
     )
     assert m.answer == 15
+
+
+@pytest.mark.parametrize(
+    ("lines", "witness"),
+    [("C_1F и AA_1", ("F_1", "F", "C_1")), ("FF_1 и A_1D", ("A", "A_1", "D"))],
+)
+def test_tangent_between_vertical_line_and_long_diagonal(lines, witness):
+    model = read_question(
+        "<p>В правильной шестиугольной призме ABCDEFA_1B_1C_1D_1E_1F_1 "
+        f"все ребра равны 30. Найдите тангенс угла между прямыми {lines}.</p>"
+    )
+    assert model.requested == witness
+    assert model.answer == 2
+
+
+def test_triangular_prism_line_angle_with_rectangular_face():
+    model = read_question(
+        r"<p>В правильной треугольной призме ABCA_1B_1C_1 известно, что AB=\sqrt{3}AA_1. "
+        "Найдите угол между прямыми AB_1 и CC_1. Ответ дайте в градусах.</p>"
+    )
+    assert model.answer == 60
+    assert model.helper == ("B_1", "B", "A")

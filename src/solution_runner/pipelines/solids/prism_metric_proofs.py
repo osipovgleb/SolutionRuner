@@ -152,6 +152,33 @@ def _face(m):
     )
 
 
+def _rectangular_face(m):
+    vertex, foot, far = m.helper
+    vertical = next(
+        line for line in m.requested if g.names(line, 2)[0][0] == g.names(line, 2)[1][0]
+    )
+    opposite, adjacent = foot + far, foot + vertex
+    angle = foot + vertex + far
+    return (
+        "<p>Боковое ребро "
+        + _math(adjacent)
+        + " параллельно прямой "
+        + _math(vertical)
+        + ". Поэтому искомый угол равен "
+        + _math(r"\angle " + angle)
+        + ".</p>"
+        + "<p>Боковое ребро перпендикулярно основанию. В прямоугольном треугольнике "
+        + _math(angle)
+        + " тангенс острого угла равен отношению катетов.</p>"
+        + line(r"\tg\angle " + angle + r"=\frac{" + opposite + "}{" + adjacent + "}")
+        + "<p>Все стороны основания равны и все боковые рёбра равны. По условию отношение катетов равно "
+        + _math(value(m.tangent))
+        + ".</p>"
+        + line(r"\tg\angle " + angle + "=" + value(m.tangent))
+        + line(r"\angle " + angle + "=" + value(m.answer) + r"^{\circ}")
+    )
+
+
 def _center(m):
     a, b = m.helper
     return (
@@ -175,6 +202,19 @@ def _right(m):
     vertex = m.requested[1]
     chord, vertical = far + foot, foot + vertex
     angle = "".join(m.requested)
+    translation = ""
+    if m.translated_from:
+        translation = (
+            "<p>Боковые рёбра призмы параллельны. Проведём через вершину "
+            + _math(vertex)
+            + " прямую "
+            + _math(vertical)
+            + " в направлении прямой "
+            + _math(m.translated_from)
+            + ". Тогда искомый угол равен "
+            + _math(r"\angle " + angle)
+            + ".</p>"
+        )
     short = g.squared(m.points, chord) == 3
     chord_steps = (
         line(chord + r"^2=a^2+a^2-2a^2\cos120^{\circ}=3a^2")
@@ -183,7 +223,8 @@ def _right(m):
         else line(chord + "=2a") + line(chord + r"=2\cdot" + bracket(m.edge))
     )
     return (
-        "<p>Рассмотрим прямоугольный треугольник "
+        translation
+        + "<p>Рассмотрим прямоугольный треугольник "
         + _math(vertex + foot + far)
         + ". Его вертикальный катет — боковое ребро, равное стороне основания:</p>"
         + line("a=" + value(m.edge))
@@ -223,6 +264,7 @@ METHODS = {
     "hexagon_parallel": _parallel,
     "cube_equilateral": _cube,
     "square_face": _face,
+    "rectangular_face_tangent": _rectangular_face,
     "center_equilateral": _center,
     "right_vertex": _right,
 }

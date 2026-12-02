@@ -57,8 +57,14 @@ def lens(match):
 
 
 def resonance(match):
-    values = {"resonant": scalar(match["resonant"]), "target": scalar(match["target"])}
-    if values["resonant"] <= 0 or values["target"] < 0:
+    values = {"resonant": scalar(match["resonant"])}
+    if match["part"]:
+        denominator = {"пятнадцатую": 15, "треть": 3}[match["part"]]
+        increase = sp.Rational(1, denominator)
+    else:
+        values["target"] = scalar(match["target"])
+        increase = values["target"] / 100
+    if values["resonant"] <= 0 or increase < 0:
         raise UnsupportedCondition(
             "positive resonance and a nonnegative percentage are required"
         )
@@ -72,7 +78,7 @@ def resonance(match):
     return Question(
         "resonance",
         expression.subs(binding),
-        1 + values["target"] / 100,
+        1 + increase,
         "le",
         sp.Interval.Ropen(0, values["resonant"]),
         r"\omega",

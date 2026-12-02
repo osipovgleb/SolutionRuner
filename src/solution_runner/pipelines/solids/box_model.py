@@ -14,6 +14,7 @@ from ..triangles.right.altitude_solver import AltitudeSolveError
 BOX = "прямоугольного параллелепипеда"
 TWO = rf"Два ребра {BOX}, выходящие из одной вершины, равны\s+(.+?)\s*\.\s*"
 THREE = rf"(?:Три ребра|Ребра) {BOX}, выходящие из одной вершины, равны\s+(.+?)\s*\.\s*"
+THREE_INCOMING = rf"Три ребра {BOX}, исходящие из одной вершины, равны\s+(.+?)\s*\.\s*"
 SURFACE = r"Площадь поверхности (?:этого )?параллелепипеда равна\s+(.+?)\s*\.\s*"
 VOLUME = r"Объем параллелепипеда равен\s+(.+?)\s*\.\s*"
 DIAGONAL = r"Диагональ параллелепипеда равна\s+(.+?)\s*\.\s*"
@@ -39,6 +40,9 @@ PATTERNS = {
     + FIND
     + r"третье ребро параллелепипеда, выходящее из той же вершины\s*\.",
     "cube_edge_from_edges": THREE + FIND + r"ребро равновеликого ему куба\s*\.",
+    "half_edges_volume": THREE_INCOMING
+    + FIND
+    + r"объем параллелепипеда, ребра которого равны половинам ребер данного параллелепипеда\s*\.",
     "volume_from_diagonal": TWO + DIAGONAL + FIND + r"объем параллелепипеда\s*\.",
     "diagonal_from_volume": TWO + VOLUME + FIND + r"его диагональ\s*\.",
     "surface_from_edges": THREE + FIND + r"его площадь поверхности\s*\.",
@@ -49,7 +53,7 @@ PATTERNS = {
     "surface_from_volume": TWO + VOLUME + FIND + r"площадь его поверхности\s*\.",
 }
 FACE_MODES = {"volume_from_face", "face_from_volume", "edge_from_face"}
-THREE_MODES = {"cube_edge_from_edges", "surface_from_edges"}
+THREE_MODES = {"cube_edge_from_edges", "surface_from_edges", "half_edges_volume"}
 SURFACE_MODES = {"edge_from_surface", "diagonal_from_surface"}
 DIAGONAL_MODES = {"volume_from_diagonal", "surface_from_diagonal"}
 
@@ -120,6 +124,7 @@ def _quantity(mode, v):
         "diagonal_from_surface": diagonal,
         "edge_from_volume": c,
         "cube_edge_from_edges": volume ** sp.Rational(1, 3),
+        "half_edges_volume": volume / 8,
         "volume_from_diagonal": volume,
         "diagonal_from_volume": diagonal,
         "surface_from_edges": surface,

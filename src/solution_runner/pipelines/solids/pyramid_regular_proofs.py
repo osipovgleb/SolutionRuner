@@ -309,6 +309,83 @@ def _perpendicular(m):
     )
 
 
+def base_midpoint_dihedral(m):
+    height, diagonal = m.given
+    radius, half_radius = m.q["OC"], m.q["OH"]
+    return (
+        "<p>Пусть H — точка пересечения MK и OC. Отрезок MK — средняя линия треугольника BCD, поэтому MK ∥ BD. Диагонали квадрата перпендикулярны, значит, OH ⟂ MK. Отрезок OH — проекция SH на основание. По теореме о трёх перпендикулярах SH ⟂ MK. Таким образом, ∠OHS — линейный угол двугранного угла между плоскостями SMK и ABC.</p>"
+        + "<p>Диагонали квадрата равны и делятся точкой O пополам:</p>"
+        + line(r"OC=\frac{BD}{2}=\frac{" + value(diagonal) + "}{2}=" + value(radius))
+        + "<p>Гомотетия с центром C и коэффициентом 1/2 переводит BD в MK, а O — в H. Поэтому H — середина OC:</p>"
+        + line(r"OH=\frac{OC}{2}=\frac{" + value(radius) + "}{2}=" + value(half_radius))
+        + "<p>В прямоугольном треугольнике SOH тангенс угла при H равен отношению катетов:</p>"
+        + line(
+            r"\tg\angle OHS=\frac{SO}{OH}=\frac{"
+            + value(height)
+            + "}{"
+            + value(half_radius)
+            + "}="
+            + value(m.answer)
+        )
+    )
+
+
+def side_from_face_tangent(m):
+    edge, tangent = m.given
+    q = m.q
+    if m.body == "square":
+        return (
+            "<p>Обозначим угол между боковым ребром и основанием через α, а угол между боковой гранью и основанием — через β. Пусть a — сторона квадрата, h — высота пирамиды, l — боковое ребро. Проекции бокового ребра и апофемы на основание равны половине диагонали и половине стороны квадрата:</p>"
+            + line(r"\tg\alpha=\frac{h}{a/\sqrt{2}},\qquad\tg\beta=\frac{h}{a/2}")
+            + line(
+                r"\tg\alpha=\frac{\tg\beta}{\sqrt{2}}=\frac{"
+                + value(tangent)
+                + r"}{\sqrt{2}}="
+                + value(q["edge_tangent"])
+            )
+            + line(
+                r"\cos\alpha=\frac{1}{\sqrt{1+\tg^2\alpha}}=" + value(q["edge_cosine"])
+            )
+            + "<p>Половина диагонали квадрата равна проекции бокового ребра. Выразим сторону квадрата:</p>"
+            + line(
+                r"a=\sqrt{2}l\cos\alpha=\sqrt{2}\cdot"
+                + value(edge)
+                + r"\cdot"
+                + value(q["edge_cosine"])
+                + "="
+                + value(m.answer)
+            )
+        )
+    return (
+        "<p>Пусть a — сторона основания, O — его центр, H — середина стороны напротив A. Центр делит медиану AH в отношении 2 к 1:</p>"
+        + line(r"AO=\frac{\sqrt{3}}{3}a,\qquad OH=\frac{\sqrt{3}}{6}a")
+        + "<p>Угол SHO — угол между боковой гранью и плоскостью основания. В прямоугольном треугольнике SOH получаем:</p>"
+        + line(
+            r"SO=OH\cdot\tg\angle SHO=\frac{\sqrt{3}}{6}a\cdot"
+            + value(tangent)
+            + "="
+            + value(q["height_side"])
+            + "a"
+        )
+        + "<p>Применим теорему Пифагора к треугольнику AOS:</p>"
+        + line(
+            r"AS=\sqrt{AO^2+SO^2}=a\sqrt{\frac{1}{3}+"
+            + bracket(q["height_side"])
+            + "^2}="
+            + value(q["edge_side"])
+            + "a"
+        )
+        + line(
+            r"a=\frac{"
+            + value(edge)
+            + "}{"
+            + value(q["edge_side"])
+            + "}="
+            + value(m.answer)
+        )
+    )
+
+
 def render(m, apothem="l"):
     if m.kind.startswith("named_"):
         return named(m)

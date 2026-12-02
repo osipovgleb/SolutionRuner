@@ -20,9 +20,16 @@ _KEYPAD = re.compile(
 )
 _NATURAL = re.compile(
     r"Из множества натуральных чисел от (?P<lo>\d+) до (?P<hi>\d+) наудачу выбирают одно число\. Какова вероятность того, что оно делится на (?P<divisor>\d+)\?"
+    r"(?: Какова вероятность того, что случайно выбранное натуральное число от (?P=lo) до (?P=hi) делится на (?P=divisor)\?)?"
+)
+_NATURAL_SELECTED = re.compile(
+    r"Какова вероятность того, что случайно выбранное натуральное число от (?P<lo>\d+) до (?P<hi>\d+) делится на (?P<divisor>\d+)\?"
+)
+_DIGIT_LIMIT = re.compile(
+    r"(?:(?P<parity>четной|нечетной) и )?(?P<comparison>больше|меньше) (?P<limit>\d+)"
 )
 _CLOCK = re.compile(
-    r"Механические часы с двенадцатичасовым циферблатом в какой-то момент сломались и перестали идти\. Найдите вероятность того, что часовая стрелка остановилась, достигнув отметки (?P<start>\d+), но не дойдя до отметки (?P<end>\d+)(?: час(?:а|ов))?\."
+    r"Механические часы с двенадцатичасовым циферблатом в какой-то момент (?:сломались и перестали (?:идти|ходить)|остановились)\. Найдите вероятность того, что часовая стрелка (?:остановилась|застыла), достигнув отметки (?P<start>\d+), но не дойдя до отметки (?P<end>\d+)(?: час(?:а|ов)?)?\."
 )
 _MONEY = re.compile(
     r"У (?P<genitive>[А-Я][а-я]+) в копилке лежит (?P<c1>\d+) рублев(?:ых|ая), (?P<c2>\d+) двухрублев(?:ых|ая), (?P<c5>\d+) пятирублев(?:ых|ая) и (?P<c10>\d+) десятирублев(?:ых|ая) монет(?:а|ы)?\. (?P<name>[А-Я][а-я]+) наугад достает из копилки одну монету\. Найдите вероятность того, что оставшаяся в копилке сумма составит (?P<comparison>более|менее) (?P<threshold>\d+) рублей\."
@@ -44,6 +51,16 @@ def _keypad(match, places):
             digit
             for digit in range(10)
             if int(bounds["lo"]) < digit < int(bounds["hi"])
+        ]
+    elif bound := _DIGIT_LIMIT.fullmatch(event):
+        limit = int(bound["limit"])
+        parity = int(bound["parity"] == "нечетной")
+        greater = bound["comparison"] == "больше"
+        favorable = [
+            digit
+            for digit in range(10)
+            if (digit > limit if greater else digit < limit)
+            and (bound["parity"] is None or digit % 2 == parity)
         ]
     else:
         raise UnsupportedCondition("unsupported complete digit event")
@@ -176,6 +193,7 @@ def solve(text: str) -> tuple[str, str]:
     for pattern, renderer in (
         (_KEYPAD, _keypad),
         (_NATURAL, _natural),
+        (_NATURAL_SELECTED, _natural),
         (_CLOCK, _clock),
         (_MONEY, _money),
         (_CODE, _code),

@@ -12,8 +12,10 @@ from solution_runner.pipelines.core.numbers import (
 )
 
 from .common import (
+    COUNT,
     NUMBER,
     UnsupportedCondition,
+    count,
     finish,
     line,
     normalize,
@@ -23,8 +25,14 @@ from .common import (
 _TEMPERATURE = re.compile(
     rf"Термометр измеряет температуру в помещении\. Вероятность того, что температура окажется выше (?P<lo>[+-]?\d+)\s*°C, равна (?P<p>{NUMBER})\. Вероятность того, что температура окажется ниже (?P<hi>[+-]?\d+)\s*°C, равна (?P<q>{NUMBER})\. Найдите вероятность того, что температура в помещении окажется в промежутке от (?P=lo)\s*°C до (?P=hi)\s*°C\."
 )
+_TEST_TAIL = rf"Вероятность того, что на тестировании по [а-я]+ учащийся(?: (?P<person>[А-Я]\.))? (?:верно )?решит больше (?P<n>{COUNT}) задач[аи]?, равна (?P<p>{NUMBER})\."
 _TAIL = re.compile(
-    rf"Вероятность того, что на тестировании по [а-я]+ учащийся(?: (?P<person>[А-Я]\.))? (?:верно )?решит больше (?P<n>\d+) задач, равна (?P<p>{NUMBER})\. Вероятность того, что (?P<second>[А-Я]\.|учащийся) верно решит больше (?P<prev>\d+) задач, равна (?P<q>{NUMBER})\. Найдите вероятность того, что (?P<third>[А-Я]\.|учащийся) верно решит ровно (?P<target>\d+) задач\."
+    _TEST_TAIL
+    + rf" Вероятность того, что (?P<second>[А-Я]\.|учащийся) верно решит больше (?P<prev>{COUNT}) задач[аи]?, равна (?P<q>{NUMBER})\. Найдите вероятность того, что (?P<third>[А-Я]\.|учащийся) верно решит ровно (?P<target>{COUNT}) задач[аи]?\."
+)
+_COMPLEMENT_TAIL = re.compile(
+    _TEST_TAIL
+    + rf" Найдите вероятность того, что (?P=person) верно решит ровно (?P<target>{COUNT}) задач[аи]? или меньше\."
 )
 _FREQUENCY = re.compile(
     rf"Вероятность того, что новый (?P<product>[A-Za-zА-Яа-я-]+) в течение года поступит в гарантийный ремонт, равна (?P<p>{NUMBER})\. В некотором городе из (?P<n>\d+) проданных (?P<plural>[A-Za-zА-Яа-я-]+) в течение года в гарантийную мастерскую поступил[ао] (?P<m>\d+) штук(?:а|и)?\. На сколько отличается частота события «гарантийный ремонт» от его вероятности в этом городе\?"
@@ -59,7 +67,7 @@ def solve(text: str) -> tuple[str, str]:
             raise UnsupportedCondition(
                 "the tail probabilities refer to different students"
             )
-        n, prev, target = (int(match[key]) for key in ("n", "prev", "target"))
+        n, prev, target = (count(match[key]) for key in ("n", "prev", "target"))
         p, q = parse_rational(match["p"]), parse_rational(match["q"])
         if n < 0 or prev != n - 1 or target != n or not 0 <= p <= q <= 1:
             raise UnsupportedCondition("nested tail events are inconsistent")
@@ -71,6 +79,15 @@ def solve(text: str) -> tuple[str, str]:
         html += line(rf"P(X={n})={_latex(q)}-{_latex(p)}") + line(
             rf"P(X={n})={_latex(value)}"
         )
+        return format_answer(value), html
+    if match := _COMPLEMENT_TAIL.fullmatch(text):
+        n = count(match["n"])
+        p = parse_rational(match["p"])
+        if n != count(match["target"]) or not 0 <= p <= 1:
+            raise UnsupportedCondition("complementary tail events are inconsistent")
+        value = 1 - p
+        html = "<p>Если решено ровно указанное число задач или меньше, число решённых задач не превышает эту границу. Это событие противоположно данному.</p>"
+        html += line(rf"P(X\le {n})=1-P(X>{n})=1-{_latex(p)}={_latex(value)}")
         return format_answer(value), html
     if match := _FREQUENCY.fullmatch(text):
         n, m, p = int(match["n"]), int(match["m"]), parse_rational(match["p"])

@@ -21,6 +21,10 @@ def render(m, pictures):
     if m.kind == REGION_KIND:
         return prefix + regions.render(m)
     if m.kind in METRIC_KINDS:
+        if m.translated_from:
+            return "".join(
+                "<center>" + p + "</center>" for p in pictures.values()
+            ) + metrics.render(m)
         return prefix + metrics.render(m)
     if m.kind in MEASUREMENTS:
         return prefix + measured.render(m)

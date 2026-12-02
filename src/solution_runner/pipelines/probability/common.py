@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
+from html import escape
 
 from bs4 import BeautifulSoup, NavigableString
 
@@ -26,6 +27,7 @@ _WORDS = {
     "одна": 1,
     "одного": 1,
     "одной": 1,
+    "одну": 1,
     "одно": 1,
     "раз": 1,
     "два": 2,
@@ -142,8 +144,6 @@ def rounded(value: Fraction, places: int) -> str:
 
 
 def line(formula: str) -> str:
-    from html import escape
-
     return f'<center><p><span data-inline-latex="{escape(formula, quote=True)}"></span>.</p></center>'
 
 
@@ -154,11 +154,16 @@ def probability(
     *,
     symbol: str = "P",
     combine_steps: bool = False,
+    allow_latex_fraction: bool = False,
 ) -> tuple[str, str]:
     if total <= 0 or not 0 <= favorable <= total:
         raise UnsupportedCondition("invalid counts for a probability space")
     value = Fraction(favorable, total)
-    answer = format_answer(value) if places is None else rounded(value, places)
+    answer = (
+        format_answer(value, allow_latex_fraction=allow_latex_fraction)
+        if places is None
+        else rounded(value, places)
+    )
     steps = [
         rf"{symbol}=\frac{{N_{{\mathrm{{благ}}}}}}{{N_{{\mathrm{{общ}}}}}}",
         rf"{symbol}=\frac{{{favorable}}}{{{total}}}",
@@ -191,15 +196,22 @@ def finish(
         BeautifulSoup(str(solution_section.get("html") or ""), "html.parser")
     ) != str(BeautifulSoup(html, "html.parser")):
         changes.append(rewrite(solution_section, "solution", "Решение", html))
-    if not answer_matches(answer_section, answer):
-        changes.append(
-            rewrite(
-                answer_section,
-                "answer",
-                "Ответ",
-                f'<p><span data-effect="spaced">{answer}</span></p>',
-            )
+    if answer.startswith((r"\frac{", r"-\frac{")):
+        answer_html = (
+            f'<p><span data-inline-latex="{escape(answer, quote=True)}"></span></p>'
         )
+        current = BeautifulSoup((answer_section or {}).get("html", ""), "html.parser")
+        formulas = current.select("[data-inline-latex]")
+        same_answer = (
+            len(formulas) == 1
+            and formulas[0]["data-inline-latex"] == answer
+            and not current.get_text(strip=True)
+        )
+    else:
+        answer_html = f'<p><span data-effect="spaced">{answer}</span></p>'
+        same_answer = answer_matches(answer_section, answer)
+    if not same_answer:
+        changes.append(rewrite(answer_section, "answer", "Ответ", answer_html))
     return RepairPlan(
         answer=answer,
         condition_html=str(condition.get("html") or ""),

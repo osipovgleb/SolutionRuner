@@ -207,3 +207,41 @@ def test_known_affine_total_volume_supports_a_noncentral_triangular_pyramid(grou
     verify_proof(result, m)
     replay(ctx, result.transformations)
     assert plan(case, ctx).transformations == ()
+
+
+def test_reviewed_rectangular_condition_is_written_and_replays(monkeypatch):
+    from hashlib import sha256
+
+    from solution_runner.pipelines.solids import polyhedron_figures
+
+    case = next(c for c in CASES if c["task"] == "245335")
+    ctx = deepcopy(case["context"])
+    ctx["problem_id"] = "reviewed-variant"
+    content = ctx["normalized_content"]
+    content["assets"] = []
+    content["sections"] = [
+        s for s in content["sections"] if s["key"] not in {"solution", "answer"}
+    ]
+    text = condition(("A", "B", "C", "D", "C_1", "D_1")).replace("прямоугольного ", "")
+    section(ctx, "condition").update(html=text, asset_keys=[])
+    with pytest.raises(ContentPlanError, match="oblique"):
+        plan(case, ctx)
+
+    rule = GROUPS[case["group"]]["rule"]
+    monkeypatch.setattr(
+        polyhedron_figures,
+        "RECTANGULAR_CONDITIONS",
+        {ctx["problem_id"]: [rule, sha256(text.encode()).hexdigest(), "12"]},
+    )
+    result = plan(case, ctx)
+    assert result.answer == "12"
+    assert BeautifulSoup(solution_html(result), "html.parser").select_one("center img")
+    replay(ctx, result.transformations)
+    assert "Параллелепипед прямоугольный." in section(ctx, "condition")["html"]
+    assert plan(case, ctx).transformations == ()
+
+    section(ctx, "condition").update(html=text.replace("AB=2", "AB=4"), asset_keys=[])
+    content["assets"] = []
+    content["sections"] = [s for s in content["sections"] if s["key"] != "solution"]
+    with pytest.raises(ContentPlanError, match="oblique"):
+        plan(case, ctx)
